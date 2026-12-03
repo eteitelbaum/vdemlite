@@ -22,3 +22,7 @@ docs
 # No trailing slash: `notes/` matches only real directories and would let the
 # symlink leak into git status. `/notes` matches the symlink itself.
 /notes
+
+# V-Dem mirror build: downloaded source and build output
+/data-raw/mirror/source/
+/data-raw/mirror/build/

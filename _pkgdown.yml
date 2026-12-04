@@ -2,3 +2,28 @@ url: https://eteitelbaum.github.io/vdemlite/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, groups, articles]
+  components:
+    groups:
+      text: Groups
+      href: reference/indicator_groups.html
+
+reference:
+- title: Get data
+  contents:
+  - fetchdem
+- title: Find indicators
+  contents:
+  - searchdem
+  - indicator_groups
+- title: Summarize data
+  contents:
+  - summarizedem
+- title: Downloaded files
+  contents:
+  - cleardem
+- title: Bundled data (to be removed)
+  contents:
+  - vdemlite

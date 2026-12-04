@@ -14,7 +14,8 @@
 #'
 #' By default each variable is one row, with its other versions (see "Indicators and
 #' groups" in [fetchdem()]) listed in `versions`. A multiple-selection question is one
-#' row under the question's name, which `fetchdem()` also accepts.
+#' row under the question's name, which `fetchdem()` also accepts. For an index,
+#' `group` names the group that fetches it with all its components.
 #'
 #' For an interactive table you can sort and filter, use `View(searchdem())` in
 #' RStudio or Positron; in an HTML document, `DT::datatable(searchdem())` (needs the DT
@@ -26,11 +27,14 @@
 #'   `_mean`, ...) and every option of a multiple-selection question as its own row.
 #' @param version V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
-#'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), the first and
-#'   last year with data, and the number of countries with data.
+#'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), `group`, the
+#'   first and last year with data, and the number of countries with data.
 #' @examplesIf interactive()
 #' # Everything about corruption
 #' searchdem("corrupt")
+#'
+#' # Civil liberties: the index, and in `group`, the group with its components
+#' searchdem("civil liberties")
 #'
 #' # The civil liberties index and its components
 #' searchdem("v2x_civlib_all")
@@ -53,6 +57,10 @@ searchdem <- function(pattern = NULL, versions = FALSE, version = "latest") {
   groups <- mirror_table("groups", version)
   key <- row_key(cb, versions)
   rows <- codebook_rows(cb, key, versions)
+  # The group that fetches an index with its components, next to the index
+  group <- paste0(rows$tag, "_all")
+  rows <- new_df(c(rows[1:3], list(group = ifelse(group %in% groups$group, group, "")),
+                   rows[-(1:3)]))
 
   if (is.null(pattern)) return(as_tbl(rows))
   term <- trimws(pattern)

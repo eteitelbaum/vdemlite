@@ -17,8 +17,8 @@ indicators.}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with
-\code{tag}, \code{name}, \code{versions} (or \code{version}, with \code{versions = TRUE}), the first and
-last year with data, and the number of countries with data.
+\code{tag}, \code{name}, \code{versions} (or \code{version}, with \code{versions = TRUE}), \code{group}, the
+first and last year with data, and the number of countries with data.
 }
 \description{
 Finds V-Dem indicators by tag or name, or lists the indicators in a group. Give the
@@ -37,7 +37,8 @@ expression, such as \code{"corrupt|bribe"}.
 
 By default each variable is one row, with its other versions (see "Indicators and
 groups" in \code{\link[=fetchdem]{fetchdem()}}) listed in \code{versions}. A multiple-selection question is one
-row under the question's name, which \code{fetchdem()} also accepts.
+row under the question's name, which \code{fetchdem()} also accepts. For an index,
+\code{group} names the group that fetches it with all its components.
 
 For an interactive table you can sort and filter, use \code{View(searchdem())} in
 RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT
@@ -47,6 +48,9 @@ package).
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Everything about corruption
 searchdem("corrupt")
+
+# Civil liberties: the index, and in `group`, the group with its components
+searchdem("civil liberties")
 
 # The civil liberties index and its components
 searchdem("v2x_civlib_all")

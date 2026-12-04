@@ -5,7 +5,8 @@ test_that("lists one row per variable, with its versions", {
   local_mirror()
   x <- searchdem()
   expect_s3_class(x, c("tbl_df", "tbl", "data.frame"), exact = TRUE)
-  expect_named(x, c("tag", "name", "versions", "first_year", "last_year", "countries"))
+  expect_named(x, c("tag", "name", "versions", "group", "first_year", "last_year",
+                    "countries"))
   expect_setequal(x$tag, c("v2x_polyarchy", "v2x_libdem", "v2x_partipdem", "v2x_delibdem",
                            "v2x_egaldem", "v2xel_frefair", "v2elfrfair", "v2exnamhos",
                            "v2elsnlfc"))
@@ -19,7 +20,9 @@ test_that("lists one row per variable, with its versions", {
 test_that("versions = TRUE lists every version and option", {
   local_mirror()
   x <- searchdem(versions = TRUE)
-  expect_named(x, c("tag", "name", "version", "first_year", "last_year", "countries"))
+  expect_named(x, c("tag", "name", "version", "group", "first_year", "last_year",
+                    "countries"))
+  expect_equal(x$group[x$tag == "v2x_libdem"], "v2x_libdem_all")
   expect_equal(nrow(x), 34)
   expect_equal(x$version[x$tag == "v2elfrfair_osp"], "osp")
   expect_match(x$name[x$tag == "v2elsnlfc_0"], ": Rural$")
@@ -51,6 +54,11 @@ test_that("groups and questions list what fetchdem() would fetch", {
 
 test_that("an index points to its group", {
   local_mirror()
+  x <- searchdem()
+  expect_equal(x$group[x$tag == "v2x_libdem"], "v2x_libdem_all")
+  expect_equal(x$group[x$tag == "v2xel_frefair"], "v2xel_frefair_all")
+  expect_equal(x$group[x$tag == "v2elfrfair"], "")
+  expect_equal(searchdem("liberal")$group, "v2x_libdem_all")
   expect_message(x <- searchdem("v2x_libdem"), 'searchdem\\("v2x_libdem_all"\\)')
   expect_equal(x$tag, "v2x_libdem")
 })

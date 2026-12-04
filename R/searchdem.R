@@ -16,7 +16,8 @@
 #' By default each variable is one row, with its other versions (see "Indicators and
 #' groups" in [fetchdem()]) listed in `versions`. A multiple-selection question is one
 #' row under the question's name, which `fetchdem()` also accepts. For an index,
-#' `group` names the group that fetches it with all its components.
+#' `group` names the group that fetches it with all its components (`NA` for other
+#' indicators).
 #'
 #' For an interactive table you can sort and filter, use `View(searchdem())` in
 #' RStudio or Positron; in an HTML document, `DT::datatable(searchdem())` (needs the DT
@@ -60,7 +61,7 @@ searchdem <- function(pattern = NULL, versions = FALSE, version = "latest") {
   rows <- codebook_rows(cb, key, versions)
   # The group that fetches an index with its components, next to the index
   group <- paste0(rows$tag, "_all")
-  rows <- new_df(c(rows[1:3], list(group = ifelse(group %in% groups$group, group, "")),
+  rows <- new_df(c(rows[1:3], list(group = ifelse(group %in% groups$group, group, NA)),
                    rows[-(1:3)]))
 
   if (is.null(pattern)) return(as_tbl(rows))
@@ -114,6 +115,7 @@ codebook_rows <- function(cb, key, versions) {
   listed <- vapply(keys, function(k) {
     if (is.na(own[match(k, keys)])) return(sprintf("%d options", sum(key == k)))
     l <- label[other & key == k]
+    if (!length(l)) return(NA_character_)
     paste(l[order(match(l, version_order), l)], collapse = ", ")
   }, "", USE.NAMES = FALSE)
   pick <- ifelse(is.na(own), first, own)

@@ -39,7 +39,8 @@ expression, such as \code{"corrupt|bribe"}.
 By default each variable is one row, with its other versions (see "Indicators and
 groups" in \code{\link[=fetchdem]{fetchdem()}}) listed in \code{versions}. A multiple-selection question is one
 row under the question's name, which \code{fetchdem()} also accepts. For an index,
-\code{group} names the group that fetches it with all its components.
+\code{group} names the group that fetches it with all its components (\code{NA} for other
+indicators).
 
 For an interactive table you can sort and filter, use \code{View(searchdem())} in
 RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT

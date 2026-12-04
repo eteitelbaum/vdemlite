@@ -1,0 +1,14 @@
+vdemlite is released under the MIT license (see LICENSE), except as noted below.
+
+inst/extdata/mirror-sample/ holds a small sample of the Varieties of Democracy
+(V-Dem) Country-Year dataset, version 16, used by the package's tests. The V-Dem
+data are copyright the V-Dem Institute and licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/). The sample is in the format of
+the vdemlite mirror: the indicator values are V-Dem's, unchanged, and the codebook
+and group tables are derived from V-Dem's codebook and its Structure of
+Aggregation document.
+
+Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan
+Teorell, et al. 2026. "V-Dem [Country-Year/Country-Date] Dataset v16." Varieties
+of Democracy (V-Dem) Project. https://doi.org/10.23696/vdemds26.

@@ -167,7 +167,10 @@ Hugging Face](https://huggingface.co/datasets/eteitelbaum/vdem-parquet),
 which stores each indicator as its own small file. The values are the
 same as V-Dem’s: every one is checked against V-Dem’s release when the
 mirror is built. Third-party variables from V-Dem’s “Others” section
-(such as Freedom House or World Bank data) aren’t included.
+(such as Freedom House or World Bank data) aren’t included. The data
+keep V-Dem’s license, [CC BY-SA
+4.0](https://creativecommons.org/licenses/by-sa/4.0/); the package code
+is MIT-licensed.
 
 Downloaded files are kept in a folder on your computer (see
 `?cleardem`), so an indicator is downloaded only once and is available

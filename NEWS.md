@@ -21,3 +21,4 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads indicators as
 ## Other changes
 
 * Far fewer dependencies: curl, jsonlite and nanoparquet (previously dplyr, tidyr, stringr, gt, gtExtras and rlang).
+* The package code is now under the MIT license (it was CC BY-SA 4.0). The V-Dem data keep V-Dem's CC BY-SA 4.0 license; see `inst/COPYRIGHTS` for the sample used in the tests.

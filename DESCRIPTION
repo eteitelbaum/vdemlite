@@ -11,8 +11,10 @@ Description: Fetch indicators from the Varieties of Democracy (V-Dem)
     indicators that follow V-Dem's structure of indices, for chosen countries and
     years in wide or long format; searchdem() finds indicators; summarizedem()
     summarizes one indicator by country.
-License: CC BY-SA 4.0 + file LICENSE
-URL: https://creativecommons.org/licenses/by-sa/4.0/, https://eteitelbaum.github.io/vdemlite/
+License: MIT + file LICENSE
+Copyright: See file inst/COPYRIGHTS
+URL: https://eteitelbaum.github.io/vdemlite/, https://github.com/eteitelbaum/vdemlite
+BugReports: https://github.com/eteitelbaum/vdemlite/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: 

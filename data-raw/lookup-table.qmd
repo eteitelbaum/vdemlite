@@ -648,10 +648,10 @@ lookup_tbl <- lookup_tbl |>
   )
 ```
 
-Call `use_data()` and save as internal data.
+Save it for the mirror build (`data-raw/mirror/build.R` makes the groups from it). Since vdemlite 0.1.0 it is no longer part of the installed package.
 
 ```{r}
-usethis::use_data(lookup_tbl, internal = TRUE, overwrite = TRUE)
+save(lookup_tbl, file = "lookup_tbl.rda")
 ```
 
 

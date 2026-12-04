@@ -1,21 +1,22 @@
 Package: vdemlite
-Title: A Lightwight Tool for Querying V-Dem Data
-Version: 0.0.4.9000
+Title: A Lightweight Tool for Querying V-Dem Data
+Version: 0.1.0
 Authors@R: 
     person("Emmanuel", "Teitelbaum", , "emmanuel.teitelbaum@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-7089-0588"))
-Description: 
-    vdemlite provides provides users with the ability to query a slimmed doown version
-    of the V-Dem dataset. The core function, fetchdem, allow users to specify indicators, 
-    time periods, and countries of interest, with options to return data in wide or long 
-    format. 
+Description: Fetch indicators from the Varieties of Democracy (V-Dem)
+    Country-Year dataset without downloading the whole dataset. Indicators are
+    downloaded as needed from a Parquet mirror of the V-Dem data, checked, and kept
+    on disk for later sessions. fetchdem() returns indicators, or named groups of
+    indicators that follow V-Dem's structure of indices, for chosen countries and
+    years in wide or long format; searchdem() finds indicators; summarizedem()
+    summarizes one indicator by country.
 License: CC BY-SA 4.0 + file LICENSE
 URL: https://creativecommons.org/licenses/by-sa/4.0/, https://eteitelbaum.github.io/vdemlite/
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.3.0)
-LazyData: true
 Imports:
     curl,
     jsonlite,

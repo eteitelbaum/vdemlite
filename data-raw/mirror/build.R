@@ -256,7 +256,7 @@ nanoparquet::write_parquet(codebook, file.path(out, "codebook.parquet"))
 
 # 5. Groups (from the package's lookup table; v14 Structure of Aggregation) --------
 
-load("R/sysdata.rda")  # lookup_tbl, in the order of the Structure of Aggregation
+load("data-raw/lookup_tbl.rda")  # lookup_tbl (from data-raw/lookup-table.qmd), in the document's order
 lt <- as.data.table(lookup_tbl)
 lt[, row := .I]
 

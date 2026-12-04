@@ -24,6 +24,3 @@ reference:
 - title: Downloaded files
   contents:
   - cleardem
-- title: Bundled data (to be removed)
-  contents:
-  - vdemlite

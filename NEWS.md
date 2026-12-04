@@ -1,0 +1,23 @@
+# vdemlite 0.1.0
+
+vdemlite no longer bundles a slice of the V-Dem data. It downloads indicators as needed from a Parquet mirror of the full V-Dem Country-Year dataset (v16), checks them and keeps them on your computer, so each indicator is downloaded once.
+
+## Breaking changes
+
+* The bundled `vdemlite` dataset is gone. Use `fetchdem()`.
+* `fetchdem()` returns all years by default (1789 to the latest year), not 1970–2023.
+* `fetchdem()` stops with an error for unknown indicator tags and country codes (it used to drop them silently), suggesting close matches. The `"background"` group is gone: the mirror leaves out third-party variables.
+* `searchdem()` and `summarizedem()` return data frames, not gt tables. For an interactive table use `View()`, `gt::gt()` or `DT::datatable()`.
+* `searchdem("v2x_civlib")` finds the civil liberties index; for the index and its components use `searchdem("v2x_civlib_all")`.
+
+## New features
+
+* All 1,909 V-Dem indicators (except third-party "Others" variables), including every version of expert-coded variables (`_osp`, `_ord`, `_mean`) and multiple-selection questions.
+* `fetchdem()` gains `latest` (each country's most recent values), `hilo` and `sd` (uncertainty), `min_coders` (number of coders) and `version`.
+* New groups for the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are listed in `?indicator_groups`.
+* `searchdem()` searches names and tags of all indicators, and shows each index's group.
+* `cleardem()` deletes downloaded files.
+
+## Other changes
+
+* Far fewer dependencies: curl, jsonlite and nanoparquet (previously dplyr, tidyr, stringr, gt, gtExtras and rlang).

@@ -2,67 +2,130 @@
 % Please edit documentation in R/fetchdem.R
 \name{fetchdem}
 \alias{fetchdem}
-\title{Fetch and Filter V-Dem Lite Data}
+\title{Fetch V-Dem indicators}
 \usage{
 fetchdem(
   indicators = NULL,
-  start_year = 1970,
-  end_year = 2023,
+  start_year = NULL,
+  end_year = NULL,
   countries = NULL,
-  wide = TRUE
+  wide = TRUE,
+  latest = NULL,
+  hilo = FALSE,
+  sd = FALSE,
+  min_coders = NULL,
+  version = "latest"
 )
 }
 \arguments{
-\item{indicators}{A character vector of indicator names or categories. If NULL, all indicators are included.}
+\item{indicators}{V-Dem tags, group names, or both (see "Indicators and groups").
+Search for them with \code{\link[=searchdem]{searchdem()}}.}
 
-\item{start_year}{The starting year for filtering the data. Default is 1970.}
+\item{start_year, end_year}{First and last year. Default: all years with data
+(1789 to the most recent year).}
 
-\item{end_year}{The ending year for filtering the data. Default is 2023.}
+\item{countries}{V-Dem three-letter country codes (\code{country_text_id}), such as
+\code{c("USA", "SWE")}. Default: all countries.}
 
-\item{countries}{A character vector of country IDs to filter the data. If NULL, all countries are included.}
+\item{wide}{If \code{TRUE} (the default), one row per country-year and one column per
+indicator. If \code{FALSE}, one row per country, year and indicator, with columns
+\code{indicator} and \code{value}. Text indicators (such as names of heads of state) can't
+share the \code{value} column with numbers: fetch them separately or use \code{wide = TRUE}.}
 
-\item{wide}{Logical, whether to return the data in wide format. If FALSE, returns data in long format. Default is TRUE.}
+\item{latest}{A number of years, such as \code{1}: for each country and indicator, only
+the most recent years with a value, within \code{start_year} and \code{end_year}. Countries'
+data end in different years (East Germany in 1990, for instance), so combine it
+with \code{start_year} to leave out old values: \verb{start_year = 2015, latest = 1} gives
+each country's most recent value since 2015.}
+
+\item{hilo}{If \code{TRUE}, add the lower and upper bounds \code{codelow} and \code{codehigh} (see
+"Uncertainty"), as \verb{<tag>_codelow} and \verb{<tag>_codehigh} in wide format.}
+
+\item{sd}{If \code{TRUE}, add the posterior standard deviation, as \verb{<tag>_sd} in wide
+format.}
+
+\item{min_coders}{Keep only values from at least this many coders (see "Number of
+coders"). Default: all values.}
+
+\item{version}{V-Dem version: \code{"latest"} (the default) or a version such as
+\code{"v16"}. The mirror has v16 (V-Dem's March 2026 release).}
 }
 \value{
-A data frame containing the filtered V-Dem Lite data in the specified format.
+A data frame (printed as a tibble if the tibble package is loaded) with
+\code{country_name}, \code{country_text_id}, \code{country_id} and \code{year}, then the indicators.
+Country-years with no value for any requested indicator are left out.
 }
 \description{
-This function filters data from a slimmed down version of the V-Dem dataset based on specified indicators, years, and countries. It can return the data in either wide or long format. Users can query specific indices and indicators as well as pre-defined groups of indicators as defined by the V-Dem codebook.
+Downloads V-Dem indicators from the vdemlite mirror of the V-Dem Country-Year
+dataset and returns them for the countries and years you ask for, one column per
+indicator (or one row per value, with \code{wide = FALSE}). Each indicator is downloaded
+once and kept on your computer, so asking again is fast and works offline; see
+\code{\link[=cleardem]{cleardem()}}.
 }
+\section{Indicators and groups}{
+
+\code{indicators} takes V-Dem tags (\code{"v2x_polyarchy"}), named groups of indicators, or
+both. Groups follow V-Dem's structure of indices:
+\itemize{
+\item \code{"big_5"}: the five high-level democracy indices.
+\item \code{"<index>_all"}, such as \code{"v2x_libdem_all"}: an index and every index and
+indicator that goes into it.
+\item \code{"high_level"}, \code{"mid_level"}, \code{"lower_level"}, \code{"indicator"}: every index or
+indicator at that level.
+\item Topics: \code{"civic_space"}, \code{"academic_space"}, \code{"citizen_engagement"},
+\code{"legitimation"}, \code{"mass_mobilization"} (spaces work too: \code{"civic space"}).
+\item A multiple-selection question, such as \code{"v2elsnlfc"}: all of its answer options
+(\code{v2elsnlfc_0}, \code{v2elsnlfc_1}, ...).
+}
+
+Expert-coded variables come in several versions, each its own tag: the measurement
+model estimate (\code{v2elfrfair}), the estimate on the original scale
+(\code{v2elfrfair_osp}), the most likely category (\code{v2elfrfair_ord}) and the average of
+the coders' answers (\code{v2elfrfair_mean}). Third-party variables (V-Dem's "Others"
+section, such as Freedom House or World Bank data) aren't in the mirror.
+}
+
+\section{Uncertainty}{
+
+\code{hilo = TRUE} adds V-Dem's \code{codelow} and \code{codehigh}: the interval holding 68\% of
+the measurement model's posterior (70\% for \verb{_ord} versions), roughly plus or minus
+one standard deviation. \strong{They are not 95\% confidence intervals.} For those, use
+\code{sd = TRUE}, the posterior standard deviation.
+}
+
+\section{Number of coders}{
+
+\code{min_coders} keeps only values from at least that many expert coders. It applies
+to expert-coded variables and all their versions; indices and other measures have no
+coder count and are kept as they are. V-Dem advises against estimates from 3 or
+fewer coders and recommends 5 or more, but that advice fits the contemporary data:
+most historical values (before 1900) come from one coder, so \code{min_coders = 4} drops
+nearly all of them.
+
+Election variables are coded in election years, and V-Dem repeats the value in the
+years until the next election. Those years are judged by the coders of the election
+the value comes from.
+}
+
 \examples{
-# Polyarchy score for all countries for 1980-2020
-polyarchy <- fetchdem(indicators = "v2x_polyarchy",
-                      start_year = 1980, end_year = 2020)
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Electoral democracy index for all countries, 1980-2020
+polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 
-# Polyarchy and clean elections index for USA and Sweden for 2000-2020
-my_indicators <- fetchdem(indicators = c("v2x_polyarchy", "v2xel_frefair"),
-                        start_year = 2000, end_year = 2020,
-                        countries = c("USA", "SWE"))
+# Electoral democracy and clean elections for the USA and Sweden, with bounds
+fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
+         countries = c("USA", "SWE"), hilo = TRUE)
 
-# Five main high-level indices for all countries and years in long format
-big_5 <- fetchdem(indicators = "big_5", wide = FALSE)
+# The five main democracy indices, long format
+big_5 <- fetchdem("big_5", wide = FALSE)
 
-# Indicators that comprise the liberal democracy index for India, all years
-lib_dem_ind_2010 <- fetchdem(indicators = "v2x_libdem_all",
-                            countries = "IND")
+# The liberal democracy index and its components for India
+fetchdem("v2x_libdem_all", countries = "IND")
 
-# Indicators that comprise the Regimes of the World index for Venezuela, all years
-regime_venezuela <- fetchdem(indicators = "v2x_regime_all",
-                           countries = "VEN")
+# Each country's most recent free and fair elections score since 2015
+fetchdem("v2elfrfair", start_year = 2015, latest = 1)
 
-# All high-level indices for all countries in 2015
-high_level_2015 <- fetchdem(indicators = "high_level",
-                        start_year = 2015, end_year = 2015)
-
-# All mid-level indices for all countries in 2015
-mid_level_2015 <- fetchdem(indicators = "mid_level",
-                         start_year = 2015, end_year = 2015)
-
-# All lower-level indices for all countries in 2015
-lower_level_2015 <- fetchdem(indicators = "lower_level",
-                        start_year = 2015, end_year = 2015)
-
-# Polyarchy and background factors, all countries and years
-polyarchy_analysis <- fetchdem(indicators = c("v2x_polyarchy", "background"))
-
+# Only values from at least 5 coders
+fetchdem("v2elfrfair", start_year = 2000, min_coders = 5)
+\dontshow{\}) # examplesIf}
 }

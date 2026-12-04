@@ -230,17 +230,30 @@ mirror_table <- function(name, version) {
 mirror_indicators <- function(tags, version) {
   m <- mirror_manifest(version)
   paths <- unique(m$indicators$path[m$indicators$indicator %in% tags])
-  parts <- lapply(mirror_files(paths, version), read_file)
-  cols <- unique(unlist(lapply(parts, names)))
-  parts <- lapply(parts, function(x) {
-    x <- x[x$indicator %in% tags, , drop = FALSE]
-    x[setdiff(cols, names(x))] <- NA
-    x[cols]
+  parts <- lapply(mirror_files(paths, version), function(f) {
+    x <- read_file(f)
+    keep <- x$indicator %in% tags
+    if (all(keep)) x else rows(x, keep)
   })
-  out <- do.call(rbind, parts)
-  rownames(out) <- NULL
-  out
+  cols <- unique(unlist(lapply(parts, names)))
+  cols <- c(intersect(column_order, cols), setdiff(cols, column_order))
+  out <- lapply(stats::setNames(cols, cols), function(col) {
+    unlist(lapply(parts, function(x) if (is.null(x[[col]])) rep(NA, nrow(x)) else x[[col]]),
+           use.names = FALSE)
+  })
+  new_df(out)
 }
+
+column_order <- c("country_id", "year", "indicator", "value", "codelow", "codehigh", "sd", "nr")
+
+# Data frames without row names. Subsetting the columns directly is much faster than
+# `[.data.frame` on millions of rows (a large group of indicators).
+new_df <- function(cols) {
+  n <- if (length(cols)) length(cols[[1]]) else 0L
+  structure(cols, class = "data.frame", row.names = c(NA_integer_, -n))
+}
+
+rows <- function(x, i) new_df(lapply(x, `[`, i))
 
 # Clearing the cache ------------------------------------------------------------------
 

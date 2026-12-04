@@ -1,0 +1,190 @@
+# fetchdem() against the mirror sample: 7 countries (SWE, USA, IND, VEN, ERI, SOM, DDR).
+
+test_that("returns one row per country-year and one column per indicator", {
+  local_mirror()
+  x <- fetchdem(c("v2x_polyarchy", "v2x_libdem"))
+  expect_s3_class(x, c("tbl_df", "tbl", "data.frame"), exact = TRUE)
+  expect_named(x, c("country_name", "country_text_id", "country_id", "year",
+                    "v2x_polyarchy", "v2x_libdem"))
+  expect_false(anyDuplicated(x[c("country_id", "year")]) > 0)
+  expect_identical(order(x$country_id, x$year), seq_len(nrow(x)))
+  expect_setequal(x$country_text_id, c("SWE", "USA", "IND", "VEN", "ERI", "SOM", "DDR"))
+  expect_equal(min(x$year), 1789)
+  swe <- x[x$country_text_id == "SWE" & x$year == 2020, ]
+  expect_equal(swe$v2x_polyarchy, 0.901)
+  expect_equal(swe$country_name, "Sweden")
+})
+
+test_that("the old argument order still works", {
+  local_mirror()
+  x <- fetchdem("v2x_polyarchy", 2000, 2005, "SWE")
+  expect_equal(x$year, 2000:2005)
+  expect_equal(unique(x$country_text_id), "SWE")
+})
+
+test_that("years and countries filter", {
+  local_mirror()
+  x <- fetchdem("v2x_polyarchy", start_year = 2020, countries = c("usa", "IND"))
+  expect_setequal(x$country_text_id, c("USA", "IND"))
+  expect_equal(range(x$year), c(2020, 2025))
+  expect_equal(max(fetchdem("v2x_polyarchy", end_year = 1950)$year), 1950)
+})
+
+test_that("groups and multiple-selection questions expand", {
+  local_mirror()
+  big5 <- c("v2x_delibdem", "v2x_egaldem", "v2x_libdem", "v2x_partipdem", "v2x_polyarchy")
+  expect_named(fetchdem("big_5", start_year = 2025), c(names(fetchdem("v2x_libdem"))[1:4], big5))
+  expect_identical(names(fetchdem("big 5", start_year = 2025)),
+                   names(fetchdem("big_5", start_year = 2025)))
+  # tags and groups together, no duplicates, in the order given
+  x <- fetchdem(c("v2elfrfair", "big_5"), start_year = 2025)
+  expect_equal(names(x)[-(1:4)], c("v2elfrfair", big5))
+  # a question gives its options in numeric order
+  q <- fetchdem("v2elsnlfc", countries = "IND", start_year = 2025)
+  expect_equal(names(q)[-(1:4)], paste0("v2elsnlfc_", 0:21))
+})
+
+test_that("long format has indicator and value, in the order asked", {
+  local_mirror()
+  x <- fetchdem(c("v2x_polyarchy", "v2x_libdem"), start_year = 2024, countries = "SWE",
+                wide = FALSE)
+  expect_named(x, c("country_name", "country_text_id", "country_id", "year",
+                    "indicator", "value"))
+  expect_equal(x$indicator, rep(c("v2x_polyarchy", "v2x_libdem"), 2))
+  w <- fetchdem(c("v2x_polyarchy", "v2x_libdem"), start_year = 2024, countries = "SWE")
+  expect_equal(x$value[x$indicator == "v2x_libdem"], w$v2x_libdem)
+})
+
+test_that("hilo and sd add V-Dem's columns where a measure has them", {
+  local_mirror()
+  expect_message(
+    expect_message(
+      x <- fetchdem(c("v2x_polyarchy", "v2elfrfair_mean"), start_year = 2025, hilo = TRUE,
+                    sd = TRUE),
+      "No `codelow`/`codehigh` for v2elfrfair_mean"
+    ),
+    "No `sd` for v2elfrfair_mean"
+  )
+  expect_equal(names(x)[-(1:4)], c("v2x_polyarchy", "v2x_polyarchy_codelow",
+                                   "v2x_polyarchy_codehigh", "v2x_polyarchy_sd",
+                                   "v2elfrfair_mean"))
+  expect_true(all(x$v2x_polyarchy_codelow <= x$v2x_polyarchy_codehigh))
+  l <- suppressMessages(fetchdem(c("v2x_polyarchy", "v2elfrfair_mean"), start_year = 2025,
+                                 hilo = TRUE, wide = FALSE))
+  expect_named(l, c("country_name", "country_text_id", "country_id", "year", "indicator",
+                    "value", "codelow", "codehigh"))
+  expect_true(all(is.na(l$codelow[l$indicator == "v2elfrfair_mean"])))
+  expect_equal(l$codelow[l$indicator == "v2x_polyarchy"], x$v2x_polyarchy_codelow)
+})
+
+test_that("integer and text indicators keep their types in wide format", {
+  local_mirror()
+  x <- suppressMessages(fetchdem(c("v2x_polyarchy", "v2elfrfair_ord", "v2exnamhos"),
+                                 countries = "SWE", start_year = 2020, hilo = TRUE))
+  expect_type(x$v2elfrfair_ord, "integer")
+  expect_type(x$v2elfrfair_ord_codelow, "integer")
+  expect_type(x$v2exnamhos, "character")
+  expect_type(x$v2x_polyarchy, "double")
+  expect_equal(x$v2exnamhos[x$year == 2020], "Carl XVI Gustaf")
+})
+
+test_that("text indicators in long format: alone yes, with numbers no", {
+  local_mirror()
+  x <- fetchdem("v2exnamhos", countries = "SWE", start_year = 2025, wide = FALSE)
+  expect_type(x$value, "character")
+  expect_error(fetchdem(c("v2x_polyarchy", "v2exnamhos"), wide = FALSE),
+               "Text indicators can't share.*v2exnamhos")
+})
+
+test_that("latest gives each country's most recent years, within the years asked", {
+  local_mirror()
+  x <- fetchdem("v2elfrfair", latest = 1)
+  expect_equal(nrow(x), 7)
+  expect_equal(x$year[x$country_text_id == "DDR"], 1990)
+  expect_equal(x$year[x$country_text_id == "SOM"], 1991)
+  expect_equal(x$year[x$country_text_id == "ERI"], 1965)
+  # with start_year, countries whose data stop earlier drop out
+  y <- fetchdem("v2elfrfair", start_year = 2015, latest = 1)
+  expect_setequal(y$country_text_id, c("SWE", "USA", "IND", "VEN"))
+  expect_true(all(y$year == 2025))
+  # latest = 2, and per indicator
+  z <- fetchdem(c("v2elfrfair", "v2x_polyarchy"), countries = "DDR", latest = 2, wide = FALSE)
+  expect_equal(z$year[z$indicator == "v2x_polyarchy"], c(1989, 1990))
+  expect_equal(z$year[z$indicator == "v2elfrfair"], c(1989, 1990))
+})
+
+test_that("min_coders uses the coded year's count for repeated values", {
+  local_mirror()
+  raw <- vdemlite:::mirror_indicators("v2elfrfair", "v16")
+  raw <- raw[order(raw$country_id, raw$year), ]
+  filled <- unlist(lapply(split(raw$nr, raw$country_id), function(n) {
+    for (i in seq_along(n)[-1]) if (is.na(n[i])) n[i] <- n[i - 1]
+    n
+  }))
+  expect_true(any(is.na(raw$nr)))  # the sample has repeated values
+  for (k in c(1, 5, 10)) {
+    expect_equal(nrow(fetchdem("v2elfrfair", min_coders = k)), sum(filled >= k))
+  }
+  # every version of the variable is filtered the same way
+  a <- fetchdem("v2elfrfair", min_coders = 5)
+  b <- fetchdem("v2elfrfair_osp", min_coders = 5)
+  expect_equal(a[1:4], b[1:4])
+  # the nr column is not changed, and isn't in the output
+  expect_false("nr" %in% names(fetchdem("v2elfrfair", min_coders = 5, wide = FALSE)))
+})
+
+test_that("min_coders keeps measures without coder counts, and says so", {
+  local_mirror()
+  expect_message(
+    x <- fetchdem(c("v2x_polyarchy", "v2elfrfair"), min_coders = 5, wide = FALSE),
+    "No coder counts for v2x_polyarchy"
+  )
+  expect_equal(sum(x$indicator == "v2x_polyarchy"), nrow(fetchdem("v2x_polyarchy")))
+})
+
+test_that("min_coders comes before latest", {
+  local_mirror()
+  # India's elections: 2019 had 15 coders, 2024 had 14. With min_coders = 15, 2024 and
+  # 2025 (which repeats 2024) drop out; 2023 repeats 2019, so it is the latest left.
+  x <- fetchdem("v2elfrfair", countries = "IND", min_coders = 15, latest = 1)
+  expect_equal(x$year, 2023)
+  expect_equal(fetchdem("v2elfrfair", countries = "IND", latest = 1)$year, 2025)
+})
+
+test_that("unknown indicators are an error with suggestions", {
+  local_mirror()
+  expect_error(fetchdem("v2x_polyarcy"), 'Not in V-Dem v16: "v2x_polyarcy".*did you mean "v2x_polyarchy"')
+  expect_error(fetchdem(c("v2x_polyarchy", "nonsense_xyz")), '"nonsense_xyz"')
+  expect_error(fetchdem("background"), "third-party")
+  expect_error(fetchdem(), "Which indicators")
+  expect_error(fetchdem(character()), "Which indicators")
+  expect_error(fetchdem(1), "must be V-Dem tags")
+})
+
+test_that("bad arguments are errors", {
+  local_mirror()
+  expect_error(fetchdem("v2x_polyarchy", countries = "XYZ"), 'Not a V-Dem country code: "XYZ"')
+  expect_error(fetchdem("v2x_polyarchy", start_year = 2020, end_year = 2010), "after")
+  expect_error(fetchdem("v2x_polyarchy", start_year = "2000"), "must be a year")
+  expect_error(fetchdem("v2x_polyarchy", latest = 0), "whole number")
+  expect_error(fetchdem("v2x_polyarchy", latest = 1.5), "whole number")
+  expect_error(fetchdem("v2x_polyarchy", min_coders = -1), "whole number")
+  expect_error(fetchdem("v2x_polyarchy", wide = NA), "TRUE or FALSE")
+  expect_error(fetchdem("v2x_polyarchy", version = "v15"), "isn't in the mirror")
+})
+
+test_that("versions can be given several ways", {
+  local_mirror()
+  expect_identical(fetchdem("v2x_polyarchy", version = 16), fetchdem("v2x_polyarchy"))
+})
+
+test_that("no matching values gives an empty table and a message", {
+  local_mirror()
+  expect_message(x <- fetchdem("v2x_polyarchy", countries = "DDR", start_year = 2000),
+                 "No values")
+  expect_equal(nrow(x), 0)
+  expect_named(x, c("country_name", "country_text_id", "country_id", "year", "v2x_polyarchy"))
+  expect_message(y <- fetchdem("v2x_polyarchy", countries = "DDR", start_year = 2000,
+                               wide = FALSE), "No values")
+  expect_equal(nrow(y), 0)
+})

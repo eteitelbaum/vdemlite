@@ -1,131 +1,344 @@
-#' Fetch and Filter V-Dem Lite Data
+#' Fetch V-Dem indicators
 #'
-#' This function filters data from a slimmed down version of the V-Dem dataset based on specified indicators, years, and countries. It can return the data in either wide or long format. Users can query specific indices and indicators as well as pre-defined groups of indicators as defined by the V-Dem codebook.
+#' Downloads V-Dem indicators from the vdemlite mirror of the V-Dem Country-Year
+#' dataset and returns them for the countries and years you ask for, one column per
+#' indicator (or one row per value, with `wide = FALSE`). Each indicator is downloaded
+#' once and kept on your computer, so asking again is fast and works offline; see
+#' [cleardem()].
 #'
-#' @param indicators A character vector of indicator names or categories. If NULL, all indicators are included.
-#' @param start_year The starting year for filtering the data. Default is 1970.
-#' @param end_year The ending year for filtering the data. Default is 2023.
-#' @param countries A character vector of country IDs to filter the data. If NULL, all countries are included.
-#' @param wide Logical, whether to return the data in wide format. If FALSE, returns data in long format. Default is TRUE.
-#' @return A data frame containing the filtered V-Dem Lite data in the specified format.
-#' @import dplyr tidyr
-#' @examples
-#' # Polyarchy score for all countries for 1980-2020
-#' polyarchy <- fetchdem(indicators = "v2x_polyarchy",
-#'                       start_year = 1980, end_year = 2020)
+#' @section Indicators and groups:
+#' `indicators` takes V-Dem tags (`"v2x_polyarchy"`), named groups of indicators, or
+#' both. Groups follow V-Dem's structure of indices:
 #'
-#' # Polyarchy and clean elections index for USA and Sweden for 2000-2020
-#' my_indicators <- fetchdem(indicators = c("v2x_polyarchy", "v2xel_frefair"),
-#'                         start_year = 2000, end_year = 2020,
-#'                         countries = c("USA", "SWE"))
+#' * `"big_5"`: the five high-level democracy indices.
+#' * `"<index>_all"`, such as `"v2x_libdem_all"`: an index and every index and
+#'   indicator that goes into it.
+#' * `"high_level"`, `"mid_level"`, `"lower_level"`, `"indicator"`: every index or
+#'   indicator at that level.
+#' * Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
+#'   `"legitimation"`, `"mass_mobilization"` (spaces work too: `"civic space"`).
+#' * A multiple-selection question, such as `"v2elsnlfc"`: all of its answer options
+#'   (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
 #'
-#' # Five main high-level indices for all countries and years in long format
-#' big_5 <- fetchdem(indicators = "big_5", wide = FALSE)
+#' Expert-coded variables come in several versions, each its own tag: the measurement
+#' model estimate (`v2elfrfair`), the estimate on the original scale
+#' (`v2elfrfair_osp`), the most likely category (`v2elfrfair_ord`) and the average of
+#' the coders' answers (`v2elfrfair_mean`). Third-party variables (V-Dem's "Others"
+#' section, such as Freedom House or World Bank data) aren't in the mirror.
 #'
-#' # Indicators that comprise the liberal democracy index for India, all years
-#' lib_dem_ind_2010 <- fetchdem(indicators = "v2x_libdem_all",
-#'                             countries = "IND")
+#' @section Uncertainty:
+#' `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval holding 68% of
+#' the measurement model's posterior (70% for `_ord` versions), roughly plus or minus
+#' one standard deviation. **They are not 95% confidence intervals.** For those, use
+#' `sd = TRUE`, the posterior standard deviation.
 #'
-#' # Indicators that comprise the Regimes of the World index for Venezuela, all years
-#' regime_venezuela <- fetchdem(indicators = "v2x_regime_all",
-#'                            countries = "VEN")
+#' @section Number of coders:
+#' `min_coders` keeps only values from at least that many expert coders. It applies
+#' to expert-coded variables and all their versions; indices and other measures have no
+#' coder count and are kept as they are. V-Dem advises against estimates from 3 or
+#' fewer coders and recommends 5 or more, but that advice fits the contemporary data:
+#' most historical values (before 1900) come from one coder, so `min_coders = 4` drops
+#' nearly all of them.
 #'
-#' # All high-level indices for all countries in 2015
-#' high_level_2015 <- fetchdem(indicators = "high_level",
-#'                         start_year = 2015, end_year = 2015)
+#' Election variables are coded in election years, and V-Dem repeats the value in the
+#' years until the next election. Those years are judged by the coders of the election
+#' the value comes from.
 #'
-#' # All mid-level indices for all countries in 2015
-#' mid_level_2015 <- fetchdem(indicators = "mid_level",
-#'                          start_year = 2015, end_year = 2015)
+#' @param indicators V-Dem tags, group names, or both (see "Indicators and groups").
+#'   Search for them with [searchdem()].
+#' @param start_year,end_year First and last year. Default: all years with data
+#'   (1789 to the most recent year).
+#' @param countries V-Dem three-letter country codes (`country_text_id`), such as
+#'   `c("USA", "SWE")`. Default: all countries.
+#' @param wide If `TRUE` (the default), one row per country-year and one column per
+#'   indicator. If `FALSE`, one row per country, year and indicator, with columns
+#'   `indicator` and `value`. Text indicators (such as names of heads of state) can't
+#'   share the `value` column with numbers: fetch them separately or use `wide = TRUE`.
+#' @param latest A number of years, such as `1`: for each country and indicator, only
+#'   the most recent years with a value, within `start_year` and `end_year`. Countries'
+#'   data end in different years (East Germany in 1990, for instance), so combine it
+#'   with `start_year` to leave out old values: `start_year = 2015, latest = 1` gives
+#'   each country's most recent value since 2015.
+#' @param hilo If `TRUE`, add the lower and upper bounds `codelow` and `codehigh` (see
+#'   "Uncertainty"), as `<tag>_codelow` and `<tag>_codehigh` in wide format.
+#' @param sd If `TRUE`, add the posterior standard deviation, as `<tag>_sd` in wide
+#'   format.
+#' @param min_coders Keep only values from at least this many coders (see "Number of
+#'   coders"). Default: all values.
+#' @param version V-Dem version: `"latest"` (the default) or a version such as
+#'   `"v16"`. The mirror has v16 (V-Dem's March 2026 release).
+#' @return A data frame (printed as a tibble if the tibble package is loaded) with
+#'   `country_name`, `country_text_id`, `country_id` and `year`, then the indicators.
+#'   Country-years with no value for any requested indicator are left out.
+#' @examplesIf interactive()
+#' # Electoral democracy index for all countries, 1980-2020
+#' polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 #'
-#' # All lower-level indices for all countries in 2015
-#' lower_level_2015 <- fetchdem(indicators = "lower_level",
-#'                         start_year = 2015, end_year = 2015)
+#' # Electoral democracy and clean elections for the USA and Sweden, with bounds
+#' fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
+#'          countries = c("USA", "SWE"), hilo = TRUE)
 #'
-#' # Polyarchy and background factors, all countries and years
-#' polyarchy_analysis <- fetchdem(indicators = c("v2x_polyarchy", "background"))
+#' # The five main democracy indices, long format
+#' big_5 <- fetchdem("big_5", wide = FALSE)
 #'
+#' # The liberal democracy index and its components for India
+#' fetchdem("v2x_libdem_all", countries = "IND")
+#'
+#' # Each country's most recent free and fair elections score since 2015
+#' fetchdem("v2elfrfair", start_year = 2015, latest = 1)
+#'
+#' # Only values from at least 5 coders
+#' fetchdem("v2elfrfair", start_year = 2000, min_coders = 5)
 #' @export
 fetchdem <- function(indicators = NULL,
-                     start_year = 1970,
-                     end_year = 2023,
+                     start_year = NULL,
+                     end_year = NULL,
                      countries = NULL,
-                     wide = TRUE) {
-
-  if (!is.null(indicators)) {
-    # Initialize expanded indicators
-    expanded_indicators <- c()
-
-    # Loop over each indicator to check if it is a group variable
-    for (indicator in indicators) {
-      if (indicator %in% lookup_tbl$ll_category) {
-        ll_tags <- lookup_tbl |>
-          dplyr::filter(ll_category == indicator) |>
-          dplyr::pull(tag)
-        expanded_indicators <- unique(c(expanded_indicators, ll_tags))
-      } else if (indicator %in% lookup_tbl$hl_category) {
-        hl_tags <- lookup_tbl |>
-          dplyr::filter(hl_category == indicator) |>
-          dplyr::pull(tag)
-        expanded_indicators <- unique(c(expanded_indicators, hl_tags))
-      } else if (indicator %in% lookup_tbl$level) {
-        level_tags <- lookup_tbl |>
-          dplyr::filter(level == indicator) |>
-          dplyr::pull(tag)
-        expanded_indicators <- unique(c(expanded_indicators, level_tags))
-      } else if (indicator %in% lookup_tbl$big_5) {
-        big_5_tags <- lookup_tbl |>
-          dplyr::filter(big_5 == indicator) |>
-          dplyr::pull(tag)
-        expanded_indicators <- unique(c(expanded_indicators, big_5_tags))
-      } else if (indicator %in% lookup_tbl$addl_category) {
-        addl_tags <- lookup_tbl |>
-          dplyr::filter(addl_category == indicator) |>
-          dplyr::pull(tag)
-        expanded_indicators <- unique(c(expanded_indicators, addl_tags))
-      } else {
-        # If the indicator is not a group variable, add it directly
-        expanded_indicators <- unique(c(expanded_indicators, indicator))
-      }
+                     wide = TRUE,
+                     latest = NULL,
+                     hilo = FALSE,
+                     sd = FALSE,
+                     min_coders = NULL,
+                     version = "latest") {
+  check_year(start_year, "start_year")
+  check_year(end_year, "end_year")
+  if (!is.null(start_year) && !is.null(end_year) && start_year > end_year) {
+    stop("`start_year` is after `end_year`.", call. = FALSE)
+  }
+  check_count(latest, "latest")
+  check_count(min_coders, "min_coders")
+  for (arg in c("wide", "hilo", "sd")) {
+    v <- get(arg)
+    if (!is.logical(v) || length(v) != 1 || is.na(v)) {
+      stop("`", arg, "` must be TRUE or FALSE.", call. = FALSE)
     }
-
-    # Remove duplicates from the final indicators list
-    indicators <- unique(expanded_indicators)
+  }
+  if (!is.null(countries) && (!is.character(countries) || anyNA(countries))) {
+    stop("`countries` must be V-Dem country codes, such as c(\"USA\", \"SWE\").",
+         call. = FALSE)
   }
 
-  # Start with the dataset
-  filtered_data <- vdemlite |>
-    dplyr::filter(year >= start_year & year <= end_year)
+  version <- resolve_version(version)
+  cb <- mirror_table("codebook", version)
+  tags <- expand_indicators(indicators, version)
+  info <- cb[match(tags, cb$tag), , drop = FALSE]
+  text <- info$value_type == "text"
+  if (!wide && any(text) && !all(text)) {
+    stop("Text indicators can't share the `value` column with numbers in long format: ",
+         paste(tags[text], collapse = ", "), ".\n",
+         "Fetch them in a separate call, or use `wide = TRUE`.", call. = FALSE)
+  }
 
-  # Filter by countries if provided
+  ids <- NULL
   if (!is.null(countries)) {
-    filtered_data <- filtered_data |>
-      dplyr::filter(country_text_id %in% countries)
+    ctry <- mirror_table("countries", version)
+    countries <- toupper(countries)
+    bad <- setdiff(countries, ctry$country_text_id)
+    if (length(bad)) {
+      stop("Not a V-Dem country code: ", paste0('"', bad, '"', collapse = ", "),
+           ". Codes are V-Dem's `country_text_id`, such as \"USA\" or \"SWE\".",
+           call. = FALSE)
+    }
+    ids <- ctry$country_id[ctry$country_text_id %in% countries]
   }
 
-  # Select indicators if provided
-  if (!is.null(indicators)) {
-    filtered_data <- filtered_data |>
-      dplyr::select(.data$country_name,
-                    .data$country_text_id,
-                    .data$country_id,
-                    .data$year,
-                    # some indicators from codebook not available in vdem,
-                    # so we use `any_of` to avoid errors
-                    any_of(indicators))
+  if (!is.null(min_coders) && any(!info$has_nr)) {
+    message("`min_coders` applies only to expert-coded variables. No coder counts for ",
+            name_list(tags[!info$has_nr]), ", so all their values are kept.")
+  }
+  if (hilo && any(!info$has_hilo)) {
+    message("No `codelow`/`codehigh` for ", name_list(tags[!info$has_hilo]), ".")
+  }
+  if (sd && any(!info$has_sd)) {
+    message("No `sd` for ", name_list(tags[!info$has_sd]), ".")
   }
 
-  # Reshape data to wide or long format based on the user's choice
-  if (wide) {
-    return(filtered_data)
+  # Text and numeric values can't share a column, so they're fetched separately
+  parts <- lapply(split(tags, factor(text, c(FALSE, TRUE))), function(t) {
+    if (!length(t)) return(NULL)
+    x <- mirror_indicators(t, version)
+    if (!is.null(ids)) x <- rows(x, x$country_id %in% ids)
+    if (!is.null(min_coders)) x <- rows(x, enough_coders(x, min_coders))
+    if (!is.null(start_year)) x <- rows(x, x$year >= start_year)
+    if (!is.null(end_year)) x <- rows(x, x$year <= end_year)
+    if (!is.null(latest)) x <- most_recent(x, latest)
+    x
+  })
+  parts <- Filter(Negate(is.null), parts)
+
+  cols <- c(if (hilo && any(info$has_hilo)) c("codelow", "codehigh"),
+            if (sd && any(info$has_sd)) "sd")
+  out <- if (wide) {
+    widen(parts, tags, info, hilo, sd)
   } else {
-    long_data <- filtered_data |>
-      tidyr::pivot_longer(cols = -c(.data$country_name,
-                                    .data$country_text_id,
-                                    .data$country_id,
-                                    .data$year),
-                          names_to = "indicator",
-                          values_to = "value")
-    return(long_data)
+    x <- parts[[1]]
+    x <- rows(x, order(x$country_id, x$year, match(x$indicator, tags), method = "radix"))
+    for (col in setdiff(cols, names(x))) x[[col]] <- rep(NA_real_, nrow(x))
+    x[c("country_id", "year", "indicator", "value", cols)]
   }
+  if (!nrow(out)) message("No values for these indicators, countries and years.")
+  as_tbl(add_country_names(out, version))
+}
+
+# Arguments -------------------------------------------------------------------------
+
+check_year <- function(x, arg) {
+  if (!is.null(x) && (!is.numeric(x) || length(x) != 1 || is.na(x))) {
+    stop("`", arg, "` must be a year, such as 2000.", call. = FALSE)
+  }
+}
+
+check_count <- function(x, arg) {
+  if (!is.null(x) && (!is.numeric(x) || length(x) != 1 || is.na(x) || x < 1 || x %% 1 != 0)) {
+    stop("`", arg, "` must be a whole number, 1 or more.", call. = FALSE)
+  }
+}
+
+# "a, b, c" for messages, shortened after a few names
+name_list <- function(x, n = 5) {
+  if (length(x) > n) x <- c(x[seq_len(n)], sprintf("and %d more", length(x) - n))
+  paste(x, collapse = ", ")
+}
+
+# Indicators ------------------------------------------------------------------------
+
+# Tags, group names and multiple-selection questions -> tags in the codebook, in the
+# order given. Anything else is an error, with suggestions.
+expand_indicators <- function(indicators, version) {
+  if (is.null(indicators) || !length(indicators)) {
+    stop("Which indicators? Give V-Dem tags such as \"v2x_polyarchy\", or a group such ",
+         "as \"big_5\". Find them with searchdem().", call. = FALSE)
+  }
+  if (!is.character(indicators) || anyNA(indicators)) {
+    stop("`indicators` must be V-Dem tags or group names, such as \"v2x_polyarchy\".",
+         call. = FALSE)
+  }
+  cb <- mirror_table("codebook", version)
+  groups <- mirror_table("groups", version)
+  question_tags <- function(q) {
+    opts <- cb[cb$question %in% q, , drop = FALSE]
+    opts <- opts[order(match(opts$question, q), as.integer(sub(".*_", "", opts$tag))), ]
+    opts$tag
+  }
+
+  tags <- character()
+  unknown <- character()
+  for (item in indicators) {
+    group <- gsub(" +", "_", trimws(item))
+    if (item %in% cb$tag) {
+      tags <- c(tags, item)
+    } else if (group %in% groups$group) {
+      g <- groups[groups$group == group, , drop = FALSE]
+      for (i in seq_len(nrow(g))) {
+        tags <- c(tags, if (g$tag_type[i] == "question") question_tags(g$tag[i]) else g$tag[i])
+      }
+    } else if (item %in% cb$question) {
+      tags <- c(tags, question_tags(item))
+    } else if (identical(group, "background")) {
+      stop("The \"background\" group (Freedom House, World Bank and other third-party ",
+           "data) isn't available: the mirror leaves out third-party variables, which ",
+           "V-Dem's license may not cover. Get them from the V-Dem download or their ",
+           "original sources.", call. = FALSE)
+    } else {
+      unknown <- c(unknown, item)
+    }
+  }
+  if (length(unknown)) unknown_indicators(unknown, version, cb, groups)
+  unique(tags[tags %in% cb$tag])
+}
+
+unknown_indicators <- function(unknown, version, cb, groups) {
+  known <- unique(c(cb$tag, groups$group, stats::na.omit(cb$question)))
+  hints <- character()
+  for (u in unknown) {
+    close <- agrep(u, known, max.distance = 0.2, value = TRUE, ignore.case = TRUE)
+    if (length(close)) {
+      close <- close[order(utils::adist(u, close, ignore.case = TRUE))][seq_len(min(3, length(close)))]
+      hints <- c(hints, sprintf('For "%s", did you mean %s?', u,
+                                paste0('"', close, '"', collapse = " or ")))
+    }
+  }
+  stop(sprintf("Not in V-Dem %s: %s.", version, paste0('"', unknown, '"', collapse = ", ")),
+       if (length(hints)) paste0("\n", paste(hints, collapse = "\n")),
+       "\nFind tags and groups with searchdem().", call. = FALSE)
+}
+
+# Filters ---------------------------------------------------------------------------
+
+# Rows with at least `min_coders` coders. A row without a count (a year where V-Dem
+# repeats an earlier election year's value) takes the count of the nearest earlier row
+# that has one, for the same indicator and country. Measures without coder counts are
+# all kept.
+enough_coders <- function(x, min_coders) {
+  if (!"nr" %in% names(x) || !nrow(x)) return(rep(TRUE, nrow(x)))
+  o <- order(x$indicator, x$country_id, x$year, method = "radix")
+  nr <- x$nr[o]
+  pos <- seq_along(o)
+  start <- cummax(ifelse(group_starts(x$indicator[o], x$country_id[o]), pos, 0L))
+  last <- cummax(ifelse(is.na(nr), 0L, pos))
+  filled <- ifelse(last >= start, nr[pmax(last, 1L)], NA)
+  coded <- tapply(!is.na(x$nr), x$indicator, any)  # measures with coder counts at all
+  keep <- !coded[x$indicator[o]] | (!is.na(filled) & filled >= min_coders)
+  keep[order(o, method = "radix")]
+}
+
+# For each indicator and country, the `n` most recent years.
+most_recent <- function(x, n) {
+  if (!nrow(x)) return(x)
+  x <- rows(x, order(x$indicator, x$country_id, -x$year, method = "radix"))
+  pos <- seq_len(nrow(x))
+  rank <- pos - cummax(ifelse(group_starts(x$indicator, x$country_id), pos, 0L)) + 1L
+  rows(x, rank <= n)
+}
+
+# TRUE where a new indicator-country group starts, in data sorted by indicator, country
+group_starts <- function(indicator, country_id) {
+  n <- length(indicator)
+  c(TRUE, indicator[-1] != indicator[-n] | country_id[-1] != country_id[-n])
+}
+
+# Output ----------------------------------------------------------------------------
+
+# One row per country-year, one column per indicator (and its bounds and SD if asked),
+# in the order the indicators were given. `parts` holds the numeric ("FALSE") and text
+# ("TRUE") indicators' long data.
+widen <- function(parts, tags, info, hilo, sd) {
+  key <- function(x) x$country_id * 10000L + x$year
+  keys <- sort(unique(unlist(lapply(parts, key))))
+  out <- new_df(list(country_id = as.integer(keys %/% 10000L),
+                     year = as.integer(keys %% 10000L)))
+  at <- lapply(parts, function(x) match(key(x), keys))
+  by_tag <- lapply(parts, function(x) split(seq_len(nrow(x)), x$indicator))
+  for (i in seq_along(tags)) {
+    tag <- tags[i]
+    p <- if (info$value_type[i] == "text") "TRUE" else "FALSE"
+    r <- by_tag[[p]][[tag]]
+    if (is.null(r)) r <- integer()
+    fields <- c(value = tag,
+                if (hilo && info$has_hilo[i]) c(codelow = paste0(tag, "_codelow"),
+                                                codehigh = paste0(tag, "_codehigh")),
+                if (sd && info$has_sd[i]) c(sd = paste0(tag, "_sd")))
+    for (f in names(fields)) {
+      v <- parts[[p]][[f]][r]
+      if (info$value_type[i] == "integer" && f != "sd") v <- as.integer(v)
+      col <- v[rep(NA_integer_, length(keys))]
+      col[at[[p]][r]] <- v
+      out[[fields[[f]]]] <- col
+    }
+  }
+  out
+}
+
+add_country_names <- function(x, version) {
+  ctry <- mirror_table("countries", version)
+  i <- match(x$country_id, ctry$country_id)
+  new_df(c(list(country_name = ctry$country_name[i],
+                 country_text_id = ctry$country_text_id[i]),
+            x))
+}
+
+# A data frame that prints as a tibble when the tibble package is loaded.
+as_tbl <- function(x) {
+  class(x) <- c("tbl_df", "tbl", "data.frame")
+  x
 }

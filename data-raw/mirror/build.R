@@ -309,7 +309,8 @@ table_entry <- function(name) {
   p <- file.path(out, paste0(name, ".parquet"))
   list(path = paste0(name, ".parquet"), bytes = file.size(p), md5 = md5(p), sha256 = sha256(p))
 }
-git_commit <- tryCatch(system("git rev-parse --short HEAD", intern = TRUE), error = function(e) NA)
+git_commit <- tryCatch(system("git describe --always --dirty", intern = TRUE), error = function(e) NA)
+if (grepl("-dirty$", git_commit)) msg("Warning: uncommitted changes; the manifest records", git_commit)
 
 manifest <- list(
   dataset = "V-Dem Country-Year: V-Dem Full+Others",

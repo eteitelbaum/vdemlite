@@ -1,155 +1,103 @@
-#' Summarize V-Dem Data by Country
+#' Summarize a V-Dem indicator by country
 #'
-#' This function summarizes a specified V-Dem indicator by country for a given time period.
+#' Summary statistics for one indicator, for each country and for all the countries
+#' together: how many years have a value, the share of years missing, and the mean,
+#' standard deviation, minimum, median and maximum. A quick way to see an indicator's
+#' coverage and range before using it.
 #'
-#' @param indicator A character string specifying the V-Dem indicator to summarize.
-#' @param start_year An integer specifying the start year for the summary (default is 1970).
-#' @param end_year An integer specifying the end year for the summary (default is 2023).
-#' @param countries An optional character vector specifying the countries to include (default is NULL, which includes all countries).
-#' @return A table summarizing the specified indicator by country.
-#' @examples
-#' # Summarize the liberal democracy index for all countries and years
-#' summarizedem(indicator = "v2x_libdem")
+#' Missing years are counted against the years each country is in the V-Dem dataset
+#' (East Germany, for instance, only until 1990). A country V-Dem covers in the years
+#' asked for but with no values for the indicator is kept, as 100% missing; a country
+#' V-Dem doesn't cover in those years is left out.
 #'
-#' # Summarize the polyarchy index for all countries for the years 2000-2020
-#' summarizedem(indicator = "v2x_polyarchy", start_year = 2000, end_year = 2020)
+#' For a formatted table, pass the result to `gt::gt()` or `DT::datatable()` (these
+#' need the gt or DT package).
 #'
-#' # Summarize the civil liberties index for the BRICS with sparklines
-#' countries = c("BRA", "RUS", "IND", "CHN", "ZAF")
-#' summarizedem(indicator = "v2x_civlib",
-#'               countries = countries)
+#' @param indicator One V-Dem tag, such as `"v2x_polyarchy"`. Find tags with
+#'   [searchdem()].
+#' @inheritParams fetchdem
+#' @return A data frame (printed as a tibble if the tibble package is loaded) with
+#'   one row for all the countries together (`country_name` "All countries") and one
+#'   per country: `country_name`, `country_text_id`, `years` (years with a value),
+#'   `missing_pct`, `unique` (number of distinct values), `mean`, `sd`, `min`,
+#'   `median` and `max`. The indicator's tag and name and the years are in the
+#'   attributes `indicator`, `name` and `years`, and in a message.
+#' @examplesIf interactive()
+#' # The liberal democracy index, all countries and years
+#' summarizedem("v2x_libdem")
 #'
-#' @import dplyr gt
-#' @importFrom stats median sd
-#' @importFrom rlang sym !!
+#' # The electoral democracy index for the BRICS, 2000-2020
+#' summarizedem("v2x_polyarchy", start_year = 2000, end_year = 2020,
+#'              countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
 #' @export
-summarizedem <- function(indicator = NULL,
-                          start_year = 1970,
-                          end_year = 2023,
-                          countries = NULL) {
-
-  # Check if indicator is provided
-  if (is.null(indicator)) {
-    stop("Indicator cannot be NULL. Please provide one indicator.")
+summarizedem <- function(indicator,
+                         start_year = NULL,
+                         end_year = NULL,
+                         countries = NULL,
+                         version = "latest") {
+  if (missing(indicator) || is.null(indicator)) {
+    stop("Which indicator? Give one V-Dem tag, such as \"v2x_polyarchy\".", call. = FALSE)
+  }
+  if (!is.character(indicator) || length(indicator) != 1 || is.na(indicator)) {
+    stop("`indicator` must be one V-Dem tag, such as \"v2x_polyarchy\".", call. = FALSE)
+  }
+  version <- resolve_version(version)
+  tag <- expand_indicators(indicator, version)
+  if (length(tag) != 1) {
+    stop(sprintf('"%s" is a group of %d indicators; summarizedem() takes one. ', indicator,
+                 length(tag)), sprintf('See them with searchdem("%s").', indicator),
+         call. = FALSE)
+  }
+  cb <- mirror_table("codebook", version)
+  info <- cb[match(tag, cb$tag), , drop = FALSE]
+  if (info$value_type == "text") {
+    stop(tag, " holds text (", info$name, "), so it can't be summarized.", call. = FALSE)
   }
 
-  # Check if exactly one indicator is provided
-  if (length(indicator) != 1) {
-    stop("Please provide exactly one indicator.")
-  }
+  x <- fetchdem(tag, start_year = start_year, end_year = end_year, countries = countries,
+                wide = FALSE, version = version)
+  # The country-years V-Dem covers in the period: the denominator for missing years
+  cy <- mirror_table("country_years", version)
+  ctry <- mirror_table("countries", version)
+  if (!is.null(countries)) cy <- rows(cy, cy$country_id %in% ctry$country_id[ctry$country_text_id %in% toupper(countries)])
+  if (!is.null(start_year)) cy <- rows(cy, cy$year >= start_year)
+  if (!is.null(end_year)) cy <- rows(cy, cy$year <= end_year)
 
-  # Check if the provided indicator is in the lookup table
-  valid_indicators <- lookup_tbl$tag
-  if (!(indicator %in% valid_indicators)) {
-    stop("The provided indicator is not valid.")
-  }
+  ids <- unique(cy$country_id)
+  ids <- ids[order(ctry$country_name[match(ids, ctry$country_id)])]
+  values <- split(x$value, factor(x$country_id, ids))
+  covered <- tabulate(match(cy$country_id, ids), length(ids))
+  stats <- rbind(summarize_values(x$value, nrow(cy)),
+                 do.call(rbind, Map(summarize_values, values, covered)))
+  i <- match(ids, ctry$country_id)
+  out <- new_df(c(
+    list(country_name = c("All countries", ctry$country_name[i]),
+         country_text_id = c(NA, ctry$country_text_id[i])),
+    as.list(stats)
+  ))
 
-  # Filter the dataset by the specified years
-  filtered_data <- vdemlite |>
-    dplyr::filter(year >= start_year & year <= end_year)
+  years <- if (nrow(cy)) range(cy$year) else c(NA, NA)
+  name <- trimws(gsub("\\s+", " ", info$name))
+  message(sprintf("%s (%s), %s-%s, %d %s", name, tag, years[1], years[2], length(ids),
+                  if (length(ids) == 1) "country" else "countries"))
+  out <- as_tbl(out)
+  attr(out, "indicator") <- tag
+  attr(out, "name") <- name
+  attr(out, "years") <- years
+  out
+}
 
-  # Filter by countries if provided
-  if (!is.null(countries)) {
-    filtered_data <- filtered_data |>
-      dplyr::filter(country_text_id %in% countries)
-  }
-
-  # Select the specified indicator along with year and country
-  filtered_data <- filtered_data |>
-    dplyr::select(country_name,
-                  country_text_id,
-                  year,
-                  !!rlang::sym(indicator))
-
-  # Calculate the mean indicator value for each year across all countries
-  yearly_means <- filtered_data |>
-    dplyr::group_by(year) |>
-    dplyr::summarize(mean_value = mean(!!rlang::sym(indicator), na.rm = TRUE)) |>
-    dplyr::pull(mean_value)
-
-  # Calculate summary statistics for all countries combined
-  overall_summary <- filtered_data |>
-    dplyr::summarize(
-      country_name = "All Selected Countries",
-      country_text_id = "",
-      unique = dplyr::n_distinct(!!rlang::sym(indicator), na.rm = TRUE),
-      missing_pct = mean(is.na(!!rlang::sym(indicator))) * 100,
-      mean = mean(!!rlang::sym(indicator), na.rm = TRUE),
-      sd = sd(!!rlang::sym(indicator), na.rm = TRUE),
-      min = min(!!rlang::sym(indicator), na.rm = TRUE),
-      median = median(!!rlang::sym(indicator), na.rm = TRUE),
-      max = max(!!rlang::sym(indicator), na.rm = TRUE),
-      indicator_data = list(yearly_means)
-    )
-
-  # Group by country and summarize the data
-  summary_by_country <- filtered_data |>
-    dplyr::group_by(country_name, country_text_id) |>
-    dplyr::summarize(
-      unique = dplyr::n_distinct(!!rlang::sym(indicator), na.rm = TRUE),
-      missing_pct = mean(is.na(!!rlang::sym(indicator))) * 100,
-      mean = mean(!!rlang::sym(indicator), na.rm = TRUE),
-      sd = sd(!!rlang::sym(indicator), na.rm = TRUE),
-      min = min(!!rlang::sym(indicator), na.rm = TRUE),
-      median = median(!!rlang::sym(indicator), na.rm = TRUE),
-      max = max(!!rlang::sym(indicator), na.rm = TRUE),
-      indicator_data = list(!!rlang::sym(indicator))
-    ) |>
-    dplyr::ungroup()
-
-  # Combine overall summary with country-specific summaries
-  combined_summary <- bind_rows(overall_summary, summary_by_country)
-
-  # Convert to tibble
-  #combined_summary <- tibble::as_tibble(combined_summary)
-
-  # Create the summary table
-  summary_table <- gt::gt(combined_summary) |>
-    gt::tab_header(
-      title = paste("Summary of", indicator, "by Country"),
-      subtitle = paste("Years:", start_year, "-", end_year)
-    ) |>
-    gt::fmt_number(decimals = 2) |>
-    gt::fmt_integer(unique) |>
-    gt::cols_label(
-      country_name = "Country",
-      country_text_id = "Country Code",
-      unique = "Unique",
-      missing_pct = "Missing (%)",
-      mean = "Mean",
-      sd = "Std. Dev.",
-      min = "Min",
-      median = "Median",
-      max = "Max"
-    ) |>
-    gt::opt_interactive(
-      use_search = TRUE,
-      use_compact_mode = TRUE,
-      use_page_size_select = TRUE
-      )
-
-  return(summary_table |> cols_hide("indicator_data"))
-
-  ## Taking out the visualization arg for now as it stopped working,
-  ## add gtExtras to try it again later
-
-  # # Return table (with or without visualization)
-  # if (is.null(visualization)) {
-  #   return(summary_table |> cols_hide("indicator_data"))
-  # } else if (visualization == "sparkline") {
-  #   return(summary_table |>
-  #            cols_label(indicator_data = "Sparkline") |>
-  #            gtExtras::gt_plt_sparkline(indicator_data))
-  # } else if (visualization == "density") {
-  #   return(summary_table |>
-  #            cols_label(indicator_data = "Density Plot") |>
-  #            gtExtras::gt_plt_dist(indicator_data, type = "density"))
-  # } else if (visualization == "histogram") {
-  #   return(summary_table |>
-  #            cols_label(indicator_data = "Histogram") |>
-  #            gtExtras::gt_plt_dist(indicator_data, type = "histogram"))
-  # } else {
-  #   stop("Invalid visualization type. Please choose 'sparkline', 'density', or 'histogram'.")
-  # }
-  # @param visualization An optional character string specifying the type of visualization to include in the summary table (default is NULL, which includes no visualization). Options include "sparkline", "density" for density plots, or "histogram". Note that it is not recommended to set the visualization parameter if the number of selected countries is large, as it may take a long time to render the table.
+summarize_values <- function(v, covered) {
+  n <- length(v)
+  stat <- function(f) if (n) as.numeric(f(v)) else NA_real_
+  data.frame(
+    years = n,
+    missing_pct = if (covered) 100 * (1 - n / covered) else NA_real_,
+    unique = length(unique(v)),
+    mean = stat(mean),
+    sd = if (n > 1) stats::sd(v) else NA_real_,
+    min = stat(min),
+    median = stat(stats::median),
+    max = stat(max)
+  )
 }

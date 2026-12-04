@@ -4,13 +4,3 @@ export(cleardem)
 export(fetchdem)
 export(searchdem)
 export(summarizedem)
-import(dplyr)
-import(gt)
-importFrom(rlang,
-  "!!",
-  sym
-)
-importFrom(stats,
-  median,
-  sd
-)

@@ -2,40 +2,59 @@
 % Please edit documentation in R/summarizedem.R
 \name{summarizedem}
 \alias{summarizedem}
-\title{Summarize V-Dem Data by Country}
+\title{Summarize a V-Dem indicator by country}
 \usage{
 summarizedem(
-  indicator = NULL,
-  start_year = 1970,
-  end_year = 2023,
-  countries = NULL
+  indicator,
+  start_year = NULL,
+  end_year = NULL,
+  countries = NULL,
+  version = "latest"
 )
 }
 \arguments{
-\item{indicator}{A character string specifying the V-Dem indicator to summarize.}
+\item{indicator}{One V-Dem tag, such as \code{"v2x_polyarchy"}. Find tags with
+\code{\link[=searchdem]{searchdem()}}.}
 
-\item{start_year}{An integer specifying the start year for the summary (default is 1970).}
+\item{start_year, end_year}{First and last year. Default: all years with data
+(1789 to the most recent year).}
 
-\item{end_year}{An integer specifying the end year for the summary (default is 2023).}
+\item{countries}{V-Dem three-letter country codes (\code{country_text_id}), such as
+\code{c("USA", "SWE")}. Default: all countries.}
 
-\item{countries}{An optional character vector specifying the countries to include (default is NULL, which includes all countries).}
+\item{version}{V-Dem version: \code{"latest"} (the default) or a version such as
+\code{"v16"}. The mirror has v16 (V-Dem's March 2026 release).}
 }
 \value{
-A table summarizing the specified indicator by country.
+A data frame (printed as a tibble if the tibble package is loaded) with
+one row for all the countries together (\code{country_name} "All countries") and one
+per country: \code{country_name}, \code{country_text_id}, \code{years} (years with a value),
+\code{missing_pct}, \code{unique} (number of distinct values), \code{mean}, \code{sd}, \code{min},
+\code{median} and \code{max}. The indicator's tag and name and the years are in the
+attributes \code{indicator}, \code{name} and \code{years}, and in a message.
 }
 \description{
-This function summarizes a specified V-Dem indicator by country for a given time period.
+Summary statistics for one indicator, for each country and for all the countries
+together: how many years have a value, the share of years missing, and the mean,
+standard deviation, minimum, median and maximum. A quick way to see an indicator's
+coverage and range before using it.
+}
+\details{
+Missing years are counted against the years each country is in the V-Dem dataset
+(East Germany, for instance, only until 1990). A country V-Dem covers in the years
+asked for but with no values for the indicator is kept, as 100\% missing; a country
+V-Dem doesn't cover in those years is left out.
+
+For a formatted table, pass the result to \code{gt::gt()} or \code{DT::datatable()} (these
+need the gt or DT package).
 }
 \examples{
-# Summarize the liberal democracy index for all countries and years
-summarizedem(indicator = "v2x_libdem")
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# The liberal democracy index, all countries and years
+summarizedem("v2x_libdem")
 
-# Summarize the polyarchy index for all countries for the years 2000-2020
-summarizedem(indicator = "v2x_polyarchy", start_year = 2000, end_year = 2020)
-
-# Summarize the civil liberties index for the BRICS with sparklines
-countries = c("BRA", "RUS", "IND", "CHN", "ZAF")
-summarizedem(indicator = "v2x_civlib",
-              countries = countries)
-
+# The electoral democracy index for the BRICS, 2000-2020
+summarizedem("v2x_polyarchy", start_year = 2000, end_year = 2020,
+             countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
+\dontshow{\}) # examplesIf}
 }

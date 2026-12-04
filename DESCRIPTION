@@ -22,13 +22,7 @@ Imports:
     nanoparquet,
     stats,
     tools,
-    utils,
-    dplyr,
-    tidyr,
-    stringr,
-    gt,
-    gtExtras,
-    rlang
+    utils
 Suggests: 
     knitr,
     rmarkdown,

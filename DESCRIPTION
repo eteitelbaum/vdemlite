@@ -25,10 +25,8 @@ Imports:
     tools,
     utils
 Suggests: 
-    knitr,
-    rmarkdown,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
-VignetteBuilder: knitr
+Config/Needs/website: ggplot2
 Config/roxygen2/version: 8.1.0

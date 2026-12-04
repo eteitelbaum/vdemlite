@@ -51,7 +51,8 @@ test_that("offline, the versions from an earlier session are used", {
   mirror <- local_mirror()
   expect_equal(resolve_version(), "v16")
   unlink(mirror, recursive = TRUE)
-  withr::local_options(vdemlite.mirror = paste0("file://", mirror))  # new mirror: session resets
+  withr::local_options(vdemlite.mirror = paste0("file://", mirror))
+  rm(list = ls(.session, all.names = TRUE), envir = .session)  # a new R session
   expect_message(v <- resolve_version(), "earlier session")
   expect_equal(v, "v16")
 })

@@ -26,7 +26,7 @@ args <- commandArgs(trailingOnly = TRUE)
 version <- if (length(args) >= 1) args[[1]] else "v16"
 
 # Hugging Face dataset repo the mirror is published to (used in the dataset card)
-hf_repo <- Sys.getenv("VDEM_MIRROR_REPO", "USERNAME/vdem-parquet")
+hf_repo <- Sys.getenv("VDEM_MIRROR_REPO", "eteitelbaum/vdem-parquet")
 
 releases <- list(
   v16 = list(

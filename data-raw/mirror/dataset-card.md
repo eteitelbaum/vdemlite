@@ -107,7 +107,7 @@ Columns that don't apply to a measure are absent from its file.
 ### Tables
 
 - **`codebook.parquet`**: for each indicator, its file and path; its kind (`main`, `osp`, `ord`, `mean`, `mode`, `option`, `categorized`); the question and option label for multiple-selection options; short name, variable type (A, C, D, ...), scale and aggregation method from the V-Dem codebook; whether it has bounds, SD and coder counts; years and countries covered. The full question wording is in the [official V-Dem codebook](https://www.v-dem.net/data/the-v-dem-dataset/).
-- **`groups.parquet`**: named groups of indicators following V-Dem's structure of indices (e.g., `v2x_polyarchy_all` is the electoral democracy index and its components; `high_level` is all high-level indices). Taken from V-Dem's *Structure of Aggregation* document (v14); tags not in this release are left out.
+- **`groups.parquet`**: named groups of indicators following V-Dem's structure of indices (e.g., `v2x_libdem_all` is the liberal democracy index and its components; `v2x_liberal_all` is the liberal component index and its components; `high_level` is all high-level indices). Taken from V-Dem's *Structure of Aggregation* document (v14), with tags matched to this release's names.
 - **`countries.parquet`**: country ID, text ID and name; coding periods and gaps; V-Dem's region codes (`e_regionpol`, `e_regiongeo`, `e_regionpol_6C`, `e_regionpol_7C`). In this dataset `gapstart`/`gapend` are the first and last years *without* data in a gap.
 - **`country_years.parquet`**: identifiers that change over time: COW code, historical name, project, gap index, historical date.
 

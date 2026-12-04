@@ -47,7 +47,7 @@ Each measure has its own file (`v2elfrfair`, `v2elfrfair_osp`, `v2elfrfair_ord`,
 
 **Left out:** third-party "Others" variables (codebook type E: Freedom House, Polity, World Bank, Maddison, and so on), whose licenses V-Dem's CC BY-SA 4.0 may not cover. V-Dem's own categorized indices (`e_v2x_*_3C/4C/5C`) are kept, and V-Dem's region codes are in `countries.parquet`.
 
-**Groups** come from the package's `lookup_tbl`, built from V-Dem's *Structure of Aggregation* v14; tags that no longer exist are reported and left out.
+**Groups** come from the package's `lookup_tbl`, built from V-Dem's *Structure of Aggregation* v14, in the document's order. The build adds a group for each mid-level index (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`) from the components listed under it, and corrects tags that don't match V-Dem's names (`tag_fixes`). A group tag missing from the version stops the build unless it is a known exception (`known_missing`: steps in computing the Regimes of the World index; the third-party background variables).
 
 ## License
 

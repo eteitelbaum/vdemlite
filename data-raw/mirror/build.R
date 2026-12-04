@@ -256,8 +256,24 @@ nanoparquet::write_parquet(codebook, file.path(out, "codebook.parquet"))
 
 # 5. Groups (from the package's lookup table; v14 Structure of Aggregation) --------
 
-load("R/sysdata.rda")  # lookup_tbl
+load("R/sysdata.rda")  # lookup_tbl, in the order of the Structure of Aggregation
 lt <- as.data.table(lookup_tbl)
+lt[, row := .I]
+
+# Tags in lookup_tbl that don't match V-Dem's names. The document writes the options of
+# "HOS removal by other" as "v2exrmhsol 2 mean" (V-Dem: v2exrmhsol_2) and gives the
+# military option as 3 (it is 4); the academic freedom tag is misspelled.
+tag_fixes <- c(v2exrmhsol_2_mean = "v2exrmhsol_2", v2exrmhsol_3_mean = "v2exrmhsol_3",
+               v2exrmhsho_4_mean = "v2exrmhsol_4", v2cacadfree = "v2caacadfree")
+lt[tag %in% names(tag_fixes), tag := tag_fixes[tag]]
+
+# Group tags known not to be in V-Dem's dataset: steps in computing the Regimes of the
+# World index, and the third-party background variables (left out of the mirror).
+# Any other group tag missing from the version is an error.
+known_missing <- c("v2elfrfair_osp_leg", "v2elfrfair_osp_ex", "v2elmulpar_osp_leg",
+                   "v2elmulpar_osp_ex")
+background <- lt[addl_category == "background", tag]
+
 # In lookup_tbl the level column also holds the topic names (e.g. "civic_space"),
 # which duplicate addl_category ("civic space"). Keep only the four real levels
 # under level, and each topic once, spelled with underscores.
@@ -268,19 +284,47 @@ if (!all(other_levels %in% topics)) {
   stop("level values that are neither levels nor topics: ",
        paste(setdiff(other_levels, topics), collapse = ", "))
 }
+
+# Mid-level indices (the components of the big five, such as the liberal component
+# index): lookup_tbl has no group for them, but the document lists each one's
+# components below it, down to the next index at its level or above. Left out:
+# v2x_polyarchy (listed as a mid-level part of the other big five; it has its own
+# group) and v2x_api and v2x_mpi (the two halves of v2x_polyarchy, built from its
+# components; listed one after the other, so the rule can't tell their parts apart).
+ends <- lt[level %in% c("high_level", "mid_level") | part != "part_1" |
+             !level %in% levels_real, row]
+mid <- lt[level == "mid_level" & part == "part_1" &
+            !tag %in% c(lt[level == "high_level", tag], "v2x_api", "v2x_mpi")]
+mid_groups <- rbindlist(lapply(seq_len(nrow(mid)), function(k) {
+  r <- mid$row[k]
+  end <- min(c(ends[ends > r], nrow(lt) + 1L))
+  if (end == r + 1L) stop("No components listed under mid-level index ", mid$tag[k])
+  data.table(group = paste0(mid$tag[k], "_all"), group_type = "mid_level_index",
+             tag = c(mid$tag[k], lt[row > r & row < end, tag]))
+}))
+
 groups <- unique(rbindlist(list(
   lt[!is.na(big_5), .(group = big_5, group_type = "big_5", tag)],
   lt[level %in% levels_real, .(group = level, group_type = "level", tag)],
   lt[!is.na(hl_category), .(group = hl_category, group_type = "high_level_index", tag)],
-  lt[!is.na(ll_category), .(group = ll_category, group_type = "lower_level_index", tag)],
+  # v2x_liberal_all in lookup_tbl holds only v2x_liberal (from the Regimes of the World
+  # part); the mid-level group replaces it
+  lt[!is.na(ll_category) & !ll_category %in% mid_groups$group,
+     .(group = ll_category, group_type = "lower_level_index", tag)],
+  mid_groups,
   lt[!is.na(addl_category), .(group = gsub(" ", "_", addl_category), group_type = "topic", tag)]
 )))
 # A question name stands for all its options
 groups[tag %in% codebook$question, tag_type := "question"]
 groups[tag %in% codebook$tag, tag_type := "indicator"]
 missing_tags <- sort(unique(groups[is.na(tag_type), tag]))
+unexpected <- setdiff(missing_tags, c(known_missing, background))
+if (length(unexpected)) {
+  stop("Group tags not in ", version, ": ", paste(unexpected, collapse = ", "),
+       ". Fix them in tag_fixes, or add them to known_missing if V-Dem dropped them.")
+}
 if (length(missing_tags)) {
-  msg("Group tags not in", version, "(left out):", paste(missing_tags, collapse = ", "))
+  msg(length(missing_tags), "group tags not in", version, "(known: RoW steps, background) left out")
 }
 groups <- groups[!is.na(tag_type)]
 setorder(groups, group_type, group, tag)
@@ -339,7 +383,7 @@ manifest <- list(
     nanoparquet = as.character(packageVersion("nanoparquet")),
     data_table = as.character(packageVersion("data.table")),
     codebook = paste("vdemdata", packageVersion("vdemdata")),
-    groups = "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14)"
+    groups = "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14), with mid-level groups and tag fixes"
   ),
   counts = list(
     country_years = nrow(dt), countries = nrow(countries),

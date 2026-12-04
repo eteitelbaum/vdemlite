@@ -17,6 +17,7 @@ options(width = 120)
 # vdemlite
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/eteitelbaum/vdemlite/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/eteitelbaum/vdemlite/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 `vdemlite` gets data from the [Varieties of Democracy (V-Dem)](https://www.v-dem.net/data/the-v-dem-dataset/) Country-Year dataset one indicator at a time, so you don't have to download and load the whole dataset (more than 4,600 columns) to use a few of them.

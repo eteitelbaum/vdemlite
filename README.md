@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/eteitelbaum/vdemlite/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/eteitelbaum/vdemlite/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 `vdemlite` gets data from the [Varieties of Democracy

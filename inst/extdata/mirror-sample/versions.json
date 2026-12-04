@@ -1,0 +1,10 @@
+{
+  "latest": "v16",
+  "versions": [
+    {
+      "version": "v16",
+      "path": "v16/",
+      "built": "2026-12-03"
+    }
+  ]
+}

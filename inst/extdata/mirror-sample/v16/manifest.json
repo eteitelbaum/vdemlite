@@ -1,0 +1,177 @@
+{
+  "dataset": "V-Dem Country-Year: V-Dem Full+Others",
+  "version": "v16",
+  "unofficial": true,
+  "description": "Sample of the vdemlite mirror for tests and examples: 7 countries and 34 indicators. Not for analysis.",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "citation": "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell, David Altman, Fabio Angiolillo, Michael Bernhard, Agnes Cornell, M. Steven Fish, Linnea Fox, Lisa Gastaldi, Haakon Gjerløw, Adam Glynn, Ana Good God, Allen Hicken, Katrin Kinzelbach, Joshua Krusell, Kyle L. Marquardt, Kelly McMann, Valeriya Mechkova, Juraj Medzihorsky, Anja Neundorf, Pamela Paxton, Daniel Pemstein, Josefine Pernes, Johannes von Römer, Brigitte Seim, Rachel Sigman, Svend-Erik Skaaning, Jeffrey Staton, Aksel Sundström, Marcus Tannenberg, Eitan Tzelgov, Yi-ting Wang, Tore Wig, Steven Wilson and Daniel Ziblatt. 2026. \"V-Dem [Country-Year/Country-Date] Dataset v16\" Varieties of Democracy (V-Dem) Project. https://doi.org/10.23696/vdemds26.",
+  "doi": "https://doi.org/10.23696/vdemds26",
+  "source": {
+    "url": "https://v-dem.net/media/datasets/V-Dem-CY-FullOthers-v16_csv.zip",
+    "file": "V-Dem-CY-FullOthers-v16_csv.zip",
+    "sha256": "4fcd51c81923f11c23f01a2d43918712aeeffc6f04947e4cfc415c9c2f345cf7",
+    "csv": "V-Dem-CY-Full+Others-v16.csv"
+  },
+  "build": {
+    "date": "2026-12-03T21:36:26-0500",
+    "script": "data-raw/mirror/build.R",
+    "git_commit": "25c3a57",
+    "r": "R version 4.6.1 (2026-06-24)",
+    "nanoparquet": "0.5.1",
+    "data_table": "1.18.6.1",
+    "codebook": "vdemdata 16.0",
+    "groups": "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14)"
+  },
+  "counts": {
+    "country_years": 1232,
+    "countries": 7,
+    "indicators": 34,
+    "files": 13
+  },
+  "tables": {
+    "codebook": {
+      "path": "codebook.parquet",
+      "bytes": 5660,
+      "md5": "262cf8135870a5dfac135af818b498ef",
+      "sha256": "26791aa708addcb6563b12e543a0105b132b8eaa27d760535552aaf148561fa6"
+    },
+    "groups": {
+      "path": "groups.parquet",
+      "bytes": 1291,
+      "md5": "f703e74f906e6d7085830178c5880769",
+      "sha256": "dbddba0ad0b6360cdb3b4e003041ae300063e957fe90f29349cded1aebe579ee"
+    },
+    "countries": {
+      "path": "countries.parquet",
+      "bytes": 4455,
+      "md5": "1576dd025b9d82f711960d0f81e412f0",
+      "sha256": "b409d26bf7216a1ddf7d4e544740adc2696109ab2bd0f95a60d617c1bdd77d8b"
+    },
+    "country_years": {
+      "path": "country_years.parquet",
+      "bytes": 5053,
+      "md5": "2b296f8beb9cfaca2d4491ea2786c5d4",
+      "sha256": "d25da9c625acc45242b19554cd5292addd9e4ee5349eb6c37b423363e64a49a7"
+    }
+  },
+  "files": [
+    {
+      "file": "v2x_polyarchy",
+      "path": "indicators/v2x/v2x_polyarchy.parquet",
+      "indicators": ["v2x_polyarchy"],
+      "rows": 1232,
+      "bytes": 13497,
+      "md5": "0fa7a9b3642d823030acbe89b3014c33",
+      "sha256": "40f92877c6bfdc548cd9ebe31b0d16af474b5992ec5ed56ea6e45cc4557605cd"
+    },
+    {
+      "file": "v2x_libdem",
+      "path": "indicators/v2x/v2x_libdem.parquet",
+      "indicators": ["v2x_libdem"],
+      "rows": 1231,
+      "bytes": 13401,
+      "md5": "0402524d44bb937deacb19237cce8d7e",
+      "sha256": "bf2386273075c33bf0d70bf4d98ffacaa9cf28afb36596dfb14551aaed292790"
+    },
+    {
+      "file": "v2x_partipdem",
+      "path": "indicators/v2x/v2x_partipdem.parquet",
+      "indicators": ["v2x_partipdem"],
+      "rows": 1232,
+      "bytes": 12604,
+      "md5": "fb0dd2ee2178dcc7558141208a9c6e0c",
+      "sha256": "54dfd48871cf95265fe5cf2ec604363e5da88065c3c5e98f5225c15352a4c6e7"
+    },
+    {
+      "file": "v2x_delibdem",
+      "path": "indicators/v2x/v2x_delibdem.parquet",
+      "indicators": ["v2x_delibdem"],
+      "rows": 798,
+      "bytes": 10884,
+      "md5": "46747dd8ff00637b140592bb02f42877",
+      "sha256": "8c5020a81268196ba403c6bf945f2278d56c62e0c0ce97f7d274152aa9627bbd"
+    },
+    {
+      "file": "v2x_egaldem",
+      "path": "indicators/v2x/v2x_egaldem.parquet",
+      "indicators": ["v2x_egaldem"],
+      "rows": 798,
+      "bytes": 10660,
+      "md5": "da0376808bb82b174fd984013a8e3ebc",
+      "sha256": "896047ccd22bd1e30eaf2c59b799e422c9ffe5089cdd75687665e156600e1f7f"
+    },
+    {
+      "file": "v2xel_frefair",
+      "path": "indicators/v2xel/v2xel_frefair.parquet",
+      "indicators": ["v2xel_frefair"],
+      "rows": 1232,
+      "bytes": 11896,
+      "md5": "a1fbae8d95635472111d4a2664e07be4",
+      "sha256": "a83f27b5d404da4fe2652f94167e5937fd374d662cfcbde9f1c9bde03a861904"
+    },
+    {
+      "file": "v2elfrfair",
+      "path": "indicators/v2el/v2elfrfair.parquet",
+      "indicators": ["v2elfrfair"],
+      "rows": 740,
+      "bytes": 10812,
+      "md5": "1edb88909ce4930812b7a8ed5380dadd",
+      "sha256": "46c85954a8aa5635b30f622a9b44ff3a03dc6c85db073b33655f3b965a43b565"
+    },
+    {
+      "file": "v2elfrfair_osp",
+      "path": "indicators/v2el/v2elfrfair_osp.parquet",
+      "indicators": ["v2elfrfair_osp"],
+      "rows": 740,
+      "bytes": 9644,
+      "md5": "cba5df2562207ea94f1aedc544451023",
+      "sha256": "c1a34771ac93825fdbb284e46379c85d22653ae9cb1ace20c29be75323326e90"
+    },
+    {
+      "file": "v2elfrfair_ord",
+      "path": "indicators/v2el/v2elfrfair_ord.parquet",
+      "indicators": ["v2elfrfair_ord"],
+      "rows": 740,
+      "bytes": 3390,
+      "md5": "e90958dd0dbfbb4b8e8ec373183a406f",
+      "sha256": "7b3e4b5a77419f46d113eacea76cc1d97789cf081d757adeadc3028265d85b8f"
+    },
+    {
+      "file": "v2elfrfair_mean",
+      "path": "indicators/v2el/v2elfrfair_mean.parquet",
+      "indicators": ["v2elfrfair_mean"],
+      "rows": 265,
+      "bytes": 2654,
+      "md5": "5de256bc843a0366f292a37c1c68d6b9",
+      "sha256": "52d77a724149739cb61b013adedf57cac347a39e6f785a93c6316caa8cb99408"
+    },
+    {
+      "file": "v2elsnlfc",
+      "path": "indicators/v2el/v2elsnlfc.parquet",
+      "indicators": ["v2elsnlfc_0", "v2elsnlfc_1", "v2elsnlfc_2", "v2elsnlfc_3", "v2elsnlfc_4", "v2elsnlfc_5", "v2elsnlfc_6", "v2elsnlfc_7", "v2elsnlfc_8", "v2elsnlfc_9", "v2elsnlfc_10", "v2elsnlfc_11", "v2elsnlfc_12", "v2elsnlfc_13", "v2elsnlfc_14", "v2elsnlfc_15", "v2elsnlfc_16", "v2elsnlfc_17", "v2elsnlfc_18", "v2elsnlfc_19", "v2elsnlfc_20", "v2elsnlfc_21"],
+      "rows": 13970,
+      "bytes": 5528,
+      "md5": "89272f2acb75c16dfa4f8940f38a3c10",
+      "sha256": "c5a20e709fa197cbacdaff02145bb9d07b6b4862e89f027c31aff93db6190b7f"
+    },
+    {
+      "file": "v2exnamhos",
+      "path": "indicators/v2ex/v2exnamhos.parquet",
+      "indicators": ["v2exnamhos"],
+      "rows": 1232,
+      "bytes": 7040,
+      "md5": "b18fde990d78a8816de218a9f3fa87e4",
+      "sha256": "46a6096b297def9cd254ec1f222de5d0b2e77ef3430146e80045fc130531e70d"
+    },
+    {
+      "file": "e_v2x_polyarchy_3C",
+      "path": "indicators/e/e_v2x_polyarchy_3C.parquet",
+      "indicators": ["e_v2x_polyarchy_3C"],
+      "rows": 1231,
+      "bytes": 2391,
+      "md5": "5e5cd7268415346c4af4fd6b10ab943d",
+      "sha256": "6776f44e47eb8901ff1947a7b7eb30be8b91f3ff6f0e52d64162f21ce97477a7"
+    }
+  ]
+}

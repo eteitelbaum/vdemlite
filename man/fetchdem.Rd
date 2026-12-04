@@ -78,6 +78,10 @@ indicator at that level.
 (\code{v2elsnlfc_0}, \code{v2elsnlfc_1}, ...).
 }
 
+Every group is listed, with what it holds, in \link{indicator_groups}. \code{\link[=searchdem]{searchdem()}} shows
+an index's group in its \code{group} column, and \code{searchdem("<group>")} lists a group's
+indicators.
+
 Expert-coded variables come in several versions, each its own tag: the measurement
 model estimate (\code{v2elfrfair}), the estimate on the original scale
 (\code{v2elfrfair_osp}), the most likely category (\code{v2elfrfair_ord}) and the average of

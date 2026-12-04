@@ -29,7 +29,8 @@ tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
 \itemize{
 \item A group name, such as \code{"big_5"} or \code{"v2x_civlib_all"} (an index and its
 components), or a multiple-selection question such as \code{"v2elsnlfc"}: the
-indicators \code{fetchdem()} would fetch for it. The groups are listed in \code{\link[=fetchdem]{fetchdem()}}.
+indicators \code{fetchdem()} would fetch for it. Every group is listed in
+\link{indicator_groups}.
 \item Anything else: a search of tags and names, ignoring case. It can be a regular
 expression, such as \code{"corrupt|bribe"}.
 \item Nothing: every indicator.

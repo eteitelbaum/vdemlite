@@ -20,6 +20,10 @@
 #' * A multiple-selection question, such as `"v2elsnlfc"`: all of its answer options
 #'   (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
 #'
+#' Every group is listed, with what it holds, in [indicator_groups]. [searchdem()] shows
+#' an index's group in its `group` column, and `searchdem("<group>")` lists a group's
+#' indicators.
+#'
 #' Expert-coded variables come in several versions, each its own tag: the measurement
 #' model estimate (`v2elfrfair`), the estimate on the original scale
 #' (`v2elfrfair_osp`), the most likely category (`v2elfrfair_ord`) and the average of

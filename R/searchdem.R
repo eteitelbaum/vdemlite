@@ -7,7 +7,8 @@
 #'
 #' * A group name, such as `"big_5"` or `"v2x_civlib_all"` (an index and its
 #'   components), or a multiple-selection question such as `"v2elsnlfc"`: the
-#'   indicators `fetchdem()` would fetch for it. The groups are listed in [fetchdem()].
+#'   indicators `fetchdem()` would fetch for it. Every group is listed in
+#'   [indicator_groups].
 #' * Anything else: a search of tags and names, ignoring case. It can be a regular
 #'   expression, such as `"corrupt|bribe"`.
 #' * Nothing: every indicator.

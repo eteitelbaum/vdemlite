@@ -1,12 +1,23 @@
 # Package index
 
-## All functions
+## Get data
 
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
-  : Fetch and Filter V-Dem Lite Data
+  : Fetch V-Dem indicators
+
+## Find indicators
+
 - [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-  : Search and Expand Tags Based on Indices
+  : Search V-Dem indicators
+- [`indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md)
+  : Groups of V-Dem indicators
+
+## Summarize data
+
 - [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
-  : Summarize V-Dem Data by Country
-- [`vdemlite`](https://eteitelbaum.github.io/vdemlite/reference/vdemlite.md)
-  : The V-Dem Lite Dataset
+  : Summarize a V-Dem indicator by country
+
+## Downloaded files
+
+- [`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
+  : Delete downloaded V-Dem files

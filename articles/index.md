@@ -2,4 +2,5 @@
 
 ### All vignettes
 
-- [vdemlite](https://eteitelbaum.github.io/vdemlite/articles/vdemlite.md):
+- [Get started with
+  vdemlite](https://eteitelbaum.github.io/vdemlite/articles/vdemlite.md):

@@ -1,0 +1,56 @@
+# Changelog
+
+## vdemlite 0.1.0
+
+vdemlite no longer bundles a slice of the V-Dem data. It downloads
+indicators as needed from a Parquet mirror of the full V-Dem
+Country-Year dataset (v16), checks them and keeps them on your computer,
+so each indicator is downloaded once.
+
+### Breaking changes
+
+- The bundled `vdemlite` dataset is gone. Use
+  [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md).
+- [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+  returns all years by default (1789 to the latest year), not 1970–2023.
+- [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+  stops with an error for unknown indicator tags and country codes (it
+  used to drop them silently), suggesting close matches. The
+  `"background"` group is gone: the mirror leaves out third-party
+  variables.
+- [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
+  and
+  [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
+  return data frames, not gt tables. For an interactive table use
+  [`View()`](https://rdrr.io/r/utils/View.html), `gt::gt()` or
+  `DT::datatable()`.
+- `searchdem("v2x_civlib")` finds the civil liberties index; for the
+  index and its components use `searchdem("v2x_civlib_all")`.
+
+### New features
+
+- All 1,909 V-Dem indicators (except third-party “Others” variables),
+  including every version of expert-coded variables (`_osp`, `_ord`,
+  `_mean`) and multiple-selection questions.
+- [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+  gains `latest` (each country’s most recent values), `hilo` and `sd`
+  (uncertainty), `min_coders` (number of coders) and `version`.
+- New groups for the mid-level component indices (`v2x_liberal_all`,
+  `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are
+  listed in
+  [`?indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).
+- [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
+  searches names and tags of all indicators, and shows each index’s
+  group.
+- [`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
+  deletes downloaded files.
+- `citation("vdemlite")` gives V-Dem’s suggested citations for the
+  dataset and measurement model, and one for the package.
+
+### Other changes
+
+- Far fewer dependencies: curl, jsonlite and nanoparquet (previously
+  dplyr, tidyr, stringr, gt, gtExtras and rlang).
+- The package code is now under the MIT license (it was CC BY-SA 4.0).
+  The V-Dem data keep V-Dem’s CC BY-SA 4.0 license; see
+  `inst/COPYRIGHTS` for the sample used in the tests.

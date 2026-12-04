@@ -1,20 +1,26 @@
-# Fetch and Filter V-Dem Lite Data
+# Fetch V-Dem indicators
 
-This function filters data from a slimmed down version of the V-Dem
-dataset based on specified indicators, years, and countries. It can
-return the data in either wide or long format. Users can query specific
-indices and indicators as well as pre-defined groups of indicators as
-defined by the V-Dem codebook.
+Downloads V-Dem indicators from the vdemlite mirror of the V-Dem
+Country-Year dataset and returns them for the countries and years you
+ask for, one column per indicator (or one row per value, with
+`wide = FALSE`). Each indicator is downloaded once and kept on your
+computer, so asking again is fast and works offline; see
+[`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md).
 
 ## Usage
 
 ``` r
 fetchdem(
   indicators = NULL,
-  start_year = 1970,
-  end_year = 2023,
+  start_year = NULL,
+  end_year = NULL,
   countries = NULL,
-  wide = TRUE
+  wide = TRUE,
+  latest = NULL,
+  hilo = FALSE,
+  sd = FALSE,
+  min_coders = NULL,
+  version = "latest"
 )
 ```
 
@@ -22,67 +28,205 @@ fetchdem(
 
 - indicators:
 
-  A character vector of indicator names or categories. If NULL, all
-  indicators are included.
+  V-Dem tags, group names, or both (see "Indicators and groups"). Search
+  for them with
+  [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md).
 
-- start_year:
+- start_year, end_year:
 
-  The starting year for filtering the data. Default is 1970.
-
-- end_year:
-
-  The ending year for filtering the data. Default is 2023.
+  First and last year. Default: all years with data (1789 to the most
+  recent year).
 
 - countries:
 
-  A character vector of country IDs to filter the data. If NULL, all
-  countries are included.
+  V-Dem three-letter country codes (`country_text_id`), such as
+  `c("USA", "SWE")`. Default: all countries.
 
 - wide:
 
-  Logical, whether to return the data in wide format. If FALSE, returns
-  data in long format. Default is TRUE.
+  If `TRUE` (the default), one row per country-year and one column per
+  indicator. If `FALSE`, one row per country, year and indicator, with
+  columns `indicator` and `value`. Text indicators (such as names of
+  heads of state) can't share the `value` column with numbers: fetch
+  them separately or use `wide = TRUE`.
+
+- latest:
+
+  A number of years, such as `1`: for each country and indicator, only
+  the most recent years with a value, within `start_year` and
+  `end_year`. Countries' data end in different years (East Germany in
+  1990, for instance), so combine it with `start_year` to leave out old
+  values: `start_year = 2015, latest = 1` gives each country's most
+  recent value since 2015.
+
+- hilo:
+
+  If `TRUE`, add the lower and upper bounds `codelow` and `codehigh`
+  (see "Uncertainty"), as `<tag>_codelow` and `<tag>_codehigh` in wide
+  format.
+
+- sd:
+
+  If `TRUE`, add the posterior standard deviation, as `<tag>_sd` in wide
+  format.
+
+- min_coders:
+
+  Keep only values from at least this many coders (see "Number of
+  coders"). Default: all values.
+
+- version:
+
+  V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
+  The mirror has v16 (V-Dem's March 2026 release).
 
 ## Value
 
-A data frame containing the filtered V-Dem Lite data in the specified
-format.
+A data frame (printed as a tibble if the tibble package is loaded) with
+`country_name`, `country_text_id`, `country_id` and `year`, then the
+indicators. Country-years with no value for any requested indicator are
+left out.
+
+## Indicators and groups
+
+`indicators` takes V-Dem tags (`"v2x_polyarchy"`), named groups of
+indicators, or both. Groups follow V-Dem's structure of indices:
+
+- `"big_5"`: the five high-level democracy indices.
+
+- `"<index>_all"`, such as `"v2x_libdem_all"`: an index and every index
+  and indicator that goes into it.
+
+- `"high_level"`, `"mid_level"`, `"lower_level"`, `"indicator"`: every
+  index or indicator at that level.
+
+- Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
+  `"legitimation"`, `"mass_mobilization"` (spaces work too:
+  `"civic space"`).
+
+- A multiple-selection question, such as `"v2elsnlfc"`: all of its
+  answer options (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
+
+Every group is listed, with what it holds, in
+[indicator_groups](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).
+[`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
+shows an index's group in its `group` column, and `searchdem("<group>")`
+lists a group's indicators.
+
+Expert-coded variables come in several versions, each its own tag: the
+measurement model estimate (`v2elfrfair`), the estimate on the original
+scale (`v2elfrfair_osp`), the most likely category (`v2elfrfair_ord`)
+and the average of the coders' answers (`v2elfrfair_mean`). Third-party
+variables (V-Dem's "Others" section, such as Freedom House or World Bank
+data) aren't in the mirror.
+
+## Uncertainty
+
+`hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval
+holding 68% of the measurement model's posterior (70% for `_ord`
+versions), roughly plus or minus one standard deviation. **They are not
+95% confidence intervals.** For those, use `sd = TRUE`, the posterior
+standard deviation.
+
+## Number of coders
+
+`min_coders` keeps only values from at least that many expert coders. It
+applies to expert-coded variables and all their versions; indices and
+other measures have no coder count and are kept as they are. V-Dem
+advises against estimates from 3 or fewer coders and recommends 5 or
+more, but that advice fits the contemporary data: most historical values
+(before 1900) come from one coder, so `min_coders = 4` drops nearly all
+of them.
+
+Election variables are coded in election years, and V-Dem repeats the
+value in the years until the next election. Those years are judged by
+the coders of the election the value comes from.
 
 ## Examples
 
 ``` r
-# Polyarchy score for all countries for 1980-2020
-polyarchy <- fetchdem(indicators = "v2x_polyarchy",
-                      start_year = 1980, end_year = 2020)
+# Electoral democracy index for all countries, 1980-2020
+polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 
-# Polyarchy and clean elections index for USA and Sweden for 2000-2020
-my_indicators <- fetchdem(indicators = c("v2x_polyarchy", "v2xel_frefair"),
-                        start_year = 2000, end_year = 2020,
-                        countries = c("USA", "SWE"))
+# Electoral democracy and clean elections for the USA and Sweden, with bounds
+fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
+         countries = c("USA", "SWE"), hilo = TRUE)
+#> # A tibble: 52 × 10
+#>    country_name country_text_id country_id  year v2x_polyarchy
+#>    <chr>        <chr>                <int> <int>         <dbl>
+#>  1 Sweden       SWE                      5  2000         0.909
+#>  2 Sweden       SWE                      5  2001         0.909
+#>  3 Sweden       SWE                      5  2002         0.91 
+#>  4 Sweden       SWE                      5  2003         0.911
+#>  5 Sweden       SWE                      5  2004         0.911
+#>  6 Sweden       SWE                      5  2005         0.911
+#>  7 Sweden       SWE                      5  2006         0.912
+#>  8 Sweden       SWE                      5  2007         0.914
+#>  9 Sweden       SWE                      5  2008         0.914
+#> 10 Sweden       SWE                      5  2009         0.914
+#> # ℹ 42 more rows
+#> # ℹ 5 more variables: v2x_polyarchy_codelow <dbl>,
+#> #   v2x_polyarchy_codehigh <dbl>, v2xel_frefair <dbl>,
+#> #   v2xel_frefair_codelow <dbl>, v2xel_frefair_codehigh <dbl>
 
-# Five main high-level indices for all countries and years in long format
-big_5 <- fetchdem(indicators = "big_5", wide = FALSE)
+# The five main democracy indices, long format
+big_5 <- fetchdem("big_5", wide = FALSE)
 
-# Indicators that comprise the liberal democracy index for India, all years
-lib_dem_ind_2010 <- fetchdem(indicators = "v2x_libdem_all",
-                            countries = "IND")
+# The liberal democracy index and its components for India
+fetchdem("v2x_libdem_all", countries = "IND")
+#> Downloading 27 files (2.1 MB) from the V-Dem mirror (v16)...
+#> # A tibble: 237 × 33
+#>    country_name country_text_id country_id  year v2clacjstm v2clacjstw
+#>    <chr>        <chr>                <int> <int>      <dbl>      <dbl>
+#>  1 India        IND                     39  1789      -2.06      -2.35
+#>  2 India        IND                     39  1790      -2.06      -2.35
+#>  3 India        IND                     39  1791      -2.06      -2.35
+#>  4 India        IND                     39  1792      -2.06      -2.35
+#>  5 India        IND                     39  1793      -2.06      -2.35
+#>  6 India        IND                     39  1794      -2.06      -2.35
+#>  7 India        IND                     39  1795      -2.06      -2.35
+#>  8 India        IND                     39  1796      -2.06      -2.35
+#>  9 India        IND                     39  1797      -2.06      -2.35
+#> 10 India        IND                     39  1798      -2.06      -2.35
+#> # ℹ 227 more rows
+#> # ℹ 27 more variables: v2cldmovem <dbl>, v2cldmovew <dbl>, v2clfmove <dbl>,
+#> #   v2clkill <dbl>, v2clprptym <dbl>, v2clprptyw <dbl>, v2clrelig <dbl>,
+#> #   v2clrspct <dbl>, v2clslavef <dbl>, v2clslavem <dbl>, v2cltort <dbl>,
+#> #   v2cltrnslw <dbl>, v2exrescon <dbl>, v2jucomp <dbl>, v2juhccomp <dbl>,
+#> #   v2juhcind <dbl>, v2juncind <dbl>, v2lginvstp <dbl>, v2lgoppart <dbl>,
+#> #   v2lgotovst <dbl>, v2lgqstexp <dbl>, v2x_jucon <dbl>, v2x_libdem <dbl>, …
 
-# Indicators that comprise the Regimes of the World index for Venezuela, all years
-regime_venezuela <- fetchdem(indicators = "v2x_regime_all",
-                           countries = "VEN")
+# Each country's most recent free and fair elections score since 2015
+fetchdem("v2elfrfair", start_year = 2015, latest = 1)
+#> # A tibble: 172 × 5
+#>    country_name  country_text_id country_id  year v2elfrfair
+#>    <chr>         <chr>                <int> <int>      <dbl>
+#>  1 Mexico        MEX                      3  2025      0.418
+#>  2 Suriname      SUR                      4  2025      1.84 
+#>  3 Sweden        SWE                      5  2025      2.03 
+#>  4 Switzerland   CHE                      6  2025      1.81 
+#>  5 Ghana         GHA                      7  2025      0.635
+#>  6 South Africa  ZAF                      8  2025      1.52 
+#>  7 Japan         JPN                      9  2025      1.92 
+#>  8 Burma/Myanmar MMR                     10  2025     -3.21 
+#>  9 Russia        RUS                     11  2025     -1.74 
+#> 10 Albania       ALB                     12  2025     -0.452
+#> # ℹ 162 more rows
 
-# All high-level indices for all countries in 2015
-high_level_2015 <- fetchdem(indicators = "high_level",
-                        start_year = 2015, end_year = 2015)
-
-# All mid-level indices for all countries in 2015
-mid_level_2015 <- fetchdem(indicators = "mid_level",
-                         start_year = 2015, end_year = 2015)
-
-# All lower-level indices for all countries in 2015
-lower_level_2015 <- fetchdem(indicators = "lower_level",
-                        start_year = 2015, end_year = 2015)
-
-# Polyarchy and background factors, all countries and years
-polyarchy_analysis <- fetchdem(indicators = c("v2x_polyarchy", "background"))
+# Only values from at least 5 coders
+fetchdem("v2elfrfair", start_year = 2000, min_coders = 5)
+#> # A tibble: 4,045 × 5
+#>    country_name country_text_id country_id  year v2elfrfair
+#>    <chr>        <chr>                <int> <int>      <dbl>
+#>  1 Mexico       MEX                      3  2006      0.796
+#>  2 Mexico       MEX                      3  2007      0.796
+#>  3 Mexico       MEX                      3  2008      0.796
+#>  4 Mexico       MEX                      3  2009      1.09 
+#>  5 Mexico       MEX                      3  2010      1.09 
+#>  6 Mexico       MEX                      3  2011      1.09 
+#>  7 Mexico       MEX                      3  2012      0.857
+#>  8 Mexico       MEX                      3  2013      0.857
+#>  9 Mexico       MEX                      3  2014      0.857
+#> 10 Mexico       MEX                      3  2015      1.07 
+#> # ℹ 4,035 more rows
 ```

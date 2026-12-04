@@ -1,127 +1,245 @@
 # vdemlite
 
-`vdemlite` provides a lightweight version of the Varieties of Democracy
-(V-Dem) dataset that incorporates many of the core measures of V-Dem for
-the contemporary period and is easy to work with in R. The package
-provides functions for downloading and loading the data, as well as for
-exploring the data and searching for particular indicators.
+`vdemlite` gets data from the [Varieties of Democracy
+(V-Dem)](https://www.v-dem.net/data/the-v-dem-dataset/) Country-Year
+dataset one indicator at a time, so you don’t have to download and load
+the whole dataset (more than 4,600 columns) to use a few of them.
 
-`vdemlite` addresses two challenges that arise with the using full
-dataset. First, it can be readily used in cloud and production
-environments like Posit Cloud and shinyapps.io without having to
-purchase additional computing resources. Second, it provides
-user-friendly functions and arguments that makes it easier to download,
-filter, and explore the data in R. The goal is to make the dataset more
-accessible to new users who may not have completely developed a
-wrangling workflow and more convenient for more advanced users who
-frequently use V-Dem for contemporary analysis.
-
-The indicators included in `vdemlite` are taken from the [Structure of
-V-Dem Indices, Components and
-Indicators](https://v-dem.net/documents/41/v-dem_structureofaggregation_v14.pdf)
-document that is in turn drawn from Appendix A of the V-Dem codebook. It
-includes all of these indices and indicators plus some background
-factors a few additional commonly-used indicators. The dataset covers
-1970 to the present and includes all countries in the V-Dem dataset.
+It covers all of V-Dem’s own indicators (1,909 in version 16), for every
+country and year from 1789 on, including uncertainty estimates and coder
+counts. Each indicator you ask for is downloaded once, checked, and kept
+on your computer, so it works well in classrooms and in cloud and
+production environments like Posit Cloud and shinyapps.io.
 
 ## Installation
 
-You can install the development version of vdemlite from
-[GitHub](https://github.com/) with:
+Install the development version from
+[GitHub](https://github.com/eteitelbaum/vdemlite):
 
 ``` r
 
 # install.packages("pak")
-pak::pkg_install("eteitelbaum/vdemlite")
+pak::pak("eteitelbaum/vdemlite")
 ```
 
-## How to Use `vdemlite`
-
-`vdemlite` has three functions:
-[`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md),
-[`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md),
-and
-[`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md).
+## Fetch data
 
 [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
-is the main function that downloads the V-Dem data and loads it into R.
-Within
-[`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md),
-you can specify one or more V-Dem indexes or indicators along with the
-years and countries you are interested in. The function will download
-the data and return a tibble with the specified indexes and indicators.
-
-Let’s grab the polyarchy score for the BRICS countries between 2000 and
-2020.
+takes V-Dem tags, and optionally years and countries. Here is the
+electoral democracy index (`v2x_polyarchy`) for the BRICS countries:
 
 ``` r
 
 library(vdemlite)
 
-# Grab the polyarchy scores for the United States between 2000 and 2020
-brics_dem <- fetchdem(indicators = "v2x_polyarchy",
-                         start_year = 2000, end_year = 2020,
-                         countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
+brics <- fetchdem("v2x_polyarchy",
+                  start_year = 2000, end_year = 2025,
+                  countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
+head(brics)
+#>   country_name country_text_id country_id year v2x_polyarchy
+#> 1 South Africa             ZAF          8 2000         0.743
+#> 2 South Africa             ZAF          8 2001         0.743
+#> 3 South Africa             ZAF          8 2002         0.743
+#> 4 South Africa             ZAF          8 2003         0.743
+#> 5 South Africa             ZAF          8 2004         0.764
+#> 6 South Africa             ZAF          8 2005         0.778
 ```
 
-Now we can visualize the scores using `ggplot2` (or do whatever we want
-to do with them!).
+The result is a data frame with one row per country-year and one column
+per indicator, ready for plotting or analysis:
 
 ``` r
 
 library(ggplot2)
 
-ggplot(brics_dem, aes(x = year, y = v2x_polyarchy, color = country_name)) +
+ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name)) +
   geom_line() +
-  labs(title = "Democracy in the BRICS Nations",
-       x = "Year",
-       y = "Polyarchy Score") +
-  scale_color_viridis_d(name = "Country", option = "turbo", end = .8) +
+  labs(title = "Democracy in the BRICS countries",
+       x = "Year", y = "Electoral democracy index", color = "Country") +
   theme_minimal()
 ```
 
-![](reference/figures/README-unnamed-chunk-3-1.png)
+![](reference/figures/README-brics-plot-1.png)
 
-You can also retrieve data for multiple indicators by using the combine
-function [`c()`](https://rdrr.io/r/base/c.html) just like we did when we
-specified multiple countries. `fetchdem` also includes functionality for
-retrieving groups of indicators as they relate to the structure and
-aggregation of the V-Dem dataset. See the documentation for details.
+Leave out the years to get all of them, and the countries to get all
+countries. `wide = FALSE` gives one row per country, year and indicator
+instead.
 
-If you want a quick summary of an indicator or set of indicators,
-[`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
-will provide a searchable HTML table with summary statistics as well as
-info on the missing data (grouped by country) for the specified
-indicators.
-[`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
-can be used with the same arguments as
-[`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md),
-e.g. `indicators`, `start_year`, `end_year`, and `countries`.
+## Find indicators
 
-Finally, you can use
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-to find specific indicators or all of the indicators used to construct
-an index. For example, we can use `searchdem("v2x_civlib")` to find all
-of the indicators used to construct the V- Dem civil liberties index.
-[`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-without any arguments produces a searchable HTML table of all indicators
-in the dataset.
+searches indicator names and tags:
+
+``` r
+
+searchdem("corrupt")
+#> # A tibble: 10 × 7
+#>    tag           name                                    versions       group             first_year last_year countries
+#>    <chr>         <chr>                                   <chr>          <chr>                  <int>     <int>     <int>
+#>  1 v2exbribe     Executive bribery and corrupt exchanges osp, ord, mean <NA>                    1789      2025       200
+#>  2 v2excrptps    Public sector corrupt exchanges         osp, ord, mean <NA>                    1789      2025       200
+#>  3 v2jucorrdc    Judicial corruption decision            osp, ord, mean <NA>                    1789      2025       200
+#>  4 v2lgcrrpt     Legislature corrupt activities          osp, ord, mean <NA>                    1789      2025       197
+#>  5 v2mecorrpt    Media corrupt                           osp, ord, mean <NA>                    1900      2025       183
+#>  6 v2x_corr      Political corruption index              3C, 4C, 5C     v2x_corr_all            1789      2025       200
+#>  7 v2x_execorr   Executive corruption index              3C, 4C, 5C     v2x_execorr_all         1789      2025       200
+#>  8 v2x_pubcorr   Public sector corruption index          3C, 4C, 5C     v2x_pubcorr_all         1789      2025       200
+#>  9 v2xnp_regcorr Regime corruption                       <NA>           v2xnp_regcorr_all       1789      2025       200
+#> 10 v3lgcrrpt     Legislature corrupt activities          osp, ord, mean <NA>                    1789      2010        79
+```
+
+Each row is a variable. `versions` lists its other versions (see
+[`?fetchdem`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)),
+and `group` names the group that fetches an index with all its
+components. To fetch everything you found, pass the tags to
+[`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md):
+`fetchdem(searchdem("corrupt")$tag)`.
+
+To browse every indicator in a table you can sort and filter, use
+`View(searchdem())` in RStudio or Positron.
+
+## Groups of indicators
+
+Groups fetch several indicators at once, following V-Dem’s structure of
+indices:
+
+- `"big_5"`: the five high-level democracy indices
+- `"v2x_libdem_all"`: the liberal democracy index and every index and
+  indicator that goes into it (every index has a group like this)
+- `"civic_space"`: a topic
+
+To see what a group holds, give it to
+[`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md):
+
+``` r
+
+searchdem("big_5")
+#> # A tibble: 5 × 7
+#>   tag           name                          versions   group             first_year last_year countries
+#>   <chr>         <chr>                         <chr>      <chr>                  <int>     <int>     <int>
+#> 1 v2x_delibdem  Deliberative democracy index  3C, 4C, 5C v2x_delibdem_all        1900      2025       183
+#> 2 v2x_egaldem   Egalitarian democracy index   3C, 4C, 5C v2x_egaldem_all         1900      2025       183
+#> 3 v2x_libdem    Liberal democracy index       3C, 4C, 5C v2x_libdem_all          1789      2025       200
+#> 4 v2x_partipdem Participatory democracy index 3C, 4C, 5C v2x_partipdem_all       1789      2025       196
+#> 5 v2x_polyarchy Electoral democracy index     3C, 4C, 5C v2x_polyarchy_all       1789      2025       202
+```
+
+All groups are listed on the
+[Groups](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.html)
+page.
+
+## More options
+
+[`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+can also give you:
+
+- **Each country’s most recent values:** `latest = 1`. Combine it with
+  `start_year` to leave out countries whose data stopped long ago (such
+  as East Germany).
+- **Uncertainty:** `hilo = TRUE` adds V-Dem’s lower and upper bounds
+  (`codelow`, `codehigh`), `sd = TRUE` the standard deviation. The
+  bounds hold 68% of the estimate’s posterior, so they are **not** 95%
+  confidence intervals.
+- **Values from enough coders:** `min_coders = 5` keeps only values from
+  at least 5 expert coders.
+- **A specific V-Dem version:** `version = "v16"`. The default is the
+  latest version.
+
+[`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
+summarizes one indicator by country: years with data, share missing,
+mean, SD and range.
+
+``` r
+
+summarizedem("v2x_polyarchy", start_year = 2000,
+             countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
+#> Electoral democracy index (v2x_polyarchy), 2000-2025, 5 countries
+#> # A tibble: 6 × 10
+#>   country_name  country_text_id years missing_pct unique   mean     sd   min median   max
+#>   <chr>         <chr>           <int>       <dbl>  <int>  <dbl>  <dbl> <dbl>  <dbl> <dbl>
+#> 1 All countries <NA>              130           0     99 0.506  0.290  0.072  0.655 0.875
+#> 2 Brazil        BRA                26           0     19 0.819  0.0653 0.69   0.855 0.875
+#> 3 China         CHN                26           0     16 0.0873 0.0108 0.072  0.09  0.103
+#> 4 India         IND                26           0     22 0.588  0.143  0.374  0.655 0.739
+#> 5 Russia        RUS                26           0     25 0.282  0.0575 0.17   0.277 0.403
+#> 6 South Africa  ZAF                26           0     18 0.752  0.0217 0.712  0.750 0.779
+```
+
+## Where the data come from
+
+`vdemlite` downloads from an [unofficial mirror of the V-Dem dataset on
+Hugging Face](https://huggingface.co/datasets/eteitelbaum/vdem-parquet),
+which stores each indicator as its own small file. The values are the
+same as V-Dem’s: every one is checked against V-Dem’s release when the
+mirror is built. Third-party variables from V-Dem’s “Others” section
+(such as Freedom House or World Bank data) aren’t included. The data
+keep V-Dem’s license, [CC BY-SA
+4.0](https://creativecommons.org/licenses/by-sa/4.0/); the package code
+is MIT-licensed.
+
+Downloaded files are kept in a folder on your computer (see
+[`?cleardem`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)),
+so an indicator is downloaded only once and is available offline
+afterwards.
+[`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
+deletes them.
+
+**Classrooms:** Hugging Face allows 3,000 file downloads per 5 minutes
+from one internet address without an account. A class on the same
+network fetching large groups can reach that; `vdemlite` then waits and
+tries again. To avoid the wait, each user can create a free [Hugging
+Face account and access token](https://huggingface.co/settings/tokens)
+and add it to their `.Renviron` file as `HF_TOKEN=...` (for example with
+`usethis::edit_r_environ()`).
+
+## Citation
+
+Please cite V-Dem when you use the data:
+
+> Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I.
+> Lindberg, Jan Teorell, et al. 2026. “V-Dem
+> \[Country-Year/Country-Date\] Dataset v16.” Varieties of Democracy
+> (V-Dem) Project. <https://doi.org/10.23696/vdemds26>.
+
+> Pemstein, Daniel, Kyle L. Marquardt, Eitan Tzelgov, Yi-ting Wang,
+> Juraj Medzihorsky, Joshua Krusell, Farhad Miri, and Johannes von
+> Römer. 2026. “The V-Dem Measurement Model: Latent Variable Analysis
+> for Cross-National and Cross-Temporal Expert-Coded Data.” V-Dem
+> Working Paper No. 21, 11th edition. University of Gothenburg:
+> Varieties of Democracy Institute.
+
+`citation("vdemlite")` gives these two, and a citation for the package
+itself, as text or BibTeX (`toBibtex(citation("vdemlite"))`). V-Dem’s
+full list of suggested citations comes with its [dataset
+download](https://www.v-dem.net/data/the-v-dem-dataset/).
 
 # Package index
 
-## All functions
+## Get data
 
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
-  : Fetch and Filter V-Dem Lite Data
+  : Fetch V-Dem indicators
+
+## Find indicators
+
 - [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-  : Search and Expand Tags Based on Indices
+  : Search V-Dem indicators
+- [`indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md)
+  : Groups of V-Dem indicators
+
+## Summarize data
+
 - [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
-  : Summarize V-Dem Data by Country
-- [`vdemlite`](https://eteitelbaum.github.io/vdemlite/reference/vdemlite.md)
-  : The V-Dem Lite Dataset
+  : Summarize a V-Dem indicator by country
+
+## Downloaded files
+
+- [`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
+  : Delete downloaded V-Dem files
 
 # Articles
 
 ### All vignettes
 
-- [vdemlite](https://eteitelbaum.github.io/vdemlite/articles/vdemlite.md):
+- [Get started with
+  vdemlite](https://eteitelbaum.github.io/vdemlite/articles/vdemlite.md):

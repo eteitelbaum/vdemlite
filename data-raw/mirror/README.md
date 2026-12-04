@@ -15,10 +15,13 @@ Needs `data.table`, `nanoparquet`, `jsonlite`, `cli`, and `vdemdata` at the same
 
 To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation).
 
+The Hugging Face dataset card is `dataset-card.md`; the build fills in the repo name (from the `VDEM_MIRROR_REPO` environment variable, e.g. `VDEM_MIRROR_REPO=user/vdem-parquet Rscript data-raw/mirror/build.R v16`) and the latest version, and writes it to `build/README.md`. Its settings block (`configs`) makes the Hugging Face data viewer show the codebook, countries, groups and an example indicator instead of trying to combine every file.
+
 ## What a version contains
 
 ```
 build/
+  README.md                     dataset card for Hugging Face
   versions.json                 versions built, and the latest
   v16/
     manifest.json               source, license, citation, build details, every file with checksums

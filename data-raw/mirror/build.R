@@ -12,7 +12,8 @@
 #   countries.parquet                    one row per country
 #   country_years.parquet                identifiers that change over time
 #   manifest.json                        source, license, citation, files, checksums
-# and data-raw/mirror/build/versions.json, which lists the versions built.
+# and data-raw/mirror/build/versions.json (versions built) and README.md (the dataset
+# card, from dataset-card.md).
 #
 # Needs: data.table, nanoparquet, jsonlite, cli, and vdemdata at the same major
 # version as the V-Dem release (its codebook supplies names and variable types).
@@ -23,6 +24,9 @@ suppressPackageStartupMessages(library(data.table))
 
 args <- commandArgs(trailingOnly = TRUE)
 version <- if (length(args) >= 1) args[[1]] else "v16"
+
+# Hugging Face dataset repo the mirror is published to (used in the dataset card)
+hf_repo <- Sys.getenv("VDEM_MIRROR_REPO", "USERNAME/vdem-parquet")
 
 releases <- list(
   v16 = list(
@@ -365,6 +369,13 @@ jsonlite::write_json(
   list(latest = names(versions)[[length(versions)]], versions = unname(versions)),
   versions_path, auto_unbox = TRUE, pretty = TRUE
 )
+
+# Dataset card (README.md at the top of the Hugging Face repo)
+card <- readLines(file.path(root, "dataset-card.md"), encoding = "UTF-8")
+card <- gsub("{{repo}}", hf_repo, card, fixed = TRUE)
+card <- gsub("{{latest}}", names(versions)[[length(versions)]], card, fixed = TRUE)
+writeLines(card, file.path(out_root, "README.md"), useBytes = TRUE)
+if (grepl("^USERNAME/", hf_repo)) msg("Note: set VDEM_MIRROR_REPO to fill in the repo name in README.md")
 
 total_mb <- (sum(files$bytes) + sum(vapply(manifest$tables, `[[`, numeric(1), "bytes"))) / 1e6
 msg("Done:", nrow(codebook), "indicators in", nrow(files), "files,",

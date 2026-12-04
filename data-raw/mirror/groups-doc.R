@@ -73,7 +73,7 @@ doc <- c(
   "#' @section Lower-level indices and their components:",
   paste("#'", table_md(index_rows("lower_level"))),
   "#'",
-  "#' @examplesIf interactive()",
+  "#' @examplesIf interactive() || identical(Sys.getenv(\"IN_PKGDOWN\"), \"true\")",
   "#' fetchdem(\"big_5\", start_year = 2000)",
   "#' searchdem(\"v2x_civlib_all\")   # what a group holds",
   "#' @name indicator_groups",

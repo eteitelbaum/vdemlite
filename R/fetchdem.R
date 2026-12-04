@@ -74,7 +74,7 @@
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
 #'   `country_name`, `country_text_id`, `country_id` and `year`, then the indicators.
 #'   Country-years with no value for any requested indicator are left out.
-#' @examplesIf interactive()
+#' @examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #' # Electoral democracy index for all countries, 1980-2020
 #' polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 #'

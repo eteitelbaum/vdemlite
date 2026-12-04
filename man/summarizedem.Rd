@@ -49,7 +49,7 @@ For a formatted table, pass the result to \code{gt::gt()} or \code{DT::datatable
 need the gt or DT package).
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 # The liberal democracy index, all countries and years
 summarizedem("v2x_libdem")
 

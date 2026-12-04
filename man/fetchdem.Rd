@@ -112,7 +112,7 @@ the value comes from.
 }
 
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 # Electoral democracy index for all countries, 1980-2020
 polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 

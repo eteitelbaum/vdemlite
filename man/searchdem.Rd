@@ -47,7 +47,7 @@ RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (nee
 package).
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 # Everything about corruption
 searchdem("corrupt")
 

@@ -31,7 +31,7 @@
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
 #'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), `group`, the
 #'   first and last year with data, and the number of countries with data.
-#' @examplesIf interactive()
+#' @examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #' # Everything about corruption
 #' searchdem("corrupt")
 #'

@@ -22,7 +22,7 @@
 #'   `missing_pct`, `unique` (number of distinct values), `mean`, `sd`, `min`,
 #'   `median` and `max`. The indicator's tag and name and the years are in the
 #'   attributes `indicator`, `name` and `years`, and in a message.
-#' @examplesIf interactive()
+#' @examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #' # The liberal democracy index, all countries and years
 #' summarizedem("v2x_libdem")
 #'

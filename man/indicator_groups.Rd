@@ -144,7 +144,7 @@ This list is for V-Dem v16. "Indicators" is the number of columns
 }
 
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 fetchdem("big_5", start_year = 2000)
 searchdem("v2x_civlib_all")   # what a group holds
 \dontshow{\}) # examplesIf}

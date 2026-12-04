@@ -110,10 +110,10 @@ measures <- setdiff(cn, c(id_cols, region_cols, aux_cols))
 cb_tag_for <- function(m) {
   cands <- unique(c(
     m,
-    sub("_(osp|ord|mean)$", "", m),
+    sub("_(osp|ord|mean|mode)$", "", m),
     sub("_[0-9]+$", "", m),
     sub("_[345]C$", "", m),
-    sub("_(osp|ord|mean)$", "", sub("_[0-9]+$", "", m))
+    sub("_(osp|ord|mean|mode)$", "", sub("_[0-9]+$", "", m))
   ))
   hit <- cands[cands %in% cb$tag]
   if (length(hit)) hit[[1]] else NA_character_
@@ -143,6 +143,7 @@ info[, kind := fcase(
   grepl("_osp$", tag), "osp",
   grepl("_ord$", tag), "ord",
   grepl("_mean$", tag), "mean",
+  grepl("_mode$", tag), "mode",
   grepl("_[345]C$", tag), "categorized",
   default = "main"
 )]
@@ -172,7 +173,7 @@ info[, col_sd := fifelse(paste0(tag, "_sd") %in% cn, paste0(tag, "_sd"), NA_char
 # Coders: the indicator's own _nr, else the main variable's (for _osp/_ord/_mean),
 # else the question's (for options)
 nr_for <- function(tag, question) {
-  cands <- c(paste0(tag, "_nr"), paste0(sub("_(osp|ord|mean)$", "", tag), "_nr"))
+  cands <- c(paste0(tag, "_nr"), paste0(sub("_(osp|ord|mean|mode)$", "", tag), "_nr"))
   if (!is.na(question)) cands <- c(cands, paste0(question, "_nr"))
   hit <- cands[cands %in% cn]
   if (length(hit)) hit[[1]] else NA_character_
@@ -253,12 +254,22 @@ nanoparquet::write_parquet(codebook, file.path(out, "codebook.parquet"))
 
 load("R/sysdata.rda")  # lookup_tbl
 lt <- as.data.table(lookup_tbl)
+# In lookup_tbl the level column also holds the topic names (e.g. "civic_space"),
+# which duplicate addl_category ("civic space"). Keep only the four real levels
+# under level, and each topic once, spelled with underscores.
+levels_real <- c("high_level", "mid_level", "lower_level", "indicator")
+other_levels <- setdiff(unique(na.omit(lt$level)), levels_real)
+topics <- gsub(" ", "_", unique(na.omit(lt$addl_category)))
+if (!all(other_levels %in% topics)) {
+  stop("level values that are neither levels nor topics: ",
+       paste(setdiff(other_levels, topics), collapse = ", "))
+}
 groups <- unique(rbindlist(list(
   lt[!is.na(big_5), .(group = big_5, group_type = "big_5", tag)],
-  lt[!is.na(level), .(group = level, group_type = "level", tag)],
+  lt[level %in% levels_real, .(group = level, group_type = "level", tag)],
   lt[!is.na(hl_category), .(group = hl_category, group_type = "high_level_index", tag)],
   lt[!is.na(ll_category), .(group = ll_category, group_type = "lower_level_index", tag)],
-  lt[!is.na(addl_category), .(group = addl_category, group_type = "topic", tag)]
+  lt[!is.na(addl_category), .(group = gsub(" ", "_", addl_category), group_type = "topic", tag)]
 )))
 # A question name stands for all its options
 groups[tag %in% codebook$question, tag_type := "question"]

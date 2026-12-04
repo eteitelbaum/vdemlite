@@ -26,14 +26,14 @@ This list is for V-Dem v16. "Indicators" is the number of columns
    \code{high_level} \tab All high-level indices \tab 41 \cr
    \code{mid_level} \tab All mid-level indices \tab 7 \cr
    \code{lower_level} \tab All lower-level indices \tab 44 \cr
-   \code{indicator} \tab All indicators that go into the indices \tab 180 \cr
+   \code{indicator} \tab All indicators that go into the indices \tab 183 \cr
 }
 }
 
 \section{Topics}{
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
-   \code{academic_space} \tab Topic: academic space \tab 8 \cr
+   \code{academic_space} \tab Topic: academic space \tab 9 \cr
    \code{citizen_engagement} \tab Topic: citizen engagement \tab 4 \cr
    \code{civic_space} \tab Topic: civic space \tab 10 \cr
    \code{legitimation} \tab Topic: legitimation \tab 9 \cr
@@ -52,11 +52,11 @@ This list is for V-Dem v16. "Indicators" is the number of columns
    \code{v2x_EDcomp_thick_all} \tab Electoral component index and its components \tab 8 \cr
    \code{v2x_egaldem_all} \tab Egalitarian democracy index and its components \tab 16 \cr
    \code{v2x_elecreg_all} \tab Electoral regime index and its components \tab 18 \cr
-   \code{v2x_ex_confidence_all} \tab Confidence dimension index and its components \tab 6 \cr
-   \code{v2x_ex_direlect_all} \tab Direct election dimension index and its components \tab 6 \cr
-   \code{v2x_ex_hereditary_all} \tab Hereditary dimension index and its components \tab 6 \cr
-   \code{v2x_ex_military_all} \tab Military dimension index and its components \tab 6 \cr
-   \code{v2x_ex_party_all} \tab Ruling party dimension index and its components \tab 6 \cr
+   \code{v2x_ex_confidence_all} \tab Confidence dimension index and its components \tab 9 \cr
+   \code{v2x_ex_direlect_all} \tab Direct election dimension index and its components \tab 9 \cr
+   \code{v2x_ex_hereditary_all} \tab Hereditary dimension index and its components \tab 9 \cr
+   \code{v2x_ex_military_all} \tab Military dimension index and its components \tab 9 \cr
+   \code{v2x_ex_party_all} \tab Ruling party dimension index and its components \tab 9 \cr
    \code{v2x_feduni_all} \tab Division of power index and its components \tab 7 \cr
    \code{v2x_freexp_all} \tab Freedom of expression index and its components \tab 7 \cr
    \code{v2x_gender_all} \tab Women political empowerment index and its components \tab 13 \cr
@@ -91,7 +91,10 @@ This list is for V-Dem v16. "Indicators" is the number of columns
 \section{Mid-level indices and their components}{
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
-   \code{v2x_liberal_all} \tab Liberal component index and its components \tab 1 \cr
+   \code{v2x_egal_all} \tab Egalitarian component index and its components \tab 14 \cr
+   \code{v2x_liberal_all} \tab Liberal component index and its components \tab 27 \cr
+   \code{v2x_partip_all} \tab Participatory component index and its components \tab 48 \cr
+   \code{v2xdl_delib_all} \tab Deliberative component index and its components \tab 6 \cr
 }
 }
 

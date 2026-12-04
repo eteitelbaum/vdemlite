@@ -14,14 +14,14 @@
     "csv": "V-Dem-CY-Full+Others-v16.csv"
   },
   "build": {
-    "date": "2026-12-03T21:36:26-0500",
+    "date": "2026-12-03T23:58:44-0500",
     "script": "data-raw/mirror/build.R",
-    "git_commit": "25c3a57",
+    "git_commit": "dbf67bf",
     "r": "R version 4.6.1 (2026-06-24)",
     "nanoparquet": "0.5.1",
     "data_table": "1.18.6.1",
     "codebook": "vdemdata 16.0",
-    "groups": "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14)"
+    "groups": "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14), with mid-level groups and tag fixes"
   },
   "counts": {
     "country_years": 1232,

@@ -21,12 +21,12 @@
 #' | `high_level` | All high-level indices | 41 |
 #' | `mid_level` | All mid-level indices | 7 |
 #' | `lower_level` | All lower-level indices | 44 |
-#' | `indicator` | All indicators that go into the indices | 180 |
+#' | `indicator` | All indicators that go into the indices | 183 |
 #'
 #' @section Topics:
 #' | Group | Contents | Indicators |
 #' |---|---|---:|
-#' | `academic_space` | Topic: academic space | 8 |
+#' | `academic_space` | Topic: academic space | 9 |
 #' | `citizen_engagement` | Topic: citizen engagement | 4 |
 #' | `civic_space` | Topic: civic space | 10 |
 #' | `legitimation` | Topic: legitimation | 9 |
@@ -43,11 +43,11 @@
 #' | `v2x_EDcomp_thick_all` | Electoral component index and its components | 8 |
 #' | `v2x_egaldem_all` | Egalitarian democracy index and its components | 16 |
 #' | `v2x_elecreg_all` | Electoral regime index and its components | 18 |
-#' | `v2x_ex_confidence_all` | Confidence dimension index and its components | 6 |
-#' | `v2x_ex_direlect_all` | Direct election dimension index and its components | 6 |
-#' | `v2x_ex_hereditary_all` | Hereditary dimension index and its components | 6 |
-#' | `v2x_ex_military_all` | Military dimension index and its components | 6 |
-#' | `v2x_ex_party_all` | Ruling party dimension index and its components | 6 |
+#' | `v2x_ex_confidence_all` | Confidence dimension index and its components | 9 |
+#' | `v2x_ex_direlect_all` | Direct election dimension index and its components | 9 |
+#' | `v2x_ex_hereditary_all` | Hereditary dimension index and its components | 9 |
+#' | `v2x_ex_military_all` | Military dimension index and its components | 9 |
+#' | `v2x_ex_party_all` | Ruling party dimension index and its components | 9 |
 #' | `v2x_feduni_all` | Division of power index and its components | 7 |
 #' | `v2x_freexp_all` | Freedom of expression index and its components | 7 |
 #' | `v2x_gender_all` | Women political empowerment index and its components | 13 |
@@ -80,7 +80,10 @@
 #' @section Mid-level indices and their components:
 #' | Group | Contents | Indicators |
 #' |---|---|---:|
-#' | `v2x_liberal_all` | Liberal component index and its components | 1 |
+#' | `v2x_egal_all` | Egalitarian component index and its components | 14 |
+#' | `v2x_liberal_all` | Liberal component index and its components | 27 |
+#' | `v2x_partip_all` | Participatory component index and its components | 48 |
+#' | `v2xdl_delib_all` | Deliberative component index and its components | 6 |
 #'
 #' @section Lower-level indices and their components:
 #' | Group | Contents | Indicators |

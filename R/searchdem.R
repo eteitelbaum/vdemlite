@@ -1,104 +1,120 @@
-#' Search and Expand Tags Based on Indices
+#' Search V-Dem indicators
 #'
-#' This function provides a searchable table of tags and names of of V-Dem indices included in `vdemlite`. The table is based on the [Structure of V-Dem Indices, Components and Indicators](https://v-dem.net/documents/41/v-dem_structureofaggregation_v14.pdf) document and includes four columns: the variable tag; the index or indicator descriptor; the level of the index or indicator (high-level index, mid-level index, lower-level index; or indicator); and a column called "Part" that distinguishes between V-Dem Indicators and Indices (part 1) and indices created using V-Dem data (part 2). The default behavior is to return all indices and their descriptions. If a character vector of indices is provided, the function will return any sub-indices and indicators used to construct the selected indices.
+#' Finds V-Dem indicators by tag or name, or lists the indicators in a group. Give the
+#' tags it finds to [fetchdem()].
 #'
-#' @param indicator A character vector of indices to search and expand. Useful when looking for sub-indices and indicators used to construct a high-level index. Default is `NULL`.
-#' @return An interactive table with names and descriptions of V-Dem indicators and indices included in the `vdemlite` dataset.
-#' @import dplyr stringr gt gtExtras
-#' @examples
-#' # Return the full table of indices
-#' searchdem()
+#' `searchdem()` reads its argument the way [fetchdem()] does:
 #'
-#' # Return indices and indicators used to construct polyarchy
-#' searchdem("v2x_polyarchy")
+#' * A group name, such as `"big_5"` or `"v2x_civlib_all"` (an index and its
+#'   components), or a multiple-selection question such as `"v2elsnlfc"`: the
+#'   indicators `fetchdem()` would fetch for it. The groups are listed in [fetchdem()].
+#' * Anything else: a search of tags and names, ignoring case. It can be a regular
+#'   expression, such as `"corrupt|bribe"`.
+#' * Nothing: every indicator.
 #'
-#' # Return indicators used to construct women's political empowerment and rule of law indices
-#' searchdem(c("v2x_gender", "v2x_rule"))
+#' By default each variable is one row, with its other versions (see "Indicators and
+#' groups" in [fetchdem()]) listed in `versions`. A multiple-selection question is one
+#' row under the question's name, which `fetchdem()` also accepts.
+#'
+#' For an interactive table you can sort and filter, use `View(searchdem())` in
+#' RStudio or Positron; in an HTML document, `DT::datatable(searchdem())` (needs the DT
+#' package).
+#'
+#' @param pattern Text to search for, a group name, or `NULL` (the default) for all
+#'   indicators.
+#' @param versions If `TRUE`, list every version of a variable (`_osp`, `_ord`,
+#'   `_mean`, ...) and every option of a multiple-selection question as its own row.
+#' @param version V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
+#' @return A data frame (printed as a tibble if the tibble package is loaded) with
+#'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), the first and
+#'   last year with data, and the number of countries with data.
+#' @examplesIf interactive()
+#' # Everything about corruption
+#' searchdem("corrupt")
+#'
+#' # The civil liberties index and its components
+#' searchdem("v2x_civlib_all")
+#'
+#' # Fetch what you found
+#' fetchdem(searchdem("bribe")$tag, start_year = 2000)
+#'
+#' # Every version of the free and fair elections variable
+#' searchdem("v2elfrfair", versions = TRUE)
 #' @export
-searchdem <- function(indicator = NULL) {
+searchdem <- function(pattern = NULL, versions = FALSE, version = "latest") {
+  if (!is.null(pattern) && (!is.character(pattern) || length(pattern) != 1 || is.na(pattern))) {
+    stop("`pattern` must be one piece of text, such as \"corruption\".", call. = FALSE)
+  }
+  if (!is.logical(versions) || length(versions) != 1 || is.na(versions)) {
+    stop("`versions` must be TRUE or FALSE.", call. = FALSE)
+  }
+  version <- resolve_version(version)
+  cb <- mirror_table("codebook", version)
+  groups <- mirror_table("groups", version)
+  key <- row_key(cb, versions)
+  rows <- codebook_rows(cb, key, versions)
 
-  if (!is.null(indicator)) {
-    # Initialize vector of indicators
-    expanded_tags <- c()
-
-    # Loop through each index, pull and store relevant tags
-    for (index in indicator) {
-      if (stringr::str_starts(index, "v2x")) {
-        levels <- lookup_tbl |>
-          dplyr::filter(tag == index) |>
-          dplyr::pull(level)
-
-        if (length(levels) == 0) {
-          stop("Invalid index. May be an indicator or not
-               included in vdemlite.")
-        }
-
-        # Prioritize levels: high_level > lower_level
-        if ("high_level" %in% levels) {
-          level <- "high_level"
-        } else if ("lower_level" %in% levels) {
-          level <- "lower_level"
-        } else if ("mid_level" %in% levels) {
-          stop("Invalid index. Mid-level indices are not directly
-               available. Use high- or low-level indices instead.")
-        } else {
-          stop("Invalid index. May be an indicator or not included
-               in vdemlite.")
-        }
-
-        # Pull tags based on level
-        if (level == "high_level") {
-          high_tags <- lookup_tbl |>
-            dplyr::filter(hl_category == paste0(index, "_all")) |>
-            dplyr::pull(tag)
-          expanded_tags <- unique(c(expanded_tags, high_tags))
-        } else if (level == "lower_level") {
-          low_tags <- lookup_tbl |>
-            dplyr::filter(ll_category == paste0(index, "_all")) |>
-            dplyr::pull(tag)
-          expanded_tags <- unique(c(expanded_tags, low_tags))
-        } else if (level == "mid_level") {
-          message("This is a mid-level index that is used in the
-                  construction of a high-level index.")
-        } else {
-          stop("Invalid index. May be an indicator or not included
-               in vdemlite.")
-        }
-      }
+  if (is.null(pattern)) return(as_tbl(rows))
+  term <- trimws(pattern)
+  if (gsub(" +", "_", term) %in% groups$group || term %in% cb$question) {
+    tags <- expand_indicators(term, version)
+    out <- rows(rows, match(unique(key[match(tags, cb$tag)]), rows$tag))
+  } else {
+    text <- paste(cb$tag, cb$name, ifelse(is.na(cb$option_label), "", cb$option_label))
+    plain <- function(e) grepl(tolower(term), tolower(text), fixed = TRUE)
+    hit <- tryCatch(grepl(term, text, ignore.case = TRUE), error = plain, warning = plain)
+    out <- rows(rows, rows$tag %in% key[hit])
+    if (term %in% cb$tag && paste0(term, "_all") %in% groups$group) {
+      message(sprintf('For the index and its components, use searchdem("%s_all").', term))
     }
   }
+  if (!nrow(out)) message(sprintf('Nothing in V-Dem %s matches "%s".', version, pattern))
+  as_tbl(out)
+}
 
-  # Start with lookup table
-  table_df <- lookup_tbl |>
-    dplyr::distinct(tag, .keep_all = TRUE)
+# The row each codebook entry belongs to: its own tag (versions = TRUE), or its main
+# variable (_osp, _ord, _mean, _mode, and e_..._3C/4C/5C) or question (options).
+row_key <- function(cb, versions) {
+  if (versions) return(cb$tag)
+  key <- cb$tag
+  v <- cb$kind %in% c("osp", "ord", "mean", "mode")
+  key[v] <- cb$cb_tag[v]
+  cat <- cb$kind == "categorized"
+  key[cat] <- sub("^e_", "", sub("_[0-9]+C$", "", cb$tag[cat]))
+  opt <- cb$kind == "option"
+  key[opt] <- cb$question[opt]
+  orphan <- !opt & !key %in% cb$tag  # no main variable to go with: its own row
+  key[orphan] <- cb$tag[orphan]
+  key
+}
 
-  # Filter based on selected categories
-  if (!is.null(indicator)) {
-    table_df <- lookup_tbl |>
-      dplyr::filter(tag %in% expanded_tags) |>
-      dplyr::distinct(tag, .keep_all = TRUE)
+version_order <- c("osp", "ord", "mean", "mode")
+
+codebook_rows <- function(cb, key, versions) {
+  if (versions) {
+    name <- ifelse(cb$kind == "option", paste0(cb$name, ": ", cb$option_label), cb$name)
+    return(new_df(list(tag = cb$tag, name = name, version = cb$kind,
+                       first_year = cb$first_year, last_year = cb$last_year,
+                       countries = cb$n_countries)))
   }
-
-  # Select columns to display
-  table_df <- table_df |>
-    dplyr::select(tag, name, level, part)
-
-  summary_table <- gt::gt(table_df) |>
-    gt::tab_header(
-      title = paste("Variable Tags and Descriptions")
-    ) |>
-    gt::cols_label(
-      tag = "Tag",
-      name = "Descriptor",
-      level = "Level",
-      part = "Part"
-    ) |>
-    gt::opt_interactive(
-      use_sorting = TRUE,
-      use_filters = TRUE,
-      use_compact_mode = TRUE,
-      use_page_size_select = TRUE
-    )
-
-  return(summary_table)
+  keys <- sort(unique(key))
+  own <- match(keys, cb$tag)          # the main variable's own entry; NA for questions
+  first <- match(keys, key)           # for questions: the first option
+  other <- cb$tag != key              # versions and options
+  label <- ifelse(cb$kind == "categorized", sub(".*_", "", cb$tag), cb$kind)
+  listed <- vapply(keys, function(k) {
+    if (is.na(own[match(k, keys)])) return(sprintf("%d options", sum(key == k)))
+    l <- label[other & key == k]
+    paste(l[order(match(l, version_order), l)], collapse = ", ")
+  }, "", USE.NAMES = FALSE)
+  pick <- ifelse(is.na(own), first, own)
+  span <- function(x, f) as.vector(tapply(x, key, f)[keys])
+  new_df(list(
+    tag = keys,
+    name = cb$name[pick],
+    versions = listed,
+    first_year = ifelse(is.na(own), span(cb$first_year, min), cb$first_year[pick]),
+    last_year = ifelse(is.na(own), span(cb$last_year, max), cb$last_year[pick]),
+    countries = ifelse(is.na(own), span(cb$n_countries, max), cb$n_countries[pick])
+  ))
 }

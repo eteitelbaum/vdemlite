@@ -2,26 +2,59 @@
 % Please edit documentation in R/searchdem.R
 \name{searchdem}
 \alias{searchdem}
-\title{Search and Expand Tags Based on Indices}
+\title{Search V-Dem indicators}
 \usage{
-searchdem(indicator = NULL)
+searchdem(pattern = NULL, versions = FALSE, version = "latest")
 }
 \arguments{
-\item{indicator}{A character vector of indices to search and expand. Useful when looking for sub-indices and indicators used to construct a high-level index. Default is \code{NULL}.}
+\item{pattern}{Text to search for, a group name, or \code{NULL} (the default) for all
+indicators.}
+
+\item{versions}{If \code{TRUE}, list every version of a variable (\verb{_osp}, \verb{_ord},
+\verb{_mean}, ...) and every option of a multiple-selection question as its own row.}
+
+\item{version}{V-Dem version: \code{"latest"} (the default) or a version such as \code{"v16"}.}
 }
 \value{
-An interactive table with names and descriptions of V-Dem indicators and indices included in the \code{vdemlite} dataset.
+A data frame (printed as a tibble if the tibble package is loaded) with
+\code{tag}, \code{name}, \code{versions} (or \code{version}, with \code{versions = TRUE}), the first and
+last year with data, and the number of countries with data.
 }
 \description{
-This function provides a searchable table of tags and names of of V-Dem indices included in \code{vdemlite}. The table is based on the \href{https://v-dem.net/documents/41/v-dem_structureofaggregation_v14.pdf}{Structure of V-Dem Indices, Components and Indicators} document and includes four columns: the variable tag; the index or indicator descriptor; the level of the index or indicator (high-level index, mid-level index, lower-level index; or indicator); and a column called "Part" that distinguishes between V-Dem Indicators and Indices (part 1) and indices created using V-Dem data (part 2). The default behavior is to return all indices and their descriptions. If a character vector of indices is provided, the function will return any sub-indices and indicators used to construct the selected indices.
+Finds V-Dem indicators by tag or name, or lists the indicators in a group. Give the
+tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
+}
+\details{
+\code{searchdem()} reads its argument the way \code{\link[=fetchdem]{fetchdem()}} does:
+\itemize{
+\item A group name, such as \code{"big_5"} or \code{"v2x_civlib_all"} (an index and its
+components), or a multiple-selection question such as \code{"v2elsnlfc"}: the
+indicators \code{fetchdem()} would fetch for it. The groups are listed in \code{\link[=fetchdem]{fetchdem()}}.
+\item Anything else: a search of tags and names, ignoring case. It can be a regular
+expression, such as \code{"corrupt|bribe"}.
+\item Nothing: every indicator.
+}
+
+By default each variable is one row, with its other versions (see "Indicators and
+groups" in \code{\link[=fetchdem]{fetchdem()}}) listed in \code{versions}. A multiple-selection question is one
+row under the question's name, which \code{fetchdem()} also accepts.
+
+For an interactive table you can sort and filter, use \code{View(searchdem())} in
+RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT
+package).
 }
 \examples{
-# Return the full table of indices
-searchdem()
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Everything about corruption
+searchdem("corrupt")
 
-# Return indices and indicators used to construct polyarchy
-searchdem("v2x_polyarchy")
+# The civil liberties index and its components
+searchdem("v2x_civlib_all")
 
-# Return indicators used to construct women's political empowerment and rule of law indices
-searchdem(c("v2x_gender", "v2x_rule"))
+# Fetch what you found
+fetchdem(searchdem("bribe")$tag, start_year = 2000)
+
+# Every version of the free and fair elections variable
+searchdem("v2elfrfair", versions = TRUE)
+\dontshow{\}) # examplesIf}
 }

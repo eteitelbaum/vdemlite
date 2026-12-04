@@ -6,8 +6,6 @@ export(searchdem)
 export(summarizedem)
 import(dplyr)
 import(gt)
-import(gtExtras)
-import(stringr)
 importFrom(rlang,
   "!!",
   sym

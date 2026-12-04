@@ -200,5 +200,7 @@ Please cite V-Dem when you use the data:
 > Working Paper No. 21, 11th edition. University of Gothenburg:
 > Varieties of Democracy Institute.
 
-V-Dem’s full list of suggested citations comes with its [dataset
+`citation("vdemlite")` gives these two, and a citation for the package
+itself, as text or BibTeX (`toBibtex(citation("vdemlite"))`). V-Dem’s
+full list of suggested citations comes with its [dataset
 download](https://www.v-dem.net/data/the-v-dem-dataset/).

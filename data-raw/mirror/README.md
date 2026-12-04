@@ -13,7 +13,7 @@ Rscript data-raw/mirror/validate.R v16  # compare every value with the source CS
 
 Needs `data.table`, `nanoparquet`, `jsonlite`, `cli`, and `vdemdata` at the same major version as the release (its codebook supplies names and variable types). The source zip is downloaded to `data-raw/mirror/source/` and the output is written to `data-raw/mirror/build/`; neither is tracked by git.
 
-To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation).
+To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation). Then update the package's V-Dem citations in `inst/CITATION`, the README and the Get started article from the release's `suggested_citation.pdf` (authors change between releases).
 
 The Hugging Face dataset card is `dataset-card.md`; the build fills in the repo name (`eteitelbaum/vdem-parquet`, or the `VDEM_MIRROR_REPO` environment variable if set) and the latest version, and writes it to `build/README.md`. Its settings block (`configs`) makes the Hugging Face data viewer show the codebook, countries, groups and an example indicator instead of trying to combine every file.
 

@@ -188,4 +188,4 @@ The data come from an [unofficial mirror of the V-Dem dataset on Hugging Face](h
 
 # Citing V-Dem
 
-Cite V-Dem when you use the data: the dataset (Coppedge et al. 2026, <https://doi.org/10.23696/vdemds26> for v16) and the measurement model (Pemstein et al. 2026). V-Dem's full list of suggested citations comes with its [dataset download](https://www.v-dem.net/data/the-v-dem-dataset/).
+Cite V-Dem when you use the data: the dataset (Coppedge et al. 2026, <https://doi.org/10.23696/vdemds26> for v16) and the measurement model (Pemstein et al. 2026). `citation("vdemlite")` gives both, and a citation for the package itself; `toBibtex(citation("vdemlite"))` gives them as BibTeX. V-Dem's full list of suggested citations comes with its [dataset download](https://www.v-dem.net/data/the-v-dem-dataset/).

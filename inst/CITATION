@@ -1,0 +1,59 @@
+# V-Dem's suggested citations for the dataset and measurement model, from
+# suggested_citation.pdf in V-Dem's v16 release. Update them with each V-Dem release.
+
+bibentry(
+  bibtype = "Misc",
+  header = paste("vdemlite gets its data from the Varieties of Democracy (V-Dem) dataset.",
+                 "When you use the data, please cite the V-Dem dataset and measurement model:"),
+  key = "VDemv16",
+  author = c(
+    person("Michael", "Coppedge"), person("John", "Gerring"),
+    person("Carl Henrik", "Knutsen"), person("Staffan I.", "Lindberg"),
+    person("Jan", "Teorell"), person("David", "Altman"), person("Fabio", "Angiolillo"),
+    person("Michael", "Bernhard"), person("Agnes", "Cornell"), person("M. Steven", "Fish"),
+    person("Linnea", "Fox"), person("Lisa", "Gastaldi"), person("Haakon", "Gjerløw"),
+    person("Adam", "Glynn"), person("Ana", "Good God"), person("Allen", "Hicken"),
+    person("Katrin", "Kinzelbach"), person("Joshua", "Krusell"),
+    person("Kyle L.", "Marquardt"), person("Kelly", "McMann"),
+    person("Valeriya", "Mechkova"), person("Juraj", "Medzihorsky"),
+    person("Anja", "Neundorf"), person("Pamela", "Paxton"), person("Daniel", "Pemstein"),
+    person("Josefine", "Pernes"), person("Johannes", "von Römer"),
+    person("Brigitte", "Seim"), person("Rachel", "Sigman"),
+    person("Svend-Erik", "Skaaning"), person("Jeffrey", "Staton"),
+    person("Aksel", "Sundström"), person("Marcus", "Tannenberg"),
+    person("Eitan", "Tzelgov"), person("Yi-ting", "Wang"), person("Tore", "Wig"),
+    person("Steven", "Wilson"), person("Daniel", "Ziblatt")
+  ),
+  title = "V-Dem [Country-Year/Country-Date] Dataset v16",
+  howpublished = "Varieties of Democracy (V-Dem) Project",
+  year = "2026",
+  doi = "10.23696/vdemds26"
+)
+
+bibentry(
+  bibtype = "TechReport",
+  header = "and:",
+  key = "mm2026",
+  author = c(
+    person("Daniel", "Pemstein"), person("Kyle L.", "Marquardt"),
+    person("Eitan", "Tzelgov"), person("Yi-ting", "Wang"), person("Juraj", "Medzihorsky"),
+    person("Joshua", "Krusell"), person("Farhad", "Miri"), person("Johannes", "von Römer")
+  ),
+  title = paste("The V-Dem Measurement Model: Latent Variable Analysis for",
+                "Cross-National and Cross-Temporal Expert-Coded Data"),
+  institution = "University of Gothenburg, Varieties of Democracy Institute",
+  type = "V-Dem Working Paper",
+  number = "21, 11th edition",
+  year = "2026"
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "To cite the vdemlite package:",
+  key = "vdemlite",
+  author = person("Emmanuel", "Teitelbaum"),
+  title = "vdemlite: A Lightweight Tool for Querying V-Dem Data",
+  year = "2026",
+  note = sprintf("R package version %s", meta$Version),
+  url = "https://eteitelbaum.github.io/vdemlite/"
+)

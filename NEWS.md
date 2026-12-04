@@ -17,6 +17,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads indicators as
 * New groups for the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are listed in `?indicator_groups`.
 * `searchdem()` searches names and tags of all indicators, and shows each index's group.
 * `cleardem()` deletes downloaded files.
+* `citation("vdemlite")` gives V-Dem's suggested citations for the dataset and measurement model, and one for the package.
 
 ## Other changes
 

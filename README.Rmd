@@ -119,4 +119,4 @@ Please cite V-Dem when you use the data:
 
 > Pemstein, Daniel, Kyle L. Marquardt, Eitan Tzelgov, Yi-ting Wang, Juraj Medzihorsky, Joshua Krusell, Farhad Miri, and Johannes von Römer. 2026. "The V-Dem Measurement Model: Latent Variable Analysis for Cross-National and Cross-Temporal Expert-Coded Data." V-Dem Working Paper No. 21, 11th edition. University of Gothenburg: Varieties of Democracy Institute.
 
-V-Dem's full list of suggested citations comes with its [dataset download](https://www.v-dem.net/data/the-v-dem-dataset/).
+`citation("vdemlite")` gives these two, and a citation for the package itself, as text or BibTeX (`toBibtex(citation("vdemlite"))`). V-Dem's full list of suggested citations comes with its [dataset download](https://www.v-dem.net/data/the-v-dem-dataset/).

@@ -41,8 +41,8 @@ session <- function() {
 
 # Downloading -----------------------------------------------------------------------
 
-# Send a Hugging Face token if the user has set one (needed only while the mirror is
-# private, and raises the rate limit). Sent only to huggingface.co.
+# Send a Hugging Face token if the user has set one: it raises the rate limit, and
+# gives access to a private mirror (option vdemlite.mirror). Sent only to huggingface.co.
 auth_header <- function(urls) {
   token <- Sys.getenv("HF_TOKEN")
   if (!nzchar(token) || !all(grepl("^https://huggingface\\.co/", urls))) return(character())
@@ -106,7 +106,7 @@ download_error <- function(res, bad_md5, urls) {
   why <- if (bad_md5[1]) {
     "The downloaded file didn't match its checksum, so it was discarded."
   } else if (status %in% c(401L, 403L)) {
-    paste0("The mirror refused access (HTTP ", status, "). If it is private, set the ",
+    paste0("The mirror refused access (HTTP ", status, "). For a private mirror, set the ",
            "HF_TOKEN environment variable to a Hugging Face token with access.")
   } else if (status == 404L) {
     "The mirror has no such file (HTTP 404)."

@@ -27,5 +27,6 @@ docs
 /data-raw/mirror/source/
 /data-raw/mirror/build/
 
-/.quarto/
+# Quarto preview files (Positron's preview writes these next to the file)
+.quarto/
 **/*.quarto_ipynb

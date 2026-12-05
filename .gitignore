@@ -26,3 +26,6 @@ docs
 # V-Dem mirror build: downloaded source and build output
 /data-raw/mirror/source/
 /data-raw/mirror/build/
+
+/.quarto/
+**/*.quarto_ipynb

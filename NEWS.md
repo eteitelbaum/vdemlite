@@ -1,6 +1,6 @@
 # vdemlite 0.1.0
 
-vdemlite no longer bundles a slice of the V-Dem data. It downloads indicators as needed from a Parquet mirror of the full V-Dem Country-Year dataset (v16), checks them and keeps them on your computer, so each indicator is downloaded once.
+vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v16), and caches them so each is downloaded once.
 
 ## Breaking changes
 

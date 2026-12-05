@@ -3,16 +3,17 @@
 `vdemlite` gets data from the [Varieties of Democracy
 (V-Dem)](https://www.v-dem.net/data/the-v-dem-dataset/) Country-Year
 dataset one indicator at a time. This article shows how to find
-indicators, fetch them for the countries and years you need, and use
-V-Dem’s uncertainty estimates and coder counts.
+indicators and fetch them for the countries and years you need. It also
+illustrates how to use the arguments for V-Dem’s uncertainty estimates
+and coder counts, and how to summarize V-Dem indicators.
 
 ``` r
 
 library(vdemlite)
-library(ggplot2)  # for the plot below
+library(ggplot2)  # for the plots below
 ```
 
-There are four functions:
+`vdemlite` achieves this functionality through four functions:
 
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   fetches indicators.
@@ -40,9 +41,9 @@ range(polyarchy$year)
 #> [1] 1789 2025
 ```
 
-`start_year`, `end_year` and `countries` narrow it down. Countries are
-V-Dem’s three-letter codes (`country_text_id`), which mostly follow ISO
-3166:
+`start_year` and `end_year` filter for a range of years, while
+`countries` filters for a group of countries. Countries are V-Dem’s
+three-letter codes (`country_text_id`), which mostly follow ISO 3166:
 
 ``` r
 
@@ -64,8 +65,8 @@ fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
 ```
 
 The result has one row per country-year and one column per indicator.
-With `wide = FALSE` it has one row per country, year and indicator,
-which suits plotting several indicators at once:
+With `wide = FALSE` it returns the data in long form, which suits
+plotting several indicators at once:
 
 ``` r
 
@@ -164,8 +165,8 @@ searchdem("v2x_liberal_all")
 #> # ℹ 17 more rows
 ```
 
-That is the liberal component index, the three indices it is built from,
-and their indicators. To fetch them for India since 2000:
+Here we see the liberal component index, the three indices it is built
+from, and their indicators. To fetch them for India since 2000:
 
 ``` r
 
@@ -214,8 +215,8 @@ of them: `fetchdem("v2elsnlfc")` gives `v2elsnlfc_0` (rural areas) to
 
 `latest = 1` keeps each country’s most recent year with a value, for
 each indicator. Countries’ data end in different years, and some
-countries no longer exist, so set a `start_year` too; otherwise you also
-get values from long ago:
+countries no longer exist. You can set a `start_year` as well to avoid
+getting values from the distant past:
 
 ``` r
 
@@ -232,58 +233,73 @@ table(recent$year)
 #>  179
 ```
 
-`latest = 3` keeps the three most recent years.
+You can vary the value of `latest` to keep more than one recent value.
+For example, `latest = 3` keeps the three most recent years.
 
 ## Uncertainty
 
 V-Dem estimates its expert-coded variables and indices with a
 measurement model, and reports how uncertain each estimate is.
-`hilo = TRUE` adds the lower and upper bounds, `sd = TRUE` the standard
-deviation:
+`hilo = TRUE` adds the lower and upper bounds (`_codelow`, `_codehigh`),
+and `sd = TRUE` adds the standard deviation (`_sd`).
+
+The bounds hold 68% of the estimate’s posterior distribution, about one
+standard deviation each side. These are suitable for visualizations like
+a line chart, where a band around each line shows approximately how sure
+V-Dem is of the trend:
 
 ``` r
 
-dem <- fetchdem("v2x_libdem", start_year = 2025, hilo = TRUE,
-                countries = c("USA", "HUN", "IND", "BRA", "ZAF", "POL", "TUR", "MEX"))
-dem
-#> # A data frame: 8 × 7
-#>   country_name    country_text_id country_id  year v2x_libdem v2x_libdem_codelow v2x_libdem_codehigh
-#>   <chr>           <chr>                <int> <int>      <dbl>              <dbl>               <dbl>
-#> 1 Mexico          MEX                      3  2025      0.221              0.183               0.253
-#> 2 South Africa    ZAF                      8  2025      0.633              0.574               0.691
-#> 3 Poland          POL                     17  2025      0.645              0.584               0.705
-#> 4 Brazil          BRA                     19  2025      0.704              0.65                0.759
-#> 5 United States … USA                     20  2025      0.571              0.51                0.617
-#> 6 India           IND                     39  2025      0.26               0.226               0.292
-#> 7 Türkiye         TUR                     99  2025      0.11               0.087               0.126
-#> 8 Hungary         HUN                    210  2025      0.315              0.273               0.347
+brics <- fetchdem("v2x_polyarchy", start_year = 2000, end_year = 2025,
+                  countries = c("BRA", "RUS", "IND", "CHN", "ZAF"), hilo = TRUE)
+
+ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name, fill = country_name)) +
+  geom_ribbon(aes(ymin = v2x_polyarchy_codelow, ymax = v2x_polyarchy_codehigh),
+              alpha = 0.2, color = NA) +
+  geom_line() +
+  labs(title = "Democracy in the BRICS countries",
+       subtitle = "With V-Dem's 68% bounds",
+       x = "Year", y = "Electoral democracy index", color = "Country", fill = "Country") +
+  theme_minimal()
 ```
 
-The bounds (`codelow`, `codehigh`) hold 68% of the estimate’s posterior
-distribution, about one standard deviation each side. **They are not 95%
-confidence intervals.** For a 95% interval, use `sd = TRUE` and take the
-estimate plus or minus 1.96 standard deviations.
+![](vdemlite_files/figure-html/unnamed-chunk-12-1.png)
+
+The bands, however, are not 95% confidence intervals and may not be the
+right tool for direct comparisons between countries such as “is Poland
+more democratic than South Africa?” For such comparisons, use the
+standard deviation to build a 95% interval instead:
 
 ``` r
 
-ggplot(dem, aes(x = v2x_libdem, xmin = v2x_libdem_codelow, xmax = v2x_libdem_codehigh,
+dem <- fetchdem("v2x_libdem", start_year = 2025, sd = TRUE,
+                countries = c("USA", "HUN", "IND", "BRA", "ZAF", "POL", "TUR", "MEX"))
+dem$lower <- dem$v2x_libdem - 1.96 * dem$v2x_libdem_sd
+dem$upper <- dem$v2x_libdem + 1.96 * dem$v2x_libdem_sd
+
+ggplot(dem, aes(x = v2x_libdem, xmin = lower, xmax = upper,
                 y = reorder(country_name, v2x_libdem))) +
   geom_pointrange() +
   labs(title = "Liberal democracy index, 2025",
-       subtitle = "With V-Dem's 68% bounds",
+       subtitle = "With 95% intervals (estimate ± 1.96 SD)",
        x = "Liberal democracy index", y = NULL) +
   theme_minimal()
 ```
 
 ![](vdemlite_files/figure-html/unnamed-chunk-13-1.png)
 
+Note that the ± 1.96 SD interval assumes the posterior is roughly
+normal, and for an index near 0 or 1 it can run past the end of the
+scale.
+
 ## Number of coders
 
 For expert-coded variables, `min_coders` keeps only values from at least
-that many coders. V-Dem advises against estimates from 3 or fewer coders
-and recommends 5 or more. That advice fits the contemporary data, where
-most values have 5 or more coders. Before 1900, most values come from a
-single coder, so a threshold of 4 drops nearly all of them:
+that many coders. The V-Dem codebook advises against estimates from 3 or
+fewer coders and recommends 5 or more. That advice applies mainly to the
+contemporary data, where most values have 5 or more coders. Before 1900,
+most values come from a single coder, so a threshold of 4 or 5 drops all
+of them:
 
 ``` r
 
@@ -292,14 +308,15 @@ enough <- fetchdem("v2elfrfair", min_coders = 5)
 c(all = nrow(all_years), five_or_more = nrow(enough))
 #>          all five_or_more 
 #>        15982        10645
+sum(enough$year < 1900)  # values left from before 1900
+#> [1] 0
 ```
 
 Election variables are coded in election years, and V-Dem repeats the
 value in the years until the next election. Those years are judged by
-the coders of the election the value comes from.
-
-Indices have no coder count, so `min_coders` leaves them as they are
-(with a message).
+the number of coders of the most recent election that the value comes
+from. Indices have no coder count, so `min_coders` leaves them as they
+are.
 
 ## Summarizing an indicator
 

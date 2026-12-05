@@ -31,8 +31,11 @@ summarizedem(
 
 - countries:
 
-  V-Dem three-letter country codes (`country_text_id`), such as
-  `c("USA", "SWE")`. Default: all countries.
+  Countries, by V-Dem's three-letter code (`country_text_id`, such as
+  `"SWE"`) or name (`"Sweden"`), ignoring case. Find them with
+  [`country_search()`](https://eteitelbaum.github.io/vdemlite/reference/country_search.md).
+  Regions work too, for all their countries (see "Regions"). Mix them as
+  you like: `c("Sub-Saharan Africa", "FRA")`. Default: all countries.
 
 - version:
 

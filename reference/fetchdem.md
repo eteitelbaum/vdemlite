@@ -16,6 +16,7 @@ fetchdem(
   end_year = NULL,
   countries = NULL,
   wide = TRUE,
+  region = FALSE,
   latest = NULL,
   hilo = FALSE,
   sd = FALSE,
@@ -40,8 +41,11 @@ fetchdem(
 
 - countries:
 
-  V-Dem three-letter country codes (`country_text_id`), such as
-  `c("USA", "SWE")`. Default: all countries.
+  Countries, by V-Dem's three-letter code (`country_text_id`, such as
+  `"SWE"`) or name (`"Sweden"`), ignoring case. Find them with
+  [`country_search()`](https://eteitelbaum.github.io/vdemlite/reference/country_search.md).
+  Regions work too, for all their countries (see "Regions"). Mix them as
+  you like: `c("Sub-Saharan Africa", "FRA")`. Default: all countries.
 
 - wide:
 
@@ -50,6 +54,11 @@ fetchdem(
   columns `indicator` and `value`. Text indicators (such as names of
   heads of state) can't share the `value` column with numbers: fetch
   them separately or use `wide = TRUE`.
+
+- region:
+
+  If `TRUE`, add a `region` column: the country's region (see
+  "Regions"), as a factor with the six regions in V-Dem's order.
 
 - latest:
 
@@ -84,9 +93,9 @@ fetchdem(
 ## Value
 
 A data frame (printed as a tibble if the tibble package is loaded) with
-`country_name`, `country_text_id`, `country_id` and `year`, then the
-indicators. Country-years with no value for any requested indicator are
-left out.
+`country_name`, `country_text_id`, `country_id` (and `region`, if asked)
+and `year`, then the indicators. Country-years with no value for any
+requested indicator are left out.
 
 ## Indicators and groups
 
@@ -131,6 +140,23 @@ the new name (`polyarchy_codelow`, `polyarchy_sd`), and with
 be renamed, since they hold several indicators, and a new name can't be
 one the result already uses (such as `year`).
 
+## Regions
+
+V-Dem's six politico-geographic regions (`e_regionpol_6C`), as in its
+Democracy Reports. Give V-Dem's names in `countries`; the `region`
+column uses short labels, which fit in a plot's legend (`countries`
+takes those too):
+
+|  |  |
+|----|----|
+| V-Dem's name | Label in the `region` column |
+| Eastern Europe and Central Asia (with Mongolia and the German Democratic Republic) | E. Europe & C. Asia |
+| Latin America and the Caribbean | Latin America |
+| The Middle East and North Africa (with Israel and Turkiye) | MENA |
+| Sub-Saharan Africa | Sub-Saharan Africa |
+| Western Europe and North America (with Cyprus, Australia and New Zealand) | W. Europe & N. America |
+| Asia and Pacific | Asia & Pacific |
+
 ## Uncertainty
 
 `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval
@@ -161,7 +187,7 @@ polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 
 # Electoral democracy and clean elections for the USA and Sweden, with bounds
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
-         countries = c("USA", "SWE"), hilo = TRUE)
+         countries = c("USA", "Sweden"), hilo = TRUE)
 #> # A tibble: 52 × 10
 #>    country_name country_text_id country_id  year v2x_polyarchy
 #>    <chr>        <chr>                <int> <int>         <dbl>
@@ -179,6 +205,24 @@ fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
 #> # ℹ 5 more variables: v2x_polyarchy_codelow <dbl>,
 #> #   v2x_polyarchy_codehigh <dbl>, v2xel_frefair <dbl>,
 #> #   v2xel_frefair_codelow <dbl>, v2xel_frefair_codehigh <dbl>
+
+# All of Latin America, with each country's region
+fetchdem("v2x_polyarchy", start_year = 2020,
+         countries = "Latin America and the Caribbean", region = TRUE)
+#> # A tibble: 150 × 6
+#>    country_name country_text_id country_id region         year v2x_polyarchy
+#>    <chr>        <chr>                <int> <fct>         <int>         <dbl>
+#>  1 Mexico       MEX                      3 Latin America  2020         0.664
+#>  2 Mexico       MEX                      3 Latin America  2021         0.624
+#>  3 Mexico       MEX                      3 Latin America  2022         0.584
+#>  4 Mexico       MEX                      3 Latin America  2023         0.548
+#>  5 Mexico       MEX                      3 Latin America  2024         0.496
+#>  6 Mexico       MEX                      3 Latin America  2025         0.469
+#>  7 Suriname     SUR                      4 Latin America  2020         0.754
+#>  8 Suriname     SUR                      4 Latin America  2021         0.761
+#>  9 Suriname     SUR                      4 Latin America  2022         0.781
+#> 10 Suriname     SUR                      4 Latin America  2023         0.764
+#> # ℹ 140 more rows
 
 # Shorter column names
 fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),

@@ -10,6 +10,7 @@ and coder counts, and how to summarize V-Dem indicators.
 ``` r
 
 library(vdemlite)
+library(dplyr)    # for summarizing by region below
 library(ggplot2)  # for the plots below
 ```
 
@@ -42,26 +43,29 @@ range(polyarchy$year)
 ```
 
 `start_year` and `end_year` filter for a range of years, while
-`countries` filters for a group of countries. Countries are V-Dem’s
-three-letter codes (`country_text_id`), which mostly follow ISO 3166:
+`countries` filters for a group of countries. Countries can be names or
+V-Dem’s three-letter codes (`country_text_id`, which mostly follow ISO
+3166), and case doesn’t matter:
 
 ``` r
 
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
-         start_year = 2020, countries = c("USA", "SWE"))
-#>                country_name country_text_id country_id year v2x_polyarchy v2xel_frefair
-#> 1                    Sweden             SWE          5 2020         0.901         0.947
-#> 2                    Sweden             SWE          5 2021         0.900         0.947
-#> 3                    Sweden             SWE          5 2022         0.892         0.946
-#> 4                    Sweden             SWE          5 2023         0.883         0.945
-#> 5                    Sweden             SWE          5 2024         0.881         0.945
-#> 6                    Sweden             SWE          5 2025         0.889         0.945
-#> 7  United States of America             USA         20 2020         0.815         0.855
-#> 8  United States of America             USA         20 2021         0.821         0.827
-#> 9  United States of America             USA         20 2022         0.833         0.837
-#> 10 United States of America             USA         20 2023         0.857         0.905
-#> 11 United States of America             USA         20 2024         0.843         0.900
-#> 12 United States of America             USA         20 2025         0.735         0.902
+         start_year = 2020, countries = c("USA", "Sweden"))
+#> # A tibble: 12 × 6
+#>    country_name             country_text_id country_id  year v2x_polyarchy v2xel_frefair
+#>    <chr>                    <chr>                <int> <int>         <dbl>         <dbl>
+#>  1 Sweden                   SWE                      5  2020         0.901         0.947
+#>  2 Sweden                   SWE                      5  2021         0.9           0.947
+#>  3 Sweden                   SWE                      5  2022         0.892         0.946
+#>  4 Sweden                   SWE                      5  2023         0.883         0.945
+#>  5 Sweden                   SWE                      5  2024         0.881         0.945
+#>  6 Sweden                   SWE                      5  2025         0.889         0.945
+#>  7 United States of America USA                     20  2020         0.815         0.855
+#>  8 United States of America USA                     20  2021         0.821         0.827
+#>  9 United States of America USA                     20  2022         0.833         0.837
+#> 10 United States of America USA                     20  2023         0.857         0.905
+#> 11 United States of America USA                     20  2024         0.843         0.9  
+#> 12 United States of America USA                     20  2025         0.735         0.902
 ```
 
 The result has one row per country-year and one column per indicator.
@@ -72,15 +76,17 @@ plotting several indicators at once:
 
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
          start_year = 2024, countries = c("USA", "SWE"), wide = FALSE)
-#>               country_name country_text_id country_id year     indicator value
-#> 1                   Sweden             SWE          5 2024 v2x_polyarchy 0.881
-#> 2                   Sweden             SWE          5 2024 v2xel_frefair 0.945
-#> 3                   Sweden             SWE          5 2025 v2x_polyarchy 0.889
-#> 4                   Sweden             SWE          5 2025 v2xel_frefair 0.945
-#> 5 United States of America             USA         20 2024 v2x_polyarchy 0.843
-#> 6 United States of America             USA         20 2024 v2xel_frefair 0.900
-#> 7 United States of America             USA         20 2025 v2x_polyarchy 0.735
-#> 8 United States of America             USA         20 2025 v2xel_frefair 0.902
+#> # A tibble: 8 × 6
+#>   country_name             country_text_id country_id  year indicator     value
+#>   <chr>                    <chr>                <int> <int> <chr>         <dbl>
+#> 1 Sweden                   SWE                      5  2024 v2x_polyarchy 0.881
+#> 2 Sweden                   SWE                      5  2024 v2xel_frefair 0.945
+#> 3 Sweden                   SWE                      5  2025 v2x_polyarchy 0.889
+#> 4 Sweden                   SWE                      5  2025 v2xel_frefair 0.945
+#> 5 United States of America USA                     20  2024 v2x_polyarchy 0.843
+#> 6 United States of America USA                     20  2024 v2xel_frefair 0.9  
+#> 7 United States of America USA                     20  2025 v2x_polyarchy 0.735
+#> 8 United States of America USA                     20  2025 v2xel_frefair 0.902
 ```
 
 A country-year appears only if it has a value for at least one of the
@@ -93,11 +99,13 @@ uncertainty columns (below) take the new name too:
 
 fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
          start_year = 2024, countries = c("USA", "SWE"))
-#>               country_name country_text_id country_id year polyarchy libdem
-#> 1                   Sweden             SWE          5 2024     0.881  0.846
-#> 2                   Sweden             SWE          5 2025     0.889  0.853
-#> 3 United States of America             USA         20 2024     0.843  0.751
-#> 4 United States of America             USA         20 2025     0.735  0.571
+#> # A tibble: 4 × 6
+#>   country_name             country_text_id country_id  year polyarchy libdem
+#>   <chr>                    <chr>                <int> <int>     <dbl>  <dbl>
+#> 1 Sweden                   SWE                      5  2024     0.881  0.846
+#> 2 Sweden                   SWE                      5  2025     0.889  0.853
+#> 3 United States of America USA                     20  2024     0.843  0.751
+#> 4 United States of America USA                     20  2025     0.735  0.571
 ```
 
 A tag that doesn’t exist is an error, with suggestions:
@@ -111,6 +119,58 @@ fetchdem("v2x_polyarcy")
 #> Find tags and groups with searchdem().
 ```
 
+## Countries and regions
+
+[`country_search()`](https://eteitelbaum.github.io/vdemlite/reference/country_search.md)
+lists V-Dem’s countries with their codes, regions and the years they
+cover. Give it part of a name to search:
+
+``` r
+
+country_search("korea")
+#> # A tibble: 2 × 6
+#>   country_name country_text_id country_id region         first_year last_year
+#>   <chr>        <chr>                <int> <fct>               <int>     <int>
+#> 1 North Korea  PRK                     41 Asia & Pacific       1945      2025
+#> 2 South Korea  KOR                     42 Asia & Pacific       1789      2025
+```
+
+V-Dem includes historical states and territories, such as the German
+Democratic Republic and Zanzibar, so some countries cover only part of
+the period.
+
+The `countries` argument also accepts V-Dem’s six regions, which select
+all the countries in them: Eastern Europe and Central Asia, Latin
+America and the Caribbean, The Middle East and North Africa, Sub-Saharan
+Africa, Western Europe and North America, and Asia and Pacific. For
+example, `countries = "Sub-Saharan Africa"`.
+
+`region = TRUE` adds each country’s region as a column, ready for
+grouping or coloring a plot. The column uses short labels that fit in a
+legend, such as “E. Europe & C. Asia” and “MENA” (see
+[`?fetchdem`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+for the full list):
+
+``` r
+
+dem <- fetchdem("v2x_polyarchy", start_year = 2025, region = TRUE)
+dem |>
+  group_by(region) |>
+  summarize(polyarchy = mean(v2x_polyarchy))
+#> # A tibble: 6 × 2
+#>   region                 polyarchy
+#>   <fct>                      <dbl>
+#> 1 E. Europe & C. Asia        0.502
+#> 2 Latin America              0.600
+#> 3 MENA                       0.225
+#> 4 Sub-Saharan Africa         0.383
+#> 5 W. Europe & N. America     0.832
+#> 6 Asia & Pacific             0.434
+```
+
+The `region` column is a factor, so tables and plots list the regions in
+V-Dem’s order rather than alphabetically.
+
 ## Finding indicators
 
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
@@ -119,7 +179,7 @@ searches the names and tags of all indicators, ignoring case:
 ``` r
 
 searchdem("judicial")
-#> # A data frame: 6 × 7
+#> # A tibble: 6 × 7
 #>   tag        name                                      versions group first_year last_year countries
 #>   <chr>      <chr>                                     <chr>    <chr>      <int>     <int>     <int>
 #> 1 v2juaccnt  Judicial accountability                   osp, or… NA          1789      2025       200
@@ -163,7 +223,7 @@ to see what it holds:
 ``` r
 
 searchdem("v2x_liberal_all")
-#> # A data frame: 27 × 7
+#> # A tibble: 27 × 7
 #>    tag        name                                     versions group first_year last_year countries
 #>    <chr>      <chr>                                    <chr>    <chr>      <int>     <int>     <int>
 #>  1 v2clacjstm Access to justice for men                osp, or… NA          1789      2025       200
@@ -211,7 +271,7 @@ lists every version with `versions = TRUE`:
 ``` r
 
 searchdem("v2elfrfair", versions = TRUE)
-#> # A data frame: 4 × 7
+#> # A tibble: 4 × 7
 #>   tag             name                   version group first_year last_year countries
 #>   <chr>           <chr>                  <chr>   <chr>      <int>     <int>     <int>
 #> 1 v2elfrfair      Election free and fair main    NA          1789      2025       198
@@ -279,7 +339,7 @@ ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name, fill = coun
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-13-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-15-1.png)
 
 The bands, however, are not 95% confidence intervals and may not be the
 right tool for direct comparisons between countries such as “is Poland
@@ -302,7 +362,7 @@ ggplot(dem, aes(x = v2x_libdem, xmin = lower, xmax = upper,
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-14-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-16-1.png)
 
 Note that the ± 1.96 SD interval assumes the posterior is roughly
 normal, and for an index near 0 or 1 it can run past the end of the
@@ -346,7 +406,7 @@ minimum, median and maximum:
 summarizedem("v2x_polyarchy", start_year = 2000,
              countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
 #> Electoral democracy index (v2x_polyarchy), 2000-2025, 5 countries
-#> # A data frame: 6 × 10
+#> # A tibble: 6 × 10
 #>   country_name  country_text_id years missing_pct unique   mean     sd   min median   max
 #>   <chr>         <chr>           <int>       <dbl>  <int>  <dbl>  <dbl> <dbl>  <dbl> <dbl>
 #> 1 All countries NA                130           0     99 0.506  0.290  0.072  0.655 0.875

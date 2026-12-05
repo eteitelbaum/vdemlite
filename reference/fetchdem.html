@@ -58,6 +58,7 @@ once and kept on your computer, so asking again is fast and works offline; see
 <span>  end_year <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  countries <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  wide <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  region <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  latest <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hilo <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  sd <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -82,8 +83,10 @@ Search for them with <code><a href="searchdem.html">searchdem()</a></code>. Name
 
 
 <dt id="arg-countries">countries<a class="anchor" aria-label="anchor" href="#arg-countries"></a></dt>
-<dd><p>V-Dem three-letter country codes (<code>country_text_id</code>), such as
-<code>c("USA", "SWE")</code>. Default: all countries.</p></dd>
+<dd><p>Countries, by V-Dem's three-letter code (<code>country_text_id</code>, such as
+<code>"SWE"</code>) or name (<code>"Sweden"</code>), ignoring case. Find them with <code><a href="country_search.html">country_search()</a></code>.
+Regions work too, for all their countries (see "Regions"). Mix them as you like:
+<code>c("Sub-Saharan Africa", "FRA")</code>. Default: all countries.</p></dd>
 
 
 <dt id="arg-wide">wide<a class="anchor" aria-label="anchor" href="#arg-wide"></a></dt>
@@ -91,6 +94,11 @@ Search for them with <code><a href="searchdem.html">searchdem()</a></code>. Name
 indicator. If <code>FALSE</code>, one row per country, year and indicator, with columns
 <code>indicator</code> and <code>value</code>. Text indicators (such as names of heads of state) can't
 share the <code>value</code> column with numbers: fetch them separately or use <code>wide = TRUE</code>.</p></dd>
+
+
+<dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
+<dd><p>If <code>TRUE</code>, add a <code>region</code> column: the country's region (see
+"Regions"), as a factor with the six regions in V-Dem's order.</p></dd>
 
 
 <dt id="arg-latest">latest<a class="anchor" aria-label="anchor" href="#arg-latest"></a></dt>
@@ -124,7 +132,8 @@ coders"). Default: all values.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame (printed as a tibble if the tibble package is loaded) with
-<code>country_name</code>, <code>country_text_id</code>, <code>country_id</code> and <code>year</code>, then the indicators.
+<code>country_name</code>, <code>country_text_id</code>, <code>country_id</code> (and <code>region</code>, if asked) and
+<code>year</code>, then the indicators.
 Country-years with no value for any requested indicator are left out.</p>
     </div>
     <div class="section level2">
@@ -162,6 +171,13 @@ the <code>indicator</code> column. Groups can't be renamed, since they hold seve
 indicators, and a new name can't be one the result already uses (such as <code>year</code>).</p>
     </div>
     <div class="section level2">
+    <h2 id="regions">Regions<a class="anchor" aria-label="anchor" href="#regions"></a></h2>
+
+
+<p>V-Dem's six politico-geographic regions (<code>e_regionpol_6C</code>), as in its Democracy
+Reports. Give V-Dem's names in <code>countries</code>; the <code>region</code> column uses short labels,
+which fit in a plot's legend (<code>countries</code> takes those too):</p><table class="table table"><tr><td>V-Dem's name</td><td>Label in the <code>region</code> column</td></tr><tr><td>Eastern Europe and Central Asia (with Mongolia and the German Democratic Republic)</td><td>E. Europe &amp; C. Asia</td></tr><tr><td>Latin America and the Caribbean</td><td>Latin America</td></tr><tr><td>The Middle East and North Africa (with Israel and Turkiye)</td><td>MENA</td></tr><tr><td>Sub-Saharan Africa</td><td>Sub-Saharan Africa</td></tr><tr><td>Western Europe and North America (with Cyprus, Australia and New Zealand)</td><td>W. Europe &amp; N. America</td></tr><tr><td>Asia and Pacific</td><td>Asia &amp; Pacific</td></tr></table></div>
+    <div class="section level2">
     <h2 id="uncertainty">Uncertainty<a class="anchor" aria-label="anchor" href="#uncertainty"></a></h2>
 
 
@@ -192,7 +208,7 @@ the value comes from.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Electoral democracy and clean elections for the USA and Sweden, with bounds</span></span></span>
 <span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"v2x_polyarchy"</span>, <span class="st">"v2xel_frefair"</span><span class="op">)</span>, start_year <span class="op">=</span> <span class="fl">2000</span>,</span></span>
-<span class="r-in"><span>         countries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USA"</span>, <span class="st">"SWE"</span><span class="op">)</span>, hilo <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>         countries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USA"</span>, <span class="st">"Sweden"</span><span class="op">)</span>, hilo <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 52 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    country_name country_text_id country_id  year v2x_polyarchy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -210,6 +226,24 @@ the value comes from.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: v2x_polyarchy_codelow &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2x_polyarchy_codehigh &lt;dbl&gt;, v2xel_frefair &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2xel_frefair_codelow &lt;dbl&gt;, v2xel_frefair_codehigh &lt;dbl&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># All of Latin America, with each country's region</span></span></span>
+<span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="st">"v2x_polyarchy"</span>, start_year <span class="op">=</span> <span class="fl">2020</span>,</span></span>
+<span class="r-in"><span>         countries <span class="op">=</span> <span class="st">"Latin America and the Caribbean"</span>, region <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 150 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    country_name country_text_id country_id region         year v2x_polyarchy</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>020         0.664</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>021         0.624</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>022         0.584</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>023         0.548</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>024         0.496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Mexico       MEX                      3 Latin America  <span style="text-decoration: underline;">2</span>025         0.469</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Suriname     SUR                      4 Latin America  <span style="text-decoration: underline;">2</span>020         0.754</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Suriname     SUR                      4 Latin America  <span style="text-decoration: underline;">2</span>021         0.761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Suriname     SUR                      4 Latin America  <span style="text-decoration: underline;">2</span>022         0.781</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Suriname     SUR                      4 Latin America  <span style="text-decoration: underline;">2</span>023         0.764</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 140 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Shorter column names</span></span></span>
 <span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>polyarchy <span class="op">=</span> <span class="st">"v2x_polyarchy"</span>, libdem <span class="op">=</span> <span class="st">"v2x_libdem"</span><span class="op">)</span>,</span></span>

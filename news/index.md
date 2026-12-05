@@ -38,6 +38,16 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
   renames indicators you name:
   `fetchdem(c(polyarchy = "v2x_polyarchy"))`
   ([\#3](https://github.com/eteitelbaum/vdemlite/issues/3)).
+- [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+  and
+  [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
+  take country names (`"Sweden"`) and V-Dem’s six regions
+  (`"Sub-Saharan Africa"`) as well as codes in `countries`, and
+  `fetchdem(region = TRUE)` adds each country’s region
+  ([\#10](https://github.com/eteitelbaum/vdemlite/issues/10)).
+- [`country_search()`](https://eteitelbaum.github.io/vdemlite/reference/country_search.md)
+  lists V-Dem’s countries with their codes, regions and years, or finds
+  them by name.
 - New groups for the mid-level component indices (`v2x_liberal_all`,
   `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are
   listed in

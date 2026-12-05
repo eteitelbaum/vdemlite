@@ -14,6 +14,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indi
 
 * All 1,909 V-Dem indicators (except third-party "Others" variables), including every version of expert-coded variables (`_osp`, `_ord`, `_mean`) and multiple-selection questions.
 * `fetchdem()` gains `latest` (each country's most recent values), `hilo` and `sd` (uncertainty), `min_coders` (number of coders) and `version`.
+* `fetchdem()` renames indicators you name: `fetchdem(c(polyarchy = "v2x_polyarchy"))` (#3).
 * New groups for the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are listed in `?indicator_groups`.
 * `searchdem()` searches names and tags of all indicators, and shows each index's group.
 * `cleardem()` deletes downloaded files.

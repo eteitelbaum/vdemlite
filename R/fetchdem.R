@@ -30,6 +30,14 @@
 #' the coders' answers (`v2elfrfair_mean`). Third-party variables (V-Dem's "Others"
 #' section, such as Freedom House or World Bank data) aren't in the mirror.
 #'
+#' @section Renaming:
+#' Name an indicator to give its column that name:
+#' `fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"))` returns columns
+#' `polyarchy` and `v2x_libdem`. Its bounds and standard deviation follow the new name
+#' (`polyarchy_codelow`, `polyarchy_sd`), and with `wide = FALSE` the new name is in
+#' the `indicator` column. Groups can't be renamed, since they hold several
+#' indicators, and a new name can't be one the result already uses (such as `year`).
+#'
 #' @section Uncertainty:
 #' `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval holding 68% of
 #' the measurement model's posterior (70% for `_ord` versions), roughly plus or minus
@@ -49,7 +57,8 @@
 #' the value comes from.
 #'
 #' @param indicators V-Dem tags, group names, or both (see "Indicators and groups").
-#'   Search for them with [searchdem()].
+#'   Search for them with [searchdem()]. Name a tag to rename its column (see
+#'   "Renaming").
 #' @param start_year,end_year First and last year. Default: all years with data
 #'   (1789 to the most recent year).
 #' @param countries V-Dem three-letter country codes (`country_text_id`), such as
@@ -81,6 +90,10 @@
 #' # Electoral democracy and clean elections for the USA and Sweden, with bounds
 #' fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
 #'          countries = c("USA", "SWE"), hilo = TRUE)
+#'
+#' # Shorter column names
+#' fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
+#'          start_year = 2020, countries = "SWE")
 #'
 #' # The five main democracy indices, long format
 #' big_5 <- fetchdem("big_5", wide = FALSE)
@@ -126,6 +139,7 @@ fetchdem <- function(indicators = NULL,
   cb <- mirror_table("codebook", version)
   tags <- expand_indicators(indicators, version)
   info <- cb[match(tags, cb$tag), , drop = FALSE]
+  labels <- indicator_labels(indicators, tags, cb, info, wide, hilo, sd)
   text <- info$value_type == "text"
   if (!wide && any(text) && !all(text)) {
     stop("Text indicators can't share the `value` column with numbers in long format: ",
@@ -173,10 +187,11 @@ fetchdem <- function(indicators = NULL,
   cols <- c(if (hilo && any(info$has_hilo)) c("codelow", "codehigh"),
             if (sd && any(info$has_sd)) "sd")
   out <- if (wide) {
-    widen(parts, tags, info, hilo, sd)
+    widen(parts, tags, labels, info, hilo, sd)
   } else {
     x <- parts[[1]]
     x <- rows(x, order(x$country_id, x$year, match(x$indicator, tags), method = "radix"))
+    x$indicator <- labels[match(x$indicator, tags)]
     for (col in setdiff(cols, names(x))) x[[col]] <- rep(NA_real_, nrow(x))
     x[c("country_id", "year", "indicator", "value", cols)]
   }
@@ -251,6 +266,49 @@ expand_indicators <- function(indicators, version) {
   unique(tags[tags %in% cb$tag])
 }
 
+# Column names for `tags`: a tag given a name, as in c(polyarchy = "v2x_polyarchy"),
+# gets that name; the rest keep their tags. Only single tags can be renamed, a tag
+# can't get two names, and the new columns can't clash with the others.
+indicator_labels <- function(indicators, tags, cb, info, wide, hilo, sd) {
+  nm <- names(indicators)
+  named <- !is.null(nm) & !is.na(nm) & nzchar(trimws(nm))
+  if (!any(named)) return(tags)
+  old <- unname(indicators[named])
+  new <- nm[named]
+
+  groups <- unique(old[!old %in% cb$tag])
+  if (length(groups)) {
+    stop("Only single indicators can be renamed, not groups or questions with several ",
+         "answers: ", paste0('"', groups, '"', collapse = ", "), ".\n",
+         "Name each indicator instead, such as c(polyarchy = \"v2x_polyarchy\").",
+         call. = FALSE)
+  }
+  pairs <- unique(data.frame(old = old, new = new))
+  twice <- unique(pairs$old[duplicated(pairs$old)])
+  if (length(twice)) {
+    stop("Each indicator can have only one name; given two or more: ",
+         paste0('"', twice, '"', collapse = ", "), ".", call. = FALSE)
+  }
+  labels <- tags
+  labels[match(pairs$old, tags)] <- pairs$new
+
+  # The columns the result will have, to catch clashes before downloading anything
+  cols <- if (wide) {
+    c(labels,
+      if (hilo) paste0(rep(labels[info$has_hilo], each = 2), c("_codelow", "_codehigh")),
+      if (sd) paste0(labels[info$has_sd], "_sd"))
+  } else {
+    labels
+  }
+  cols <- c("country_name", "country_text_id", "country_id", "year", cols)
+  clash <- unique(cols[duplicated(cols)])
+  if (length(clash)) {
+    stop("Two columns would have the same name: ", paste0('"', clash, '"', collapse = ", "),
+         ". Choose other names.", call. = FALSE)
+  }
+  labels
+}
+
 unknown_indicators <- function(unknown, version, cb, groups) {
   known <- unique(c(cb$tag, groups$group, stats::na.omit(cb$question)))
   hints <- character()
@@ -304,9 +362,9 @@ group_starts <- function(indicator, country_id) {
 # Output ----------------------------------------------------------------------------
 
 # One row per country-year, one column per indicator (and its bounds and SD if asked),
-# in the order the indicators were given. `parts` holds the numeric ("FALSE") and text
-# ("TRUE") indicators' long data.
-widen <- function(parts, tags, info, hilo, sd) {
+# in the order the indicators were given, named by `labels`. `parts` holds the numeric
+# ("FALSE") and text ("TRUE") indicators' long data.
+widen <- function(parts, tags, labels, info, hilo, sd) {
   key <- function(x) x$country_id * 10000L + x$year
   keys <- sort(unique(unlist(lapply(parts, key))))
   out <- new_df(list(country_id = as.integer(keys %/% 10000L),
@@ -315,13 +373,14 @@ widen <- function(parts, tags, info, hilo, sd) {
   by_tag <- lapply(parts, function(x) split(seq_len(nrow(x)), x$indicator))
   for (i in seq_along(tags)) {
     tag <- tags[i]
+    col_name <- labels[i]
     p <- if (info$value_type[i] == "text") "TRUE" else "FALSE"
     r <- by_tag[[p]][[tag]]
     if (is.null(r)) r <- integer()
-    fields <- c(value = tag,
-                if (hilo && info$has_hilo[i]) c(codelow = paste0(tag, "_codelow"),
-                                                codehigh = paste0(tag, "_codehigh")),
-                if (sd && info$has_sd[i]) c(sd = paste0(tag, "_sd")))
+    fields <- c(value = col_name,
+                if (hilo && info$has_hilo[i]) c(codelow = paste0(col_name, "_codelow"),
+                                                codehigh = paste0(col_name, "_codehigh")),
+                if (sd && info$has_sd[i]) c(sd = paste0(col_name, "_sd")))
     for (f in names(fields)) {
       v <- parts[[p]][[f]][r]
       if (info$value_type[i] == "integer" && f != "sd") v <- as.integer(v)

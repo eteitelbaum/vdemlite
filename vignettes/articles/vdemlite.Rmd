@@ -50,6 +50,13 @@ fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
 
 A country-year appears only if it has a value for at least one of the indicators you asked for.
 
+To give a column a shorter name, you can rename the indicator. Its uncertainty columns (below) take the new name too:
+
+```{r}
+fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
+         start_year = 2024, countries = c("USA", "SWE"))
+```
+
 A tag that doesn't exist is an error, with suggestions:
 
 ```{r, error = TRUE}

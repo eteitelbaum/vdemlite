@@ -55,6 +55,46 @@ test_that("long format has indicator and value, in the order asked", {
   expect_equal(x$value[x$indicator == "v2x_libdem"], w$v2x_libdem)
 })
 
+test_that("named indicators are renamed, with their bounds, SD and long form", {
+  local_mirror()
+  x <- fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"), start_year = 2024,
+                countries = "SWE", hilo = TRUE, sd = TRUE)
+  expect_named(x, c("country_name", "country_text_id", "country_id", "year",
+                    "polyarchy", "polyarchy_codelow", "polyarchy_codehigh", "polyarchy_sd",
+                    "v2x_libdem", "v2x_libdem_codelow", "v2x_libdem_codehigh",
+                    "v2x_libdem_sd"))
+  plain <- fetchdem("v2x_polyarchy", start_year = 2024, countries = "SWE", hilo = TRUE)
+  expect_equal(x$polyarchy, plain$v2x_polyarchy)
+  expect_equal(x$polyarchy_codelow, plain$v2x_polyarchy_codelow)
+
+  long <- fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"), start_year = 2024,
+                   countries = "SWE", wide = FALSE)
+  expect_equal(long$indicator, rep(c("polyarchy", "v2x_libdem"), 2))
+
+  # with a group holding the same tag, the tag is renamed and appears once
+  g <- fetchdem(c("big_5", polyarchy = "v2x_polyarchy"), start_year = 2025)
+  expect_true("polyarchy" %in% names(g))
+  expect_false("v2x_polyarchy" %in% names(g))
+  # the same name twice is fine
+  expect_named(fetchdem(c(p = "v2x_polyarchy", p = "v2x_polyarchy"), start_year = 2025)[5], "p")
+})
+
+test_that("renaming groups, one tag two ways, or clashing names are errors", {
+  local_mirror()
+  expect_error(fetchdem(c(dem = "big_5")), "not groups")
+  expect_error(fetchdem(c(snl = "v2elsnlfc")), "not groups")
+  expect_error(fetchdem(c(a = "v2x_polyarchy", b = "v2x_polyarchy")), "only one name")
+  expect_error(fetchdem(c(year = "v2x_polyarchy")), '"year"')
+  expect_error(fetchdem(c(dem = "v2x_polyarchy", dem = "v2x_libdem")), '"dem"')
+  expect_error(fetchdem(c(v2x_libdem = "v2x_polyarchy", "v2x_libdem")), '"v2x_libdem"')
+  expect_error(fetchdem(c(x_sd = "v2x_polyarchy", x = "v2x_libdem"), sd = TRUE), '"x_sd"')
+  # without sd, that last one is fine
+  expect_named(fetchdem(c(x_sd = "v2x_polyarchy", x = "v2x_libdem"), start_year = 2025)[5:6],
+               c("x_sd", "x"))
+  # a misspelled tag still gets suggestions
+  expect_error(fetchdem(c(p = "v2x_polyarcy")), "did you mean")
+})
+
 test_that("hilo and sd add V-Dem's columns where a measure has them", {
   local_mirror()
   expect_message(

@@ -19,7 +19,8 @@ fetchdem(
 }
 \arguments{
 \item{indicators}{V-Dem tags, group names, or both (see "Indicators and groups").
-Search for them with \code{\link[=searchdem]{searchdem()}}.}
+Search for them with \code{\link[=searchdem]{searchdem()}}. Name a tag to rename its column (see
+"Renaming").}
 
 \item{start_year, end_year}{First and last year. Default: all years with data
 (1789 to the most recent year).}
@@ -89,6 +90,16 @@ the coders' answers (\code{v2elfrfair_mean}). Third-party variables (V-Dem's "Ot
 section, such as Freedom House or World Bank data) aren't in the mirror.
 }
 
+\section{Renaming}{
+
+Name an indicator to give its column that name:
+\code{fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"))} returns columns
+\code{polyarchy} and \code{v2x_libdem}. Its bounds and standard deviation follow the new name
+(\code{polyarchy_codelow}, \code{polyarchy_sd}), and with \code{wide = FALSE} the new name is in
+the \code{indicator} column. Groups can't be renamed, since they hold several
+indicators, and a new name can't be one the result already uses (such as \code{year}).
+}
+
 \section{Uncertainty}{
 
 \code{hilo = TRUE} adds V-Dem's \code{codelow} and \code{codehigh}: the interval holding 68\% of
@@ -119,6 +130,10 @@ polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 # Electoral democracy and clean elections for the USA and Sweden, with bounds
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
          countries = c("USA", "SWE"), hilo = TRUE)
+
+# Shorter column names
+fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
+         start_year = 2020, countries = "SWE")
 
 # The five main democracy indices, long format
 big_5 <- fetchdem("big_5", wide = FALSE)

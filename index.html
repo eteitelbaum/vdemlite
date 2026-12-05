@@ -51,8 +51,9 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><code>vdemlite</code> gets data from the <a href="https://www.v-dem.net/data/the-v-dem-dataset/" class="external-link">Varieties of Democracy (V-Dem)</a> Country-Year dataset one indicator at a time, so you don’t have to download and load the whole dataset (more than 4,600 columns) to use a few of them.</p>
-<p>It covers all of V-Dem’s own indicators (1,909 in version 16), for every country and year from 1789 on, including uncertainty estimates and coder counts. Each indicator you ask for is downloaded once, checked, and kept on your computer, so it works well in classrooms and in cloud and production environments like Posit Cloud and shinyapps.io.</p>
+<p><code>vdemlite</code> gets data from the <a href="https://www.v-dem.net/data/the-v-dem-dataset/" class="external-link">Varieties of Democracy (V-Dem)</a> Country-Year dataset one indicator at a time, so you don’t have to download and load the whole dataset in order to use a few of them.</p>
+<p>It covers all of V-Dem’s own indicators (1,909 in version 16), for every country and year from 1789 on, including uncertainty estimates and coder counts. It downloads only the indicators you ask for, making it light enough for cloud and production environments.</p>
+<p><code>vdemlite</code> also incorporates additional functionality that makes it easier to work with the data. You can specify countries and years, get data in wide or long format, request uncertainty bounds, fetch groups of related indicators, and choose among V-Dem’s releases. It also includes functions to search for and summarize indicators.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -89,7 +90,8 @@
 <span>       x <span class="op">=</span> <span class="st">"Year"</span>, y <span class="op">=</span> <span class="st">"Electoral democracy index"</span>, color <span class="op">=</span> <span class="st">"Country"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-brics-plot-1.png" alt="" width="100%"></p>
-<p>Leave out the years to get all of them, and the countries to get all countries. <code>wide = FALSE</code> gives one row per country, year and indicator instead.</p>
+<p>To get the data in long form (one row per country, year, and indicator), specify <code>wide = FALSE</code>.</p>
+<p>Leaving out <code>start_year</code> and <code>end_year</code> returns all years, and leaving out <code>countries</code> returns all countries.</p>
 </div>
 <div class="section level2">
 <h2 id="find-indicators">Find indicators<a class="anchor" aria-label="anchor" href="#find-indicators"></a>
@@ -110,13 +112,13 @@
 <span><span class="co">#&gt;  8 v2x_pubcorr   Public sector corruption index          3C, 4C, 5C     v2x_pubcorr_all         1789      2025       200</span></span>
 <span><span class="co">#&gt;  9 v2xnp_regcorr Regime corruption                       &lt;NA&gt;           v2xnp_regcorr_all       1789      2025       200</span></span>
 <span><span class="co">#&gt; 10 v3lgcrrpt     Legislature corrupt activities          osp, ord, mean &lt;NA&gt;                    1789      2010        79</span></span></code></pre></div>
-<p>Each row is a variable. <code>versions</code> lists its other versions (see <code><a href="reference/fetchdem.html">?fetchdem</a></code>), and <code>group</code> names the group that fetches an index with all its components. To fetch everything you found, pass the tags to <code><a href="reference/fetchdem.html">fetchdem()</a></code>: <code>fetchdem(searchdem("corrupt")$tag)</code>.</p>
+<p>Each row returned represents one variable. <code>versions</code> lists its other versions (see <code><a href="reference/fetchdem.html">?fetchdem</a></code>), and <code>group</code> names the group that fetches an index with all its components. To fetch everything you found, pass the tags to <code><a href="reference/fetchdem.html">fetchdem()</a></code>: <code>fetchdem(searchdem("corrupt")$tag)</code>.</p>
 <p>To browse every indicator in a table you can sort and filter, use <code>View(searchdem())</code> in RStudio or Positron.</p>
 </div>
 <div class="section level2">
 <h2 id="groups-of-indicators">Groups of indicators<a class="anchor" aria-label="anchor" href="#groups-of-indicators"></a>
 </h2>
-<p>Groups fetch several indicators at once, following V-Dem’s structure of indices:</p>
+<p>The package defines groups of indicators, following V-Dem’s structure of indices, that allow you to fetch several of them at once:</p>
 <ul>
 <li>
 <code>"big_5"</code>: the five high-level democracy indices</li>
@@ -168,11 +170,12 @@
 <span><span class="co">#&gt; 6 South Africa  ZAF                26           0     18 0.752  0.0217 0.712  0.750 0.779</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="where-the-data-come-from">Where the data come from<a class="anchor" aria-label="anchor" href="#where-the-data-come-from"></a>
+<h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h2>
-<p><code>vdemlite</code> downloads from an <a href="https://huggingface.co/datasets/eteitelbaum/vdem-parquet" class="external-link">unofficial mirror of the V-Dem dataset on Hugging Face</a>, which stores each indicator as its own small file. The values are the same as V-Dem’s: every one is checked against V-Dem’s release when the mirror is built. Third-party variables from V-Dem’s “Others” section (such as Freedom House or World Bank data) aren’t included. The data keep V-Dem’s license, <a href="https://creativecommons.org/licenses/by-sa/4.0/" class="external-link">CC BY-SA 4.0</a>; the package code is MIT-licensed.</p>
-<p>Downloaded files are kept in a folder on your computer (see <code><a href="reference/cleardem.html">?cleardem</a></code>), so an indicator is downloaded only once and is available offline afterwards. <code><a href="reference/cleardem.html">cleardem()</a></code> deletes them.</p>
-<p><strong>Classrooms:</strong> Hugging Face allows 3,000 file downloads per 5 minutes from one internet address without an account. A class on the same network fetching large groups can reach that; <code>vdemlite</code> then waits and tries again. To avoid the wait, each user can create a free <a href="https://huggingface.co/settings/tokens" class="external-link">Hugging Face account and access token</a> and add it to their <code>.Renviron</code> file as <code>HF_TOKEN=...</code> (for example with <code>usethis::edit_r_environ()</code>).</p>
+<p><code>vdemlite</code> downloads from an <a href="https://huggingface.co/datasets/eteitelbaum/vdem-parquet" class="external-link">unofficial mirror of the V-Dem dataset on Hugging Face</a>, which stores each indicator as its own small file. The values are the same as V-Dem’s and every one is checked against V-Dem’s release when the mirror is built. Third-party variables from V-Dem’s “Others” section (such as Freedom House or World Bank data) aren’t included. For the whole dataset, including those variables, use V-Dem’s <a href="https://www.v-dem.net/data/the-v-dem-dataset/" class="external-link">download</a> or the <a href="https://github.com/vdeminstitute/vdemdata" class="external-link">vdemdata</a> package. The data keep V-Dem’s license, <a href="https://creativecommons.org/licenses/by-sa/4.0/" class="external-link">CC BY-SA 4.0</a>, while the package code is MIT-licensed.</p>
+<p>Downloaded files are saved in a cache folder (see <code><a href="reference/cleardem.html">?cleardem</a></code>) and reused in later sessions, so an indicator is downloaded only once and is available offline afterwards. Each download is checked against the mirror’s checksums before it’s used. On servers where that folder doesn’t last, files are downloaded again as needed. <code><a href="reference/cleardem.html">cleardem()</a></code> deletes the cache.</p>
+<p><strong>Classroom use:</strong> Hugging Face allows 3,000 file downloads per 5 minutes from one internet address without an account. A class on the same network fetching large groups of indicators could potentially reach that limit. In such a scenario, <code>vdemlite</code> waits and tries again. If the problem becomes acute, each user can create a free <a href="https://huggingface.co/settings/tokens" class="external-link">Hugging Face account and access token</a> and add it to their <code>.Renviron</code> file as <code>HF_TOKEN=...</code> (for example with <code>usethis::edit_r_environ()</code>).</p>
+<p><strong>Apps:</strong> in a Shiny app, downloads come from the server, so the limit applies to its address. For a fixed set of indicators, fetch them once when you deploy and save them with the app; otherwise, set <code>HF_TOKEN</code> on the server.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>

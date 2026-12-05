@@ -61,6 +61,7 @@ ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name)) +
   geom_line() +
   labs(title = "Democracy in the BRICS countries",
        x = "Year", y = "Electoral democracy index", color = "Country") +
+  scale_color_viridis_d(end = 0.9) +
   theme_minimal()
 ```
 

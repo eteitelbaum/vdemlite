@@ -72,7 +72,8 @@ once and kept on your computer, so asking again is fast and works offline; see
 
 <dl><dt id="arg-indicators">indicators<a class="anchor" aria-label="anchor" href="#arg-indicators"></a></dt>
 <dd><p>V-Dem tags, group names, or both (see "Indicators and groups").
-Search for them with <code><a href="searchdem.html">searchdem()</a></code>.</p></dd>
+Search for them with <code><a href="searchdem.html">searchdem()</a></code>. Name a tag to rename its column (see
+"Renaming").</p></dd>
 
 
 <dt id="arg-start-year-end-year">start_year, end_year<a class="anchor" aria-label="anchor" href="#arg-start-year-end-year"></a></dt>
@@ -150,6 +151,17 @@ the coders' answers (<code>v2elfrfair_mean</code>). Third-party variables (V-Dem
 section, such as Freedom House or World Bank data) aren't in the mirror.</p>
     </div>
     <div class="section level2">
+    <h2 id="renaming">Renaming<a class="anchor" aria-label="anchor" href="#renaming"></a></h2>
+
+
+<p>Name an indicator to give its column that name:
+<code>fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"))</code> returns columns
+<code>polyarchy</code> and <code>v2x_libdem</code>. Its bounds and standard deviation follow the new name
+(<code>polyarchy_codelow</code>, <code>polyarchy_sd</code>), and with <code>wide = FALSE</code> the new name is in
+the <code>indicator</code> column. Groups can't be renamed, since they hold several
+indicators, and a new name can't be one the result already uses (such as <code>year</code>).</p>
+    </div>
+    <div class="section level2">
     <h2 id="uncertainty">Uncertainty<a class="anchor" aria-label="anchor" href="#uncertainty"></a></h2>
 
 
@@ -198,6 +210,19 @@ the value comes from.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: v2x_polyarchy_codelow &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2x_polyarchy_codehigh &lt;dbl&gt;, v2xel_frefair &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2xel_frefair_codelow &lt;dbl&gt;, v2xel_frefair_codehigh &lt;dbl&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Shorter column names</span></span></span>
+<span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>polyarchy <span class="op">=</span> <span class="st">"v2x_polyarchy"</span>, libdem <span class="op">=</span> <span class="st">"v2x_libdem"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>         start_year <span class="op">=</span> <span class="fl">2020</span>, countries <span class="op">=</span> <span class="st">"SWE"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   country_name country_text_id country_id  year polyarchy libdem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>020     0.901  0.868</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>021     0.9    0.866</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>022     0.892  0.861</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>023     0.883  0.849</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>024     0.881  0.846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>025     0.889  0.853</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The five main democracy indices, long format</span></span></span>
 <span class="r-in"><span><span class="va">big_5</span> <span class="op">&lt;-</span> <span class="fu">fetchdem</span><span class="op">(</span><span class="st">"big_5"</span>, wide <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>

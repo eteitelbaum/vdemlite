@@ -86,6 +86,20 @@ fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
 A country-year appears only if it has a value for at least one of the
 indicators you asked for.
 
+To give a column a shorter name, you can rename the indicator. Its
+uncertainty columns (below) take the new name too:
+
+``` r
+
+fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
+         start_year = 2024, countries = c("USA", "SWE"))
+#>               country_name country_text_id country_id year polyarchy libdem
+#> 1                   Sweden             SWE          5 2024     0.881  0.846
+#> 2                   Sweden             SWE          5 2025     0.889  0.853
+#> 3 United States of America             USA         20 2024     0.843  0.751
+#> 4 United States of America             USA         20 2025     0.735  0.571
+```
+
 A tag that doesn’t exist is an error, with suggestions:
 
 ``` r
@@ -265,7 +279,7 @@ ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name, fill = coun
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-12-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-13-1.png)
 
 The bands, however, are not 95% confidence intervals and may not be the
 right tool for direct comparisons between countries such as “is Poland
@@ -288,7 +302,7 @@ ggplot(dem, aes(x = v2x_libdem, xmin = lower, xmax = upper,
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-13-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-14-1.png)
 
 Note that the ± 1.96 SD interval assumes the posterior is roughly
 normal, and for an index near 0 or 1 it can run past the end of the

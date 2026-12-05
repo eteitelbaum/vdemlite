@@ -31,6 +31,7 @@ fetchdem(
   V-Dem tags, group names, or both (see "Indicators and groups"). Search
   for them with
   [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md).
+  Name a tag to rename its column (see "Renaming").
 
 - start_year, end_year:
 
@@ -120,6 +121,16 @@ and the average of the coders' answers (`v2elfrfair_mean`). Third-party
 variables (V-Dem's "Others" section, such as Freedom House or World Bank
 data) aren't in the mirror.
 
+## Renaming
+
+Name an indicator to give its column that name:
+`fetchdem(c(polyarchy = "v2x_polyarchy", "v2x_libdem"))` returns columns
+`polyarchy` and `v2x_libdem`. Its bounds and standard deviation follow
+the new name (`polyarchy_codelow`, `polyarchy_sd`), and with
+`wide = FALSE` the new name is in the `indicator` column. Groups can't
+be renamed, since they hold several indicators, and a new name can't be
+one the result already uses (such as `year`).
+
 ## Uncertainty
 
 `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval
@@ -168,6 +179,19 @@ fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
 #> # ℹ 5 more variables: v2x_polyarchy_codelow <dbl>,
 #> #   v2x_polyarchy_codehigh <dbl>, v2xel_frefair <dbl>,
 #> #   v2xel_frefair_codelow <dbl>, v2xel_frefair_codehigh <dbl>
+
+# Shorter column names
+fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
+         start_year = 2020, countries = "SWE")
+#> # A tibble: 6 × 6
+#>   country_name country_text_id country_id  year polyarchy libdem
+#>   <chr>        <chr>                <int> <int>     <dbl>  <dbl>
+#> 1 Sweden       SWE                      5  2020     0.901  0.868
+#> 2 Sweden       SWE                      5  2021     0.9    0.866
+#> 3 Sweden       SWE                      5  2022     0.892  0.861
+#> 4 Sweden       SWE                      5  2023     0.883  0.849
+#> 5 Sweden       SWE                      5  2024     0.881  0.846
+#> 6 Sweden       SWE                      5  2025     0.889  0.853
 
 # The five main democracy indices, long format
 big_5 <- fetchdem("big_5", wide = FALSE)

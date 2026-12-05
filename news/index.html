@@ -53,6 +53,8 @@
 <ul><li>All 1,909 V-Dem indicators (except third-party “Others” variables), including every version of expert-coded variables (<code>_osp</code>, <code>_ord</code>, <code>_mean</code>) and multiple-selection questions.</li>
 <li>
 <code><a href="../reference/fetchdem.html">fetchdem()</a></code> gains <code>latest</code> (each country’s most recent values), <code>hilo</code> and <code>sd</code> (uncertainty), <code>min_coders</code> (number of coders) and <code>version</code>.</li>
+<li>
+<code><a href="../reference/fetchdem.html">fetchdem()</a></code> renames indicators you name: <code>fetchdem(c(polyarchy = "v2x_polyarchy"))</code> (<a href="https://github.com/eteitelbaum/vdemlite/issues/3" class="external-link">#3</a>).</li>
 <li>New groups for the mid-level component indices (<code>v2x_liberal_all</code>, <code>v2x_partip_all</code>, <code>v2xdl_delib_all</code>, <code>v2x_egal_all</code>); all groups are listed in <code><a href="../reference/indicator_groups.html">?indicator_groups</a></code>.</li>
 <li>
 <code><a href="../reference/searchdem.html">searchdem()</a></code> searches names and tags of all indicators, and shows each index’s group.</li>

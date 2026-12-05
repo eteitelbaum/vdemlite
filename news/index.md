@@ -34,6 +34,10 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   gains `latest` (each country’s most recent values), `hilo` and `sd`
   (uncertainty), `min_coders` (number of coders) and `version`.
+- [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
+  renames indicators you name:
+  `fetchdem(c(polyarchy = "v2x_polyarchy"))`
+  ([\#3](https://github.com/eteitelbaum/vdemlite/issues/3)).
 - New groups for the mid-level component indices (`v2x_liberal_all`,
   `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are
   listed in

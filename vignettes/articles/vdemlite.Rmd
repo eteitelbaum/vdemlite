@@ -14,6 +14,7 @@ options(width = 100)
 
 ```{r, message = FALSE}
 library(vdemlite)
+library(dplyr)    # for summarizing by region below
 library(ggplot2)  # for the plots below
 ```
 
@@ -34,11 +35,11 @@ dim(polyarchy)
 range(polyarchy$year)
 ```
 
-`start_year` and `end_year` filter for a range of years, while `countries` filters for a group of countries. Countries are V-Dem's three-letter codes (`country_text_id`), which mostly follow ISO 3166:
+`start_year` and `end_year` filter for a range of years, while `countries` filters for a group of countries. Countries can be names or V-Dem's three-letter codes (`country_text_id`, which mostly follow ISO 3166), and case doesn't matter:
 
 ```{r}
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"),
-         start_year = 2020, countries = c("USA", "SWE"))
+         start_year = 2020, countries = c("USA", "Sweden"))
 ```
 
 The result has one row per country-year and one column per indicator. With `wide = FALSE` it returns the data in long form, which suits plotting several indicators at once:
@@ -62,6 +63,29 @@ A tag that doesn't exist is an error, with suggestions:
 ```{r, error = TRUE}
 fetchdem("v2x_polyarcy")
 ```
+
+# Countries and regions
+
+`country_search()` lists V-Dem's countries with their codes, regions and the years they cover. Give it part of a name to search:
+
+```{r}
+country_search("korea")
+```
+
+V-Dem includes historical states and territories, such as the German Democratic Republic and Zanzibar, so some countries cover only part of the period.
+
+The `countries` argument also accepts V-Dem's six regions, which select all the countries in them: Eastern Europe and Central Asia, Latin America and the Caribbean, The Middle East and North Africa, Sub-Saharan Africa, Western Europe and North America, and Asia and Pacific. For example, `countries = "Sub-Saharan Africa"`.
+
+`region = TRUE` adds each country's region as a column, ready for grouping or coloring a plot. The column uses short labels that fit in a legend, such as "E. Europe & C. Asia" and "MENA" (see `?fetchdem` for the full list):
+
+```{r}
+dem <- fetchdem("v2x_polyarchy", start_year = 2025, region = TRUE)
+dem |>
+  group_by(region) |>
+  summarize(polyarchy = mean(v2x_polyarchy))
+```
+
+The `region` column is a factor, so tables and plots list the regions in V-Dem's order rather than alphabetically.
 
 # Finding indicators
 

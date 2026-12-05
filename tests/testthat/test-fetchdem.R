@@ -30,6 +30,53 @@ test_that("years and countries filter", {
   expect_equal(max(fetchdem("v2x_polyarchy", end_year = 1950)$year), 1950)
 })
 
+test_that("countries can be names or regions, ignoring case and accents", {
+  local_mirror()
+  codes <- function(...) {
+    x <- suppressMessages(fetchdem("v2x_polyarchy", start_year = 2020, ...))
+    sort(unique(x$country_text_id))
+  }
+  expect_equal(codes(countries = c("sweden", "United States of America")), c("SWE", "USA"))
+  expect_equal(codes(countries = "the german democratic republic"), character())  # ended 1990
+  expect_equal(codes(countries = c("Sub-Saharan Africa", "India")), c("ERI", "IND", "SOM"))
+  expect_equal(codes(countries = "western europe and north america"), c("SWE", "USA"))
+  expect_equal(codes(countries = "The Middle East and North Africa"), character())  # none in the sample
+  expect_equal(codes(countries = "W. Europe & N. America"), c("SWE", "USA"))
+  old <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 1980,
+                  countries = c("latin america", "e europe and c asia"))
+  expect_equal(sort(old$country_text_id), c("DDR", "VEN"))
+  expect_equal(codes(countries = "Latin America and the Caribbean"), "VEN")
+  expect_equal(name_key(c("T\u00fcrkiye", "The  Gambia ")), c("turkiye", "gambia"))
+})
+
+test_that("unknown countries are an error with suggestions", {
+  local_mirror()
+  expect_error(fetchdem("v2x_polyarchy", countries = c("SWE", "United States")),
+               'Not a V-Dem country or region: "United States".\nFor "United States", did you mean "United States of America"?',
+               fixed = TRUE)
+  expect_error(fetchdem("v2x_polyarchy", countries = "Subsaharan Africa"), '"Sub-Saharan Africa"')
+  expect_error(fetchdem("v2x_polyarchy", countries = "Atlantis"), "country_search()", fixed = TRUE)
+})
+
+test_that("region = TRUE adds the region as a factor, after the country columns", {
+  local_mirror()
+  x <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 1980, region = TRUE)
+  expect_named(x, c("country_name", "country_text_id", "country_id", "region", "year",
+                    "v2x_polyarchy"))
+  expect_s3_class(x$region, "factor")
+  expect_equal(levels(x$region), vdem_regions)
+  expect_equal(as.character(x$region[x$country_text_id == "DDR"]), "E. Europe & C. Asia")
+  expect_equal(as.character(x$region[x$country_text_id == "IND"]), "Asia & Pacific")
+  long <- fetchdem("v2x_polyarchy", countries = "SWE", start_year = 2025, wide = FALSE,
+                   region = TRUE)
+  expect_named(long, c("country_name", "country_text_id", "country_id", "region", "year",
+                       "indicator", "value"))
+  # "region" is then taken as a new name, but free otherwise
+  expect_error(fetchdem(c(region = "v2x_polyarchy"), region = TRUE), '"region"')
+  expect_named(fetchdem(c(region = "v2x_polyarchy"), start_year = 2025)[5], "region")
+  expect_error(fetchdem("v2x_polyarchy", region = NA), "TRUE or FALSE")
+})
+
 test_that("groups and multiple-selection questions expand", {
   local_mirror()
   big5 <- c("v2x_delibdem", "v2x_egaldem", "v2x_libdem", "v2x_partipdem", "v2x_polyarchy")
@@ -203,7 +250,7 @@ test_that("unknown indicators are an error with suggestions", {
 
 test_that("bad arguments are errors", {
   local_mirror()
-  expect_error(fetchdem("v2x_polyarchy", countries = "XYZ"), 'Not a V-Dem country code: "XYZ"')
+  expect_error(fetchdem("v2x_polyarchy", countries = "XYZ"), 'Not a V-Dem country or region: "XYZ"')
   expect_error(fetchdem("v2x_polyarchy", start_year = 2020, end_year = 2010), "after")
   expect_error(fetchdem("v2x_polyarchy", start_year = "2000"), "must be a year")
   expect_error(fetchdem("v2x_polyarchy", latest = 0), "whole number")

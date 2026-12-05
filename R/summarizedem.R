@@ -59,7 +59,7 @@ summarizedem <- function(indicator,
   # The country-years V-Dem covers in the period: the denominator for missing years
   cy <- mirror_table("country_years", version)
   ctry <- mirror_table("countries", version)
-  if (!is.null(countries)) cy <- rows(cy, cy$country_id %in% ctry$country_id[ctry$country_text_id %in% toupper(countries)])
+  if (!is.null(countries)) cy <- rows(cy, cy$country_id %in% country_ids(countries, version))
   if (!is.null(start_year)) cy <- rows(cy, cy$year >= start_year)
   if (!is.null(end_year)) cy <- rows(cy, cy$year <= end_year)
 

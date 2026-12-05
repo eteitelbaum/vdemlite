@@ -38,6 +38,20 @@
 #' the `indicator` column. Groups can't be renamed, since they hold several
 #' indicators, and a new name can't be one the result already uses (such as `year`).
 #'
+#' @section Regions:
+#' V-Dem's six politico-geographic regions (`e_regionpol_6C`), as in its Democracy
+#' Reports. Give V-Dem's names in `countries`; the `region` column uses short labels,
+#' which fit in a plot's legend (`countries` takes those too):
+#'
+#' | V-Dem's name | Label in the `region` column |
+#' |---|---|
+#' | Eastern Europe and Central Asia (with Mongolia and the German Democratic Republic) | E. Europe & C. Asia |
+#' | Latin America and the Caribbean | Latin America |
+#' | The Middle East and North Africa (with Israel and Turkiye) | MENA |
+#' | Sub-Saharan Africa | Sub-Saharan Africa |
+#' | Western Europe and North America (with Cyprus, Australia and New Zealand) | W. Europe & N. America |
+#' | Asia and Pacific | Asia & Pacific |
+#'
 #' @section Uncertainty:
 #' `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval holding 68% of
 #' the measurement model's posterior (70% for `_ord` versions), roughly plus or minus
@@ -61,12 +75,16 @@
 #'   "Renaming").
 #' @param start_year,end_year First and last year. Default: all years with data
 #'   (1789 to the most recent year).
-#' @param countries V-Dem three-letter country codes (`country_text_id`), such as
-#'   `c("USA", "SWE")`. Default: all countries.
+#' @param countries Countries, by V-Dem's three-letter code (`country_text_id`, such as
+#'   `"SWE"`) or name (`"Sweden"`), ignoring case. Find them with [country_search()].
+#'   Regions work too, for all their countries (see "Regions"). Mix them as you like:
+#'   `c("Sub-Saharan Africa", "FRA")`. Default: all countries.
 #' @param wide If `TRUE` (the default), one row per country-year and one column per
 #'   indicator. If `FALSE`, one row per country, year and indicator, with columns
 #'   `indicator` and `value`. Text indicators (such as names of heads of state) can't
 #'   share the `value` column with numbers: fetch them separately or use `wide = TRUE`.
+#' @param region If `TRUE`, add a `region` column: the country's region (see
+#'   "Regions"), as a factor with the six regions in V-Dem's order.
 #' @param latest A number of years, such as `1`: for each country and indicator, only
 #'   the most recent years with a value, within `start_year` and `end_year`. Countries'
 #'   data end in different years (East Germany in 1990, for instance), so combine it
@@ -81,7 +99,8 @@
 #' @param version V-Dem version: `"latest"` (the default) or a version such as
 #'   `"v16"`. The mirror has v16 (V-Dem's March 2026 release).
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
-#'   `country_name`, `country_text_id`, `country_id` and `year`, then the indicators.
+#'   `country_name`, `country_text_id`, `country_id` (and `region`, if asked) and
+#'   `year`, then the indicators.
 #'   Country-years with no value for any requested indicator are left out.
 #' @examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #' # Electoral democracy index for all countries, 1980-2020
@@ -89,7 +108,11 @@
 #'
 #' # Electoral democracy and clean elections for the USA and Sweden, with bounds
 #' fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
-#'          countries = c("USA", "SWE"), hilo = TRUE)
+#'          countries = c("USA", "Sweden"), hilo = TRUE)
+#'
+#' # All of Latin America, with each country's region
+#' fetchdem("v2x_polyarchy", start_year = 2020,
+#'          countries = "Latin America and the Caribbean", region = TRUE)
 #'
 #' # Shorter column names
 #' fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
@@ -112,6 +135,7 @@ fetchdem <- function(indicators = NULL,
                      end_year = NULL,
                      countries = NULL,
                      wide = TRUE,
+                     region = FALSE,
                      latest = NULL,
                      hilo = FALSE,
                      sd = FALSE,
@@ -124,22 +148,22 @@ fetchdem <- function(indicators = NULL,
   }
   check_count(latest, "latest")
   check_count(min_coders, "min_coders")
-  for (arg in c("wide", "hilo", "sd")) {
+  for (arg in c("wide", "region", "hilo", "sd")) {
     v <- get(arg)
     if (!is.logical(v) || length(v) != 1 || is.na(v)) {
       stop("`", arg, "` must be TRUE or FALSE.", call. = FALSE)
     }
   }
   if (!is.null(countries) && (!is.character(countries) || anyNA(countries))) {
-    stop("`countries` must be V-Dem country codes, such as c(\"USA\", \"SWE\").",
-         call. = FALSE)
+    stop("`countries` must be V-Dem country codes or names, or regions, such as ",
+         "c(\"USA\", \"Sweden\").", call. = FALSE)
   }
 
   version <- resolve_version(version)
   cb <- mirror_table("codebook", version)
   tags <- expand_indicators(indicators, version)
   info <- cb[match(tags, cb$tag), , drop = FALSE]
-  labels <- indicator_labels(indicators, tags, cb, info, wide, hilo, sd)
+  labels <- indicator_labels(indicators, tags, cb, info, wide, region, hilo, sd)
   text <- info$value_type == "text"
   if (!wide && any(text) && !all(text)) {
     stop("Text indicators can't share the `value` column with numbers in long format: ",
@@ -147,18 +171,7 @@ fetchdem <- function(indicators = NULL,
          "Fetch them in a separate call, or use `wide = TRUE`.", call. = FALSE)
   }
 
-  ids <- NULL
-  if (!is.null(countries)) {
-    ctry <- mirror_table("countries", version)
-    countries <- toupper(countries)
-    bad <- setdiff(countries, ctry$country_text_id)
-    if (length(bad)) {
-      stop("Not a V-Dem country code: ", paste0('"', bad, '"', collapse = ", "),
-           ". Codes are V-Dem's `country_text_id`, such as \"USA\" or \"SWE\".",
-           call. = FALSE)
-    }
-    ids <- ctry$country_id[ctry$country_text_id %in% countries]
-  }
+  ids <- if (!is.null(countries)) country_ids(countries, version)
 
   if (!is.null(min_coders) && any(!info$has_nr)) {
     message("`min_coders` applies only to expert-coded variables. No coder counts for ",
@@ -196,7 +209,7 @@ fetchdem <- function(indicators = NULL,
     x[c("country_id", "year", "indicator", "value", cols)]
   }
   if (!nrow(out)) message("No values for these indicators, countries and years.")
-  as_tbl(add_country_names(out, version))
+  as_tbl(add_country_names(out, version, region))
 }
 
 # Arguments -------------------------------------------------------------------------
@@ -269,7 +282,7 @@ expand_indicators <- function(indicators, version) {
 # Column names for `tags`: a tag given a name, as in c(polyarchy = "v2x_polyarchy"),
 # gets that name; the rest keep their tags. Only single tags can be renamed, a tag
 # can't get two names, and the new columns can't clash with the others.
-indicator_labels <- function(indicators, tags, cb, info, wide, hilo, sd) {
+indicator_labels <- function(indicators, tags, cb, info, wide, region, hilo, sd) {
   nm <- names(indicators)
   named <- !is.null(nm) & !is.na(nm) & nzchar(trimws(nm))
   if (!any(named)) return(tags)
@@ -300,7 +313,8 @@ indicator_labels <- function(indicators, tags, cb, info, wide, hilo, sd) {
   } else {
     labels
   }
-  cols <- c("country_name", "country_text_id", "country_id", "year", cols)
+  cols <- c("country_name", "country_text_id", "country_id", if (region) "region", "year",
+            cols)
   clash <- unique(cols[duplicated(cols)])
   if (length(clash)) {
     stop("Two columns would have the same name: ", paste0('"', clash, '"', collapse = ", "),
@@ -323,6 +337,64 @@ unknown_indicators <- function(unknown, version, cb, groups) {
   stop(sprintf("Not in V-Dem %s: %s.", version, paste0('"', unknown, '"', collapse = ", ")),
        if (length(hints)) paste0("\n", paste(hints, collapse = "\n")),
        "\nFind tags and groups with searchdem().", call. = FALSE)
+}
+
+# Countries -------------------------------------------------------------------------
+
+# V-Dem's six politico-geographic regions (e_regionpol_6C, the ones in its Democracy
+# Reports), in V-Dem's order: short labels for the region column, and V-Dem's names.
+# `countries` takes either.
+vdem_regions <- c("E. Europe & C. Asia", "Latin America", "MENA", "Sub-Saharan Africa",
+                  "W. Europe & N. America", "Asia & Pacific")
+vdem_region_names <- c("Eastern Europe and Central Asia", "Latin America and the Caribbean",
+                       "The Middle East and North Africa", "Sub-Saharan Africa",
+                       "Western Europe and North America", "Asia and Pacific")
+
+region_factor <- function(code) factor(vdem_regions[code], levels = vdem_regions)
+
+# Lowercase, without accents, periods, extra spaces or a leading "the", and "&" as
+# "and": for matching names, so "turkiye" finds Turkiye, "Gambia" finds The Gambia and
+# "E Europe and C Asia" finds E. Europe & C. Asia
+name_key <- function(x) {
+  x <- chartr(
+    "\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u00e7\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef\u00f1\u00f3\u00f2\u00f4\u00f6\u00f5\u00fa\u00f9\u00fb\u00fc\u00fd\u00ff",
+    "aaaaaaceeeeiiiinooooouuuuyy",
+    tolower(enc2utf8(x))
+  )
+  x <- gsub("&", " and ", gsub(".", "", x, fixed = TRUE), fixed = TRUE)
+  sub("^the ", "", gsub("\\s+", " ", trimws(x)))
+}
+
+# Country codes, country names and region names -> country_ids, all ignoring case.
+# Anything else is an error, with suggestions.
+country_ids <- function(countries, version) {
+  ctry <- mirror_table("countries", version)
+  code <- match(toupper(trimws(countries)), ctry$country_text_id)
+  name <- match(name_key(countries), name_key(ctry$country_name))
+  region <- match(name_key(countries), name_key(vdem_regions))
+  region <- ifelse(is.na(region), match(name_key(countries), name_key(vdem_region_names)),
+                   region)
+  unknown <- countries[is.na(code) & is.na(name) & is.na(region)]
+  if (length(unknown)) unknown_countries(unknown, ctry)
+  ids <- c(ctry$country_id[c(code, name)], ctry$country_id[ctry$e_regionpol_6C %in% region])
+  unique(ids[!is.na(ids)])
+}
+
+unknown_countries <- function(unknown, ctry) {
+  known <- c(ctry$country_name, vdem_regions, vdem_region_names)
+  hints <- character()
+  for (u in unknown) {
+    close <- agrep(name_key(u), name_key(known), max.distance = 0.2)
+    if (length(close)) {
+      close <- close[order(utils::adist(name_key(u), name_key(known[close])))]
+      close <- known[close][seq_len(min(3, length(close)))]
+      hints <- c(hints, sprintf('For "%s", did you mean %s?', u,
+                                paste0('"', close, '"', collapse = " or ")))
+    }
+  }
+  stop("Not a V-Dem country or region: ", paste0('"', unknown, '"', collapse = ", "), ".",
+       if (length(hints)) paste0("\n", paste(hints, collapse = "\n")),
+       "\nFind countries and their codes with country_search().", call. = FALSE)
 }
 
 # Filters ---------------------------------------------------------------------------
@@ -392,12 +464,14 @@ widen <- function(parts, tags, labels, info, hilo, sd) {
   out
 }
 
-add_country_names <- function(x, version) {
+add_country_names <- function(x, version, region = FALSE) {
   ctry <- mirror_table("countries", version)
   i <- match(x$country_id, ctry$country_id)
-  new_df(c(list(country_name = ctry$country_name[i],
-                 country_text_id = ctry$country_text_id[i]),
-            x))
+  ids <- list(country_name = ctry$country_name[i],
+              country_text_id = ctry$country_text_id[i],
+              country_id = x$country_id)
+  if (region) ids$region <- region_factor(ctry$e_regionpol_6C[i])
+  new_df(c(ids, x[names(x) != "country_id"]))
 }
 
 # A data frame that prints as a tibble when the tibble package is loaded.

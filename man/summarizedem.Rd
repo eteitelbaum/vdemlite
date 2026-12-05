@@ -19,8 +19,10 @@ summarizedem(
 \item{start_year, end_year}{First and last year. Default: all years with data
 (1789 to the most recent year).}
 
-\item{countries}{V-Dem three-letter country codes (\code{country_text_id}), such as
-\code{c("USA", "SWE")}. Default: all countries.}
+\item{countries}{Countries, by V-Dem's three-letter code (\code{country_text_id}, such as
+\code{"SWE"}) or name (\code{"Sweden"}), ignoring case. Find them with \code{\link[=country_search]{country_search()}}.
+Regions work too, for all their countries (see "Regions"). Mix them as you like:
+\code{c("Sub-Saharan Africa", "FRA")}. Default: all countries.}
 
 \item{version}{V-Dem version: \code{"latest"} (the default) or a version such as
 \code{"v16"}. The mirror has v16 (V-Dem's March 2026 release).}

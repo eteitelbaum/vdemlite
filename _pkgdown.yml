@@ -14,10 +14,11 @@ reference:
 - title: Get data
   contents:
   - fetchdem
-- title: Find indicators
+- title: Find indicators and countries
   contents:
   - searchdem
   - indicator_groups
+  - country_search
 - title: Summarize data
   contents:
   - summarizedem

@@ -19,10 +19,11 @@ counts. It downloads only the indicators you ask for, making it light
 enough for cloud and production environments.
 
 `vdemlite` also incorporates additional functionality that makes it
-easier to work with the data. You can specify countries and years, get
-data in wide or long format, request uncertainty bounds, fetch groups of
-related indicators, and choose among V-Dem’s releases. It also includes
-functions to search for and summarize indicators.
+easier to work with the data. You can specify countries (by name, code
+or region) and years, rename indicators, get data in wide or long
+format, request uncertainty bounds, fetch groups of related indicators,
+and choose among V-Dem’s releases. It also includes functions to search
+for indicators and countries and to summarize indicators.
 
 ## Installation
 

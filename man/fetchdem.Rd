@@ -10,6 +10,7 @@ fetchdem(
   end_year = NULL,
   countries = NULL,
   wide = TRUE,
+  region = FALSE,
   latest = NULL,
   hilo = FALSE,
   sd = FALSE,
@@ -25,13 +26,18 @@ Search for them with \code{\link[=searchdem]{searchdem()}}. Name a tag to rename
 \item{start_year, end_year}{First and last year. Default: all years with data
 (1789 to the most recent year).}
 
-\item{countries}{V-Dem three-letter country codes (\code{country_text_id}), such as
-\code{c("USA", "SWE")}. Default: all countries.}
+\item{countries}{Countries, by V-Dem's three-letter code (\code{country_text_id}, such as
+\code{"SWE"}) or name (\code{"Sweden"}), ignoring case. Find them with \code{\link[=country_search]{country_search()}}.
+Regions work too, for all their countries (see "Regions"). Mix them as you like:
+\code{c("Sub-Saharan Africa", "FRA")}. Default: all countries.}
 
 \item{wide}{If \code{TRUE} (the default), one row per country-year and one column per
 indicator. If \code{FALSE}, one row per country, year and indicator, with columns
 \code{indicator} and \code{value}. Text indicators (such as names of heads of state) can't
 share the \code{value} column with numbers: fetch them separately or use \code{wide = TRUE}.}
+
+\item{region}{If \code{TRUE}, add a \code{region} column: the country's region (see
+"Regions"), as a factor with the six regions in V-Dem's order.}
 
 \item{latest}{A number of years, such as \code{1}: for each country and indicator, only
 the most recent years with a value, within \code{start_year} and \code{end_year}. Countries'
@@ -53,7 +59,8 @@ coders"). Default: all values.}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with
-\code{country_name}, \code{country_text_id}, \code{country_id} and \code{year}, then the indicators.
+\code{country_name}, \code{country_text_id}, \code{country_id} (and \code{region}, if asked) and
+\code{year}, then the indicators.
 Country-years with no value for any requested indicator are left out.
 }
 \description{
@@ -100,6 +107,21 @@ the \code{indicator} column. Groups can't be renamed, since they hold several
 indicators, and a new name can't be one the result already uses (such as \code{year}).
 }
 
+\section{Regions}{
+
+V-Dem's six politico-geographic regions (\code{e_regionpol_6C}), as in its Democracy
+Reports. Give V-Dem's names in \code{countries}; the \code{region} column uses short labels,
+which fit in a plot's legend (\code{countries} takes those too):\tabular{ll}{
+   V-Dem's name \tab Label in the \code{region} column \cr
+   Eastern Europe and Central Asia (with Mongolia and the German Democratic Republic) \tab E. Europe & C. Asia \cr
+   Latin America and the Caribbean \tab Latin America \cr
+   The Middle East and North Africa (with Israel and Turkiye) \tab MENA \cr
+   Sub-Saharan Africa \tab Sub-Saharan Africa \cr
+   Western Europe and North America (with Cyprus, Australia and New Zealand) \tab W. Europe & N. America \cr
+   Asia and Pacific \tab Asia & Pacific \cr
+}
+}
+
 \section{Uncertainty}{
 
 \code{hilo = TRUE} adds V-Dem's \code{codelow} and \code{codehigh}: the interval holding 68\% of
@@ -129,7 +151,11 @@ polyarchy <- fetchdem("v2x_polyarchy", start_year = 1980, end_year = 2020)
 
 # Electoral democracy and clean elections for the USA and Sweden, with bounds
 fetchdem(c("v2x_polyarchy", "v2xel_frefair"), start_year = 2000,
-         countries = c("USA", "SWE"), hilo = TRUE)
+         countries = c("USA", "Sweden"), hilo = TRUE)
+
+# All of Latin America, with each country's region
+fetchdem("v2x_polyarchy", start_year = 2020,
+         countries = "Latin America and the Caribbean", region = TRUE)
 
 # Shorter column names
 fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),

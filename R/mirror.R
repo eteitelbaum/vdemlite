@@ -303,8 +303,8 @@ rows <- function(x, i) new_df(lapply(x, `[`, i))
 #'
 #' The files are kept in the folder given by `tools::R_user_dir("vdemlite", "cache")`.
 #'
-#' @param version A V-Dem version, such as `"v16"`, or `NULL` (the default) for all
-#'   versions.
+#' @param version A V-Dem version (`"v14"`, `"v15"` or `"v16"`), or `NULL` (the
+#'   default) for all versions.
 #' @return The folder that was cleared, invisibly.
 #' @examples
 #' \dontrun{

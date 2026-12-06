@@ -13,7 +13,9 @@ indicators.}
 \item{versions}{If \code{TRUE}, list every version of a variable (\verb{_osp}, \verb{_ord},
 \verb{_mean}, ...) and every option of a multiple-selection question as its own row.}
 
-\item{version}{V-Dem version: \code{"latest"} (the default) or a version such as \code{"v16"}.}
+\item{version}{V-Dem version: \code{"latest"} (the default) or a specific version;
+three versions are currently available: \code{"v14"}, \code{"v15"} and \code{"v16"} (V-Dem's
+March 2024, 2025 and 2026 releases).}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with

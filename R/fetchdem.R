@@ -101,9 +101,9 @@
 #'   format.
 #' @param min_coders Keep only values from at least this many coders (see "Number of
 #'   coders"). Default: all values.
-#' @param version V-Dem version: `"latest"` (the default) or a version such as
-#'   `"v15"`. The mirror has v14, v15 and v16 (V-Dem's March 2024, 2025 and 2026
-#'   releases).
+#' @param version V-Dem version: `"latest"` (the default) or a specific version;
+#'   three versions are currently available: `"v14"`, `"v15"` and `"v16"` (V-Dem's
+#'   March 2024, 2025 and 2026 releases).
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
 #'   `country_name`, `country_text_id`, `country_id` (and `region`, if asked) and
 #'   `year`, then the indicators.

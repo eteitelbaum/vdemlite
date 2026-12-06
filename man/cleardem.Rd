@@ -7,8 +7,8 @@
 cleardem(version = NULL)
 }
 \arguments{
-\item{version}{A V-Dem version, such as \code{"v16"}, or \code{NULL} (the default) for all
-versions.}
+\item{version}{A V-Dem version (\code{"v14"}, \code{"v15"} or \code{"v16"}), or \code{NULL} (the
+default) for all versions.}
 }
 \value{
 The folder that was cleared, invisibly.

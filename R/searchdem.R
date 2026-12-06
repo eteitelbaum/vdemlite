@@ -27,7 +27,9 @@
 #'   indicators.
 #' @param versions If `TRUE`, list every version of a variable (`_osp`, `_ord`,
 #'   `_mean`, ...) and every option of a multiple-selection question as its own row.
-#' @param version V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
+#' @param version V-Dem version: `"latest"` (the default) or a specific version;
+#'   three versions are currently available: `"v14"`, `"v15"` and `"v16"` (V-Dem's
+#'   March 2024, 2025 and 2026 releases).
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
 #'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), `group`, the
 #'   first and last year with data, and the number of countries with data.

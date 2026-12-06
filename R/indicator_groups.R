@@ -16,10 +16,10 @@
 #' its components) and the electoral regime index (`v2x_elecreg`).
 #'
 #' This list is for V-Dem v16. Each version's groups follow that version's
-#' document, so older versions lack the groups marked "new" and some groups hold a
-#' few indicators fewer; `searchdem(group, version = "v14")` shows a group in any
-#' version. "Indicators" is the number of columns `fetchdem()` returns (each option
-#' of a multiple-selection question counts).
+#' document, so older versions lack some groups and some groups hold fewer
+#' indicators; `searchdem(group, version = "v14")` shows a group in any version.
+#' "Indicators" is the number of columns `fetchdem()` returns (each option of a
+#' multiple-selection question counts).
 #'
 #' @section Levels:
 #' | Group | Contents | Indicators |
@@ -40,7 +40,7 @@
 #' | `academic_space` | Topic: academic space | 9 |
 #' | `citizen_engagement` | Topic: citizen engagement | 4 |
 #' | `civic_space` | Topic: civic space | 10 |
-#' | `indoctrination` | V-Dem's indoctrination indices and the questions they're built from (new in v16) | 38 |
+#' | `indoctrination` | V-Dem's indoctrination indices and the questions they're built from | 38 |
 #' | `legitimation` | Topic: legitimation | 9 |
 #' | `mass_mobilization` | Topic: mass mobilization | 4 |
 #'
@@ -96,12 +96,12 @@
 #' | `v2x_clpol_all` | Political civil liberties index and its components | 13 |
 #' | `v2x_clpriv_all` | Private civil liberties index and its components | 13 |
 #' | `v2x_corr_all` | Political corruption index and its components | 9 |
-#' | `v2x_delibdem_stock_all` | Deliberative Democracy Stock and its components (new in v16) | 2 |
+#' | `v2x_delibdem_stock_all` | Deliberative Democracy Stock and its components | 2 |
 #' | `v2x_diagacc_all` | Diagonal accountability index and its components | 15 |
 #' | `v2x_divparctrl_all` | Divided party control index and its components | 3 |
 #' | `v2x_EDcomp_thick_all` | Electoral component index and its components | 41 |
-#' | `v2x_egaldem_stock_all` | Egalitarian Democracy Stock and its components (new in v16) | 2 |
-#' | `v2x_electoral_integrity_all` | Electoral Integrity Index and its components (new in v16) | 57 |
+#' | `v2x_egaldem_stock_all` | Egalitarian Democracy Stock and its components | 2 |
+#' | `v2x_electoral_integrity_all` | Electoral Integrity Index and its components | 57 |
 #' | `v2x_ex_confidence_all` | Confidence dimension index and its components | 9 |
 #' | `v2x_ex_direlect_all` | Direct election dimension index and its components | 9 |
 #' | `v2x_ex_hereditary_all` | Hereditary dimension index and its components | 9 |
@@ -118,10 +118,10 @@
 #' | `v2x_hosabort_all` | Presidential election aborted and its components | 6 |
 #' | `v2x_hosinter_all` | Chief executive no longer elected and its components | 4 |
 #' | `v2x_legabort_all` | Legislative or constituent assembly election aborted and its components | 7 |
-#' | `v2x_libdem_stock_all` | Liberal Democracy Stock and its components (new in v16) | 2 |
+#' | `v2x_libdem_stock_all` | Liberal Democracy Stock and its components | 2 |
 #' | `v2x_neopat_all` | Neopatrimonial Rule Index and its components | 17 |
-#' | `v2x_partipdem_stock_all` | Participatory Democracy Stock and its components (new in v16) | 2 |
-#' | `v2x_polyarchy_stock_all` | Electoral Democracy Stock and its components (new in v16) | 2 |
+#' | `v2x_partipdem_stock_all` | Participatory Democracy Stock and its components | 2 |
+#' | `v2x_polyarchy_stock_all` | Electoral Democracy Stock and its components | 2 |
 #' | `v2x_pubcorr_all` | Public sector corruption index and its components | 3 |
 #' | `v2x_regime_all` | Regimes of the world -- the RoW measure and its components | 73 |
 #' | `v2x_rule_all` | Rule of law index and its components | 17 |
@@ -134,19 +134,19 @@
 #' | `v2xdd_i_pl_all` | Plebiscite index and its components | 8 |
 #' | `v2xdd_i_rf_all` | Popular referendum index and its components | 10 |
 #' | `v2xdd_toc_all` | Top-Down component of direct popular vote index and its components | 16 |
-#' | `v2xed_ed_cent_all` | Centralization of the education system and its components (new in v16) | 3 |
-#' | `v2xed_ed_con_all` | Indoctrination content in education and its components (new in v16) | 7 |
-#' | `v2xed_ed_ctag_all` | Control over educational agents and its components (new in v16) | 5 |
-#' | `v2xed_ed_dmcon_all` | Democratic indoctrination content in education and its components (new in v16) | 5 |
-#' | `v2xed_ed_inco_all` | Indoctrination coherence in education and its components (new in v16) | 9 |
-#' | `v2xed_ed_inpt_all` | Indoctrination potential in education and its components (new in v16) | 14 |
-#' | `v2xed_ed_poed_all` | Political education effort in education and its components (new in v16) | 4 |
-#' | `v2xed_ed_ptcon_all` | Patriotic indoctrination content in education and its components (new in v16) | 3 |
-#' | `v2xed_ptcon_all` | Patriotic indoctrination content in education and the media and its components (new in v16) | 4 |
-#' | `v2xedvd_inpt_all` | Indoctrination potential in education and the media and its components (new in v16) | 26 |
-#' | `v2xedvd_me_cent_all` | Centralization of media control and its components (new in v16) | 5 |
-#' | `v2xedvd_me_ctag_all` | Control over media agents and its components (new in v16) | 6 |
-#' | `v2xedvd_me_inco_all` | Indoctrination coherence (potential) in the media and its components (new in v16) | 12 |
+#' | `v2xed_ed_cent_all` | Centralization of the education system and its components | 3 |
+#' | `v2xed_ed_con_all` | Indoctrination content in education and its components | 7 |
+#' | `v2xed_ed_ctag_all` | Control over educational agents and its components | 5 |
+#' | `v2xed_ed_dmcon_all` | Democratic indoctrination content in education and its components | 5 |
+#' | `v2xed_ed_inco_all` | Indoctrination coherence in education and its components | 9 |
+#' | `v2xed_ed_inpt_all` | Indoctrination potential in education and its components | 14 |
+#' | `v2xed_ed_poed_all` | Political education effort in education and its components | 4 |
+#' | `v2xed_ed_ptcon_all` | Patriotic indoctrination content in education and its components | 3 |
+#' | `v2xed_ptcon_all` | Patriotic indoctrination content in education and the media and its components | 4 |
+#' | `v2xedvd_inpt_all` | Indoctrination potential in education and the media and its components | 26 |
+#' | `v2xedvd_me_cent_all` | Centralization of media control and its components | 5 |
+#' | `v2xedvd_me_ctag_all` | Control over media agents and its components | 6 |
+#' | `v2xedvd_me_inco_all` | Indoctrination coherence (potential) in the media and its components | 12 |
 #' | `v2xel_elecparl_all` | Legislative or constituent assembly election and its components | 5 |
 #' | `v2xel_elecpres_all` | Presidential election and its components | 3 |
 #' | `v2xex_elecreg_all` | Executive electoral regime index and its components | 11 |

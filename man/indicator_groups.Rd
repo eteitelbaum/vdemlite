@@ -19,10 +19,10 @@ own group: the five democracy indices (\code{v2x_libdem_all} includes \code{v2x_
 its components) and the electoral regime index (\code{v2x_elecreg}).
 
 This list is for V-Dem v16. Each version's groups follow that version's
-document, so older versions lack the groups marked "new" and some groups hold a
-few indicators fewer; \code{searchdem(group, version = "v14")} shows a group in any
-version. "Indicators" is the number of columns \code{fetchdem()} returns (each option
-of a multiple-selection question counts).
+document, so older versions lack some groups and some groups hold fewer
+indicators; \code{searchdem(group, version = "v14")} shows a group in any version.
+"Indicators" is the number of columns \code{fetchdem()} returns (each option of a
+multiple-selection question counts).
 }
 \section{Levels}{
 \tabular{llr}{
@@ -47,7 +47,7 @@ of a multiple-selection question counts).
    \code{academic_space} \tab Topic: academic space \tab 9 \cr
    \code{citizen_engagement} \tab Topic: citizen engagement \tab 4 \cr
    \code{civic_space} \tab Topic: civic space \tab 10 \cr
-   \code{indoctrination} \tab V-Dem's indoctrination indices and the questions they're built from (new in v16) \tab 38 \cr
+   \code{indoctrination} \tab V-Dem's indoctrination indices and the questions they're built from \tab 38 \cr
    \code{legitimation} \tab Topic: legitimation \tab 9 \cr
    \code{mass_mobilization} \tab Topic: mass mobilization \tab 4 \cr
 }
@@ -111,12 +111,12 @@ of a multiple-selection question counts).
    \code{v2x_clpol_all} \tab Political civil liberties index and its components \tab 13 \cr
    \code{v2x_clpriv_all} \tab Private civil liberties index and its components \tab 13 \cr
    \code{v2x_corr_all} \tab Political corruption index and its components \tab 9 \cr
-   \code{v2x_delibdem_stock_all} \tab Deliberative Democracy Stock and its components (new in v16) \tab 2 \cr
+   \code{v2x_delibdem_stock_all} \tab Deliberative Democracy Stock and its components \tab 2 \cr
    \code{v2x_diagacc_all} \tab Diagonal accountability index and its components \tab 15 \cr
    \code{v2x_divparctrl_all} \tab Divided party control index and its components \tab 3 \cr
    \code{v2x_EDcomp_thick_all} \tab Electoral component index and its components \tab 41 \cr
-   \code{v2x_egaldem_stock_all} \tab Egalitarian Democracy Stock and its components (new in v16) \tab 2 \cr
-   \code{v2x_electoral_integrity_all} \tab Electoral Integrity Index and its components (new in v16) \tab 57 \cr
+   \code{v2x_egaldem_stock_all} \tab Egalitarian Democracy Stock and its components \tab 2 \cr
+   \code{v2x_electoral_integrity_all} \tab Electoral Integrity Index and its components \tab 57 \cr
    \code{v2x_ex_confidence_all} \tab Confidence dimension index and its components \tab 9 \cr
    \code{v2x_ex_direlect_all} \tab Direct election dimension index and its components \tab 9 \cr
    \code{v2x_ex_hereditary_all} \tab Hereditary dimension index and its components \tab 9 \cr
@@ -133,10 +133,10 @@ of a multiple-selection question counts).
    \code{v2x_hosabort_all} \tab Presidential election aborted and its components \tab 6 \cr
    \code{v2x_hosinter_all} \tab Chief executive no longer elected and its components \tab 4 \cr
    \code{v2x_legabort_all} \tab Legislative or constituent assembly election aborted and its components \tab 7 \cr
-   \code{v2x_libdem_stock_all} \tab Liberal Democracy Stock and its components (new in v16) \tab 2 \cr
+   \code{v2x_libdem_stock_all} \tab Liberal Democracy Stock and its components \tab 2 \cr
    \code{v2x_neopat_all} \tab Neopatrimonial Rule Index and its components \tab 17 \cr
-   \code{v2x_partipdem_stock_all} \tab Participatory Democracy Stock and its components (new in v16) \tab 2 \cr
-   \code{v2x_polyarchy_stock_all} \tab Electoral Democracy Stock and its components (new in v16) \tab 2 \cr
+   \code{v2x_partipdem_stock_all} \tab Participatory Democracy Stock and its components \tab 2 \cr
+   \code{v2x_polyarchy_stock_all} \tab Electoral Democracy Stock and its components \tab 2 \cr
    \code{v2x_pubcorr_all} \tab Public sector corruption index and its components \tab 3 \cr
    \code{v2x_regime_all} \tab Regimes of the world -- the RoW measure and its components \tab 73 \cr
    \code{v2x_rule_all} \tab Rule of law index and its components \tab 17 \cr
@@ -149,19 +149,19 @@ of a multiple-selection question counts).
    \code{v2xdd_i_pl_all} \tab Plebiscite index and its components \tab 8 \cr
    \code{v2xdd_i_rf_all} \tab Popular referendum index and its components \tab 10 \cr
    \code{v2xdd_toc_all} \tab Top-Down component of direct popular vote index and its components \tab 16 \cr
-   \code{v2xed_ed_cent_all} \tab Centralization of the education system and its components (new in v16) \tab 3 \cr
-   \code{v2xed_ed_con_all} \tab Indoctrination content in education and its components (new in v16) \tab 7 \cr
-   \code{v2xed_ed_ctag_all} \tab Control over educational agents and its components (new in v16) \tab 5 \cr
-   \code{v2xed_ed_dmcon_all} \tab Democratic indoctrination content in education and its components (new in v16) \tab 5 \cr
-   \code{v2xed_ed_inco_all} \tab Indoctrination coherence in education and its components (new in v16) \tab 9 \cr
-   \code{v2xed_ed_inpt_all} \tab Indoctrination potential in education and its components (new in v16) \tab 14 \cr
-   \code{v2xed_ed_poed_all} \tab Political education effort in education and its components (new in v16) \tab 4 \cr
-   \code{v2xed_ed_ptcon_all} \tab Patriotic indoctrination content in education and its components (new in v16) \tab 3 \cr
-   \code{v2xed_ptcon_all} \tab Patriotic indoctrination content in education and the media and its components (new in v16) \tab 4 \cr
-   \code{v2xedvd_inpt_all} \tab Indoctrination potential in education and the media and its components (new in v16) \tab 26 \cr
-   \code{v2xedvd_me_cent_all} \tab Centralization of media control and its components (new in v16) \tab 5 \cr
-   \code{v2xedvd_me_ctag_all} \tab Control over media agents and its components (new in v16) \tab 6 \cr
-   \code{v2xedvd_me_inco_all} \tab Indoctrination coherence (potential) in the media and its components (new in v16) \tab 12 \cr
+   \code{v2xed_ed_cent_all} \tab Centralization of the education system and its components \tab 3 \cr
+   \code{v2xed_ed_con_all} \tab Indoctrination content in education and its components \tab 7 \cr
+   \code{v2xed_ed_ctag_all} \tab Control over educational agents and its components \tab 5 \cr
+   \code{v2xed_ed_dmcon_all} \tab Democratic indoctrination content in education and its components \tab 5 \cr
+   \code{v2xed_ed_inco_all} \tab Indoctrination coherence in education and its components \tab 9 \cr
+   \code{v2xed_ed_inpt_all} \tab Indoctrination potential in education and its components \tab 14 \cr
+   \code{v2xed_ed_poed_all} \tab Political education effort in education and its components \tab 4 \cr
+   \code{v2xed_ed_ptcon_all} \tab Patriotic indoctrination content in education and its components \tab 3 \cr
+   \code{v2xed_ptcon_all} \tab Patriotic indoctrination content in education and the media and its components \tab 4 \cr
+   \code{v2xedvd_inpt_all} \tab Indoctrination potential in education and the media and its components \tab 26 \cr
+   \code{v2xedvd_me_cent_all} \tab Centralization of media control and its components \tab 5 \cr
+   \code{v2xedvd_me_ctag_all} \tab Control over media agents and its components \tab 6 \cr
+   \code{v2xedvd_me_inco_all} \tab Indoctrination coherence (potential) in the media and its components \tab 12 \cr
    \code{v2xel_elecparl_all} \tab Legislative or constituent assembly election and its components \tab 5 \cr
    \code{v2xel_elecpres_all} \tab Presidential election and its components \tab 3 \cr
    \code{v2xex_elecreg_all} \tab Executive electoral regime index and its components \tab 11 \cr

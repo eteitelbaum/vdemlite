@@ -11,9 +11,9 @@ country_search(pattern = NULL, version = "latest")
 accents. It can be a regular expression, such as \code{"^south"}. Default: all
 countries.}
 
-\item{version}{V-Dem version: \code{"latest"} (the default) or a version such as
-\code{"v15"}. The mirror has v14, v15 and v16 (V-Dem's March 2024, 2025 and 2026
-releases).}
+\item{version}{V-Dem version: \code{"latest"} (the default) or a specific version;
+three versions are currently available: \code{"v14"}, \code{"v15"} and \code{"v16"} (V-Dem's
+March 2024, 2025 and 2026 releases).}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with one

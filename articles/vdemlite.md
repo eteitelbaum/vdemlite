@@ -205,25 +205,29 @@ RStudio’s or Positron’s data viewer, where you can sort and filter.
 ## Groups of indicators
 
 Groups fetch several indicators at once. They follow V-Dem’s structure
-of indices, from its *Structure of Aggregation* document:
+of indices, from each version’s *Structure of Aggregation* document:
 
 | Group | What it holds |
 |----|----|
-| `"big_5"` | The five high-level democracy indices |
-| `"high_level"`, `"mid_level"`, `"lower_level"`, `"indicator"` | Every index or indicator at that level |
+| `"high_level"` | The five high-level democracy indices: electoral, liberal, participatory, deliberative and egalitarian |
+| `"mid_level"`, `"lower_level"`, `"indicator"` | Every index or indicator at that level of the democracy indices |
+| `"other_indices"` | V-Dem’s other indices, such as accountability, corruption and Regimes of the World |
 | `"v2x_libdem_all"`, and one for every index | The index and every index and indicator that goes into it |
 | `"civic_space"`, `"academic_space"`, … | Topics |
 
+The levels are V-Dem’s terms for the democracy indices and what goes
+into them; V-Dem’s other indices have no levels.
+
 The
 [Groups](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md)
-page lists them all. Give a group to
+page lists all of them. Give a group to
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
 to see what it holds:
 
 ``` r
 
 searchdem("v2x_liberal_all")
-#> # A tibble: 27 × 7
+#> # A tibble: 32 × 7
 #>    tag        name                                     versions group first_year last_year countries
 #>    <chr>      <chr>                                    <chr>    <chr>      <int>     <int>     <int>
 #>  1 v2clacjstm Access to justice for men                osp, or… NA          1789      2025       200
@@ -236,20 +240,23 @@ searchdem("v2x_liberal_all")
 #>  8 v2clprptyw Property rights for women                osp, or… NA          1789      2025       200
 #>  9 v2clrelig  Freedom of religion                      osp, or… NA          1789      2025       201
 #> 10 v2clrspct  Rigorous and impartial public administr… osp, or… NA          1789      2025       200
-#> # ℹ 17 more rows
+#> # ℹ 22 more rows
 ```
 
-Here we see the liberal component index, the three indices it is built
-from, and their indicators. To fetch them for India since 2000:
+This group holds the liberal component index, the three indices it is
+built from (equality before the law, judicial constraints on the
+executive, legislative constraints on the executive), the indices below
+those, and all their indicators (32 in all). To fetch them for India
+since 2000:
 
 ``` r
 
 liberal_ind <- fetchdem("v2x_liberal_all", countries = "IND", start_year = 2000)
 dim(liberal_ind)
-#> [1] 26 31
+#> [1] 26 36
 ```
 
-You can mix groups and tags: `fetchdem(c("big_5", "v2x_corr"))`.
+You can mix groups and tags: `fetchdem(c("high_level", "v2x_corr"))`.
 
 ## Versions of a variable
 

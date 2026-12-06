@@ -141,16 +141,20 @@ Country-years with no value for any requested indicator are left out.</p>
 
 
 <p><code>indicators</code> takes V-Dem tags (<code>"v2x_polyarchy"</code>), named groups of indicators, or
-both. Groups follow V-Dem's structure of indices:</p><ul><li><p><code>"big_5"</code>: the five high-level democracy indices.</p></li>
+both. Groups follow V-Dem's structure of indices:</p><ul><li><p><code>"high_level"</code>: the five high-level democracy indices (electoral, liberal,
+participatory, deliberative and egalitarian).</p></li>
+<li><p><code>"mid_level"</code>, <code>"lower_level"</code>, <code>"indicator"</code>: every index or indicator at that
+level of the democracy indices (V-Dem's levels).</p></li>
+<li><p><code>"other_indices"</code>: V-Dem's other indices, such as accountability, corruption and
+Regimes of the World.</p></li>
 <li><p><code>"&lt;index&gt;_all"</code>, such as <code>"v2x_libdem_all"</code>: an index and every index and
 indicator that goes into it.</p></li>
-<li><p><code>"high_level"</code>, <code>"mid_level"</code>, <code>"lower_level"</code>, <code>"indicator"</code>: every index or
-indicator at that level.</p></li>
 <li><p>Topics: <code>"civic_space"</code>, <code>"academic_space"</code>, <code>"citizen_engagement"</code>,
 <code>"legitimation"</code>, <code>"mass_mobilization"</code> (spaces work too: <code>"civic space"</code>).</p></li>
 <li><p>A multiple-selection question, such as <code>"v2elsnlfc"</code>: all of its answer options
 (<code>v2elsnlfc_0</code>, <code>v2elsnlfc_1</code>, ...).</p></li>
-</ul><p>Every group is listed, with what it holds, in <a href="indicator_groups.html">indicator_groups</a>. <code><a href="searchdem.html">searchdem()</a></code> shows
+</ul><p>Each version's groups follow its own <em>Structure of Aggregation</em>. Every group is
+listed, with what it holds, in <a href="indicator_groups.html">indicator_groups</a>. <code><a href="searchdem.html">searchdem()</a></code> shows
 an index's group in its <code>group</code> column, and <code>searchdem("&lt;group&gt;")</code> lists a group's
 indicators.</p>
 <p>Expert-coded variables come in several versions, each its own tag: the measurement
@@ -259,12 +263,12 @@ the value comes from.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> Sweden       SWE                      5  <span style="text-decoration: underline;">2</span>025     0.889  0.853</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The five main democracy indices, long format</span></span></span>
-<span class="r-in"><span><span class="va">big_5</span> <span class="op">&lt;-</span> <span class="fu">fetchdem</span><span class="op">(</span><span class="st">"big_5"</span>, wide <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dem</span> <span class="op">&lt;-</span> <span class="fu">fetchdem</span><span class="op">(</span><span class="st">"high_level"</span>, wide <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The liberal democracy index and its components for India</span></span></span>
 <span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="st">"v2x_libdem_all"</span>, countries <span class="op">=</span> <span class="st">"IND"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading 27 files (2.1 MB) from the V-Dem mirror (v16)...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 237 × 33</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading 32 files (2.3 MB) from the V-Dem mirror (v16)...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 237 × 38</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    country_name country_text_id country_id  year v2clacjstm v2clacjstw</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> India        IND                     39  <span style="text-decoration: underline;">1</span>789      -<span style="color: #BB0000;">2.06</span>      -<span style="color: #BB0000;">2.35</span></span>
@@ -278,12 +282,12 @@ the value comes from.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> India        IND                     39  <span style="text-decoration: underline;">1</span>797      -<span style="color: #BB0000;">2.06</span>      -<span style="color: #BB0000;">2.35</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> India        IND                     39  <span style="text-decoration: underline;">1</span>798      -<span style="color: #BB0000;">2.06</span>      -<span style="color: #BB0000;">2.35</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 227 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 27 more variables: v2cldmovem &lt;dbl&gt;, v2cldmovew &lt;dbl&gt;, v2clfmove &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 32 more variables: v2cldmovem &lt;dbl&gt;, v2cldmovew &lt;dbl&gt;, v2clfmove &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2clkill &lt;dbl&gt;, v2clprptym &lt;dbl&gt;, v2clprptyw &lt;dbl&gt;, v2clrelig &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2clrspct &lt;dbl&gt;, v2clslavef &lt;dbl&gt;, v2clslavem &lt;dbl&gt;, v2cltort &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2cltrnslw &lt;dbl&gt;, v2exrescon &lt;dbl&gt;, v2jucomp &lt;dbl&gt;, v2juhccomp &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2juhcind &lt;dbl&gt;, v2juncind &lt;dbl&gt;, v2lginvstp &lt;dbl&gt;, v2lgoppart &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2lgotovst &lt;dbl&gt;, v2lgqstexp &lt;dbl&gt;, v2x_jucon &lt;dbl&gt;, v2x_libdem &lt;dbl&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2juhcind &lt;dbl&gt;, v2juncind &lt;dbl&gt;, v2lgbicam &lt;int&gt;, v2lginvstp &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   v2lgoppart &lt;dbl&gt;, v2lgotovst &lt;dbl&gt;, v2lgqstexp &lt;dbl&gt;, v2x_jucon &lt;dbl&gt;, …</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Each country's most recent free and fair elections score since 2015</span></span></span>
 <span class="r-in"><span><span class="fu">fetchdem</span><span class="op">(</span><span class="st">"v2elfrfair"</span>, start_year <span class="op">=</span> <span class="fl">2015</span>, latest <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>

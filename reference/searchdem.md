@@ -39,8 +39,8 @@ with data.
 [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
 does:
 
-- A group name, such as `"big_5"` or `"v2x_civlib_all"` (an index and
-  its components), or a multiple-selection question such as
+- A group name, such as `"high_level"` or `"v2x_civlib_all"` (an index
+  and its components), or a multiple-selection question such as
   `"v2elsnlfc"`: the indicators
   [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   would fetch for it. Every group is listed in
@@ -103,7 +103,7 @@ searchdem("civil liberties")
 
 # The civil liberties index and its components
 searchdem("v2x_civlib_all")
-#> # A tibble: 26 × 7
+#> # A tibble: 30 × 7
 #>    tag        name                 versions group first_year last_year countries
 #>    <chr>      <chr>                <chr>    <chr>      <int>     <int>     <int>
 #>  1 v2clacfree Freedom of academic… osp, or… NA          1789      2025       202
@@ -116,7 +116,7 @@ searchdem("v2x_civlib_all")
 #>  8 v2clprptym Property rights for… osp, or… NA          1789      2025       200
 #>  9 v2clprptyw Property rights for… osp, or… NA          1789      2025       200
 #> 10 v2clrelig  Freedom of religion  osp, or… NA          1789      2025       201
-#> # ℹ 16 more rows
+#> # ℹ 20 more rows
 
 # Fetch what you found
 fetchdem(searchdem("bribe")$tag, start_year = 2000)

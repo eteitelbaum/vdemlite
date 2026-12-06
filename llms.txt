@@ -113,9 +113,12 @@ To browse every indicator in a table you can sort and filter, use
 The package defines groups of indicators, following V-Dem’s structure of
 indices, that allow you to fetch several of them at once:
 
-- `"big_5"`: the five high-level democracy indices
+- `"high_level"`: the five high-level democracy indices (electoral,
+  liberal, participatory, deliberative and egalitarian)
 - `"v2x_libdem_all"`: the liberal democracy index and every index and
   indicator that goes into it (every index has a group like this)
+- `"other_indices"`: V-Dem’s other indices, such as accountability,
+  corruption and Regimes of the World
 - `"civic_space"`: a topic
 
 To see what a group holds, give it to
@@ -123,7 +126,7 @@ To see what a group holds, give it to
 
 ``` r
 
-searchdem("big_5")
+searchdem("high_level")
 #> # A tibble: 5 × 7
 #>   tag           name                          versions   group             first_year last_year countries
 #>   <chr>         <chr>                         <chr>      <chr>                  <int>     <int>     <int>

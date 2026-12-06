@@ -122,15 +122,17 @@
 <p>The package defines groups of indicators, following V-Dem’s structure of indices, that allow you to fetch several of them at once:</p>
 <ul>
 <li>
-<code>"big_5"</code>: the five high-level democracy indices</li>
+<code>"high_level"</code>: the five high-level democracy indices (electoral, liberal, participatory, deliberative and egalitarian)</li>
 <li>
 <code>"v2x_libdem_all"</code>: the liberal democracy index and every index and indicator that goes into it (every index has a group like this)</li>
+<li>
+<code>"other_indices"</code>: V-Dem’s other indices, such as accountability, corruption and Regimes of the World</li>
 <li>
 <code>"civic_space"</code>: a topic</li>
 </ul>
 <p>To see what a group holds, give it to <code><a href="reference/searchdem.html">searchdem()</a></code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"big_5"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"high_level"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 5 × 7</span></span>
 <span><span class="co">#&gt;   tag           name                          versions   group             first_year last_year countries</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;         &lt;chr&gt;                         &lt;chr&gt;      &lt;chr&gt;                  &lt;int&gt;     &lt;int&gt;     &lt;int&gt;</span></span>

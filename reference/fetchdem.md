@@ -102,13 +102,17 @@ requested indicator are left out.
 `indicators` takes V-Dem tags (`"v2x_polyarchy"`), named groups of
 indicators, or both. Groups follow V-Dem's structure of indices:
 
-- `"big_5"`: the five high-level democracy indices.
+- `"high_level"`: the five high-level democracy indices (electoral,
+  liberal, participatory, deliberative and egalitarian).
+
+- `"mid_level"`, `"lower_level"`, `"indicator"`: every index or
+  indicator at that level of the democracy indices (V-Dem's levels).
+
+- `"other_indices"`: V-Dem's other indices, such as accountability,
+  corruption and Regimes of the World.
 
 - `"<index>_all"`, such as `"v2x_libdem_all"`: an index and every index
   and indicator that goes into it.
-
-- `"high_level"`, `"mid_level"`, `"lower_level"`, `"indicator"`: every
-  index or indicator at that level.
 
 - Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
   `"legitimation"`, `"mass_mobilization"` (spaces work too:
@@ -117,7 +121,8 @@ indicators, or both. Groups follow V-Dem's structure of indices:
 - A multiple-selection question, such as `"v2elsnlfc"`: all of its
   answer options (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
 
-Every group is listed, with what it holds, in
+Each version's groups follow its own *Structure of Aggregation*. Every
+group is listed, with what it holds, in
 [indicator_groups](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
 shows an index's group in its `group` column, and `searchdem("<group>")`
@@ -238,12 +243,12 @@ fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
 #> 6 Sweden       SWE                      5  2025     0.889  0.853
 
 # The five main democracy indices, long format
-big_5 <- fetchdem("big_5", wide = FALSE)
+dem <- fetchdem("high_level", wide = FALSE)
 
 # The liberal democracy index and its components for India
 fetchdem("v2x_libdem_all", countries = "IND")
-#> Downloading 27 files (2.1 MB) from the V-Dem mirror (v16)...
-#> # A tibble: 237 × 33
+#> Downloading 32 files (2.3 MB) from the V-Dem mirror (v16)...
+#> # A tibble: 237 × 38
 #>    country_name country_text_id country_id  year v2clacjstm v2clacjstw
 #>    <chr>        <chr>                <int> <int>      <dbl>      <dbl>
 #>  1 India        IND                     39  1789      -2.06      -2.35
@@ -257,12 +262,12 @@ fetchdem("v2x_libdem_all", countries = "IND")
 #>  9 India        IND                     39  1797      -2.06      -2.35
 #> 10 India        IND                     39  1798      -2.06      -2.35
 #> # ℹ 227 more rows
-#> # ℹ 27 more variables: v2cldmovem <dbl>, v2cldmovew <dbl>, v2clfmove <dbl>,
+#> # ℹ 32 more variables: v2cldmovem <dbl>, v2cldmovew <dbl>, v2clfmove <dbl>,
 #> #   v2clkill <dbl>, v2clprptym <dbl>, v2clprptyw <dbl>, v2clrelig <dbl>,
 #> #   v2clrspct <dbl>, v2clslavef <dbl>, v2clslavem <dbl>, v2cltort <dbl>,
 #> #   v2cltrnslw <dbl>, v2exrescon <dbl>, v2jucomp <dbl>, v2juhccomp <dbl>,
-#> #   v2juhcind <dbl>, v2juncind <dbl>, v2lginvstp <dbl>, v2lgoppart <dbl>,
-#> #   v2lgotovst <dbl>, v2lgqstexp <dbl>, v2x_jucon <dbl>, v2x_libdem <dbl>, …
+#> #   v2juhcind <dbl>, v2juncind <dbl>, v2lgbicam <int>, v2lginvstp <dbl>,
+#> #   v2lgoppart <dbl>, v2lgotovst <dbl>, v2lgqstexp <dbl>, v2x_jucon <dbl>, …
 
 # Each country's most recent free and fair elections score since 2015
 fetchdem("v2elfrfair", start_year = 2015, latest = 1)

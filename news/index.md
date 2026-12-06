@@ -23,6 +23,13 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
   return data frames, not gt tables. For an interactive table use
   [`View()`](https://rdrr.io/r/utils/View.html), `gt::gt()` or
   `DT::datatable()`.
+- Groups follow V-Dem’s *Structure of Aggregation*, using its terms.
+  `"high_level"` is now the five democracy indices and replaces
+  `"big_5"`; it used to include V-Dem’s other indices too, which are now
+  `"other_indices"`. `"mid_level"`, `"lower_level"` and `"indicator"`
+  are what goes into the five. Each index’s `_all` group now holds
+  everything that goes into it, all the way down
+  ([\#11](https://github.com/eteitelbaum/vdemlite/issues/11)).
 - `searchdem("v2x_civlib")` finds the civil liberties index; for the
   index and its components use `searchdem("v2x_civlib_all")`.
 
@@ -48,7 +55,8 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
 - [`country_search()`](https://eteitelbaum.github.io/vdemlite/reference/country_search.md)
   lists V-Dem’s countries with their codes, regions and years, or finds
   them by name.
-- New groups for the mid-level component indices (`v2x_liberal_all`,
+- An `_all` group for every index V-Dem lists with its components, such
+  as the mid-level component indices (`v2x_liberal_all`,
   `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are
   listed in
   [`?indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).

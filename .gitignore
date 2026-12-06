@@ -30,3 +30,5 @@ docs
 # Quarto preview files (Positron's preview writes these next to the file)
 .quarto/
 **/*.quarto_ipynb
+# Quarto's preview also writes a .gitignore into the folder it renders in
+/vignettes/articles/.gitignore

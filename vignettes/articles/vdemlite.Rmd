@@ -114,7 +114,13 @@ The search can be a regular expression, such as `"corrupt|bribe"`. Each row is o
 - `group`: for an index, the group that fetches it together with all its components;
 - `first_year`, `last_year` and `countries`: its coverage.
 
-`searchdem()` with no search lists every variable; `View(searchdem())` opens them in RStudio's or Positron's data viewer, where you can sort and filter.
+`searchdem()` with no search lists every variable. To browse them in a table with a search box, use `View(searchdem())` in RStudio or Positron, or the [DT](https://rstudio.github.io/DT/) package, which also works in Quarto and R Markdown documents. Here is every variable, made with DT:
+
+```{r}
+searchdem() |>
+  select(tag, name, description) |>
+  DT::datatable(rownames = FALSE)
+```
 
 # Groups of indicators
 

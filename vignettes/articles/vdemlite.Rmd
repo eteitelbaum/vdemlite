@@ -98,19 +98,18 @@ searchdem("judicial")
 Because it searches the descriptions too, you can search for a concept that isn't in V-Dem's name for a variable. For example, none of these variables has "protest" in its name:
 
 ```{r}
-protest <- searchdem("protest")
-protest
+searchdem("protest")
 ```
 
-Printed tables cut the descriptions short. To read them in full:
+Printed tables cut the descriptions short. To read them in full, pull them out:
 
 ```{r}
-writeLines(paste0(protest$tag, ": ", protest$description)[1:4])
+searchdem("protest") |> pull(description)
 ```
 
 The search can be a regular expression, such as `"corrupt|bribe"`. Each row is one variable, with:
 
-- `description`: a sentence on what it measures and which way is higher. The descriptions were written drafted with an AI model (Claude) based on the V-Dem Codebook and checked aginst the original codebook entry. See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
+- `description`: a sentence on what it measures and which way is higher. The descriptions were drafted with an AI model (Claude) based on the V-Dem Codebook and checked against the original codebook entry. See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its components;
 - `first_year`, `last_year` and `countries`: its coverage.

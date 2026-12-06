@@ -11,7 +11,7 @@ knitr::opts_chunk$set(
   fig.path = "man/figures/README-",
   out.width = "100%"
 )
-options(width = 120)
+options(width = 100)
 ```
 
 # vdemlite
@@ -75,7 +75,7 @@ searchdem("protest")
 
 Each row returned represents one variable. `description` says in a sentence what it measures and which way is higher. The descriptions were drafted with an AI model (Claude) and checked against the V-Dem Codebook, which has the exact question wording. `versions` lists its other versions (see `?fetchdem`), and `group` names the group that fetches an index with all its components. To fetch everything you found, pass the tags to `fetchdem()`: `fetchdem(searchdem("protest")$tag)`.
 
-Printed tables cut the descriptions short. To read them in full, use `searchdem("protest")$description`, or browse every indicator in a table you can sort and filter with `View(searchdem())` in RStudio or Positron.
+Printed tables cut the descriptions short. To read them in full, pull them out with dplyr: `searchdem("protest") |> pull(description)`. To browse every indicator in a table you can sort and filter, use `View(searchdem())` in RStudio or Positron.
 
 ## Groups of indicators
 

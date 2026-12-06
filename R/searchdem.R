@@ -1,7 +1,7 @@
 #' Search V-Dem indicators
 #'
-#' Finds V-Dem indicators by tag or name, or lists the indicators in a group. Give the
-#' tags it finds to [fetchdem()].
+#' Finds V-Dem indicators by tag, name or description, or lists the indicators in a
+#' group. Give the tags it finds to [fetchdem()].
 #'
 #' `searchdem()` reads its argument the way [fetchdem()] does:
 #'
@@ -9,8 +9,8 @@
 #'   components), or a multiple-selection question such as `"v2elsnlfc"`: the
 #'   indicators `fetchdem()` would fetch for it. Every group is listed in
 #'   [indicator_groups].
-#' * Anything else: a search of tags and names, ignoring case. It can be a regular
-#'   expression, such as `"corrupt|bribe"`.
+#' * Anything else: a search of tags, names and descriptions, ignoring case. It can be
+#'   a regular expression, such as `"corrupt|bribe"`.
 #' * Nothing: every indicator.
 #'
 #' By default each variable is one row, with its other versions (see "Indicators and
@@ -18,6 +18,11 @@
 #' row under the question's name, which `fetchdem()` also accepts. For an index,
 #' `group` names the group that fetches it with all its components (`NA` for other
 #' indicators).
+#'
+#' `description` says in a sentence what the variable measures and what higher values
+#' mean. The descriptions were written for vdemlite (drafted with an AI model and
+#' checked against the V-Dem Codebook); they summarize the codebook rather than quote
+#' it, so see the codebook for the exact question wording and response scale.
 #'
 #' For an interactive table you can sort and filter, use `View(searchdem())` in
 #' RStudio or Positron; in an HTML document, `DT::datatable(searchdem())` (needs the DT
@@ -31,11 +36,14 @@
 #'   three versions are currently available: `"v14"`, `"v15"` and `"v16"` (V-Dem's
 #'   March 2024, 2025 and 2026 releases).
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
-#'   `tag`, `name`, `versions` (or `version`, with `versions = TRUE`), `group`, the
+#'   `tag`, `name`, `description`, `versions` (or `version`, with `versions = TRUE`), `group`, the
 #'   first and last year with data, and the number of countries with data.
 #' @examplesIf interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 #' # Everything about corruption
 #' searchdem("corrupt")
+#'
+#' # Search by concept: descriptions use plain words, not only V-Dem's own
+#' searchdem("vote buying")
 #'
 #' # Civil liberties: the index, and in `group`, the group with its components
 #' searchdem("civil liberties")
@@ -63,8 +71,9 @@ searchdem <- function(pattern = NULL, versions = FALSE, version = "latest") {
   rows <- codebook_rows(cb, key, versions)
   # The group that fetches an index with its components, next to the index
   group <- paste0(rows$tag, "_all")
-  rows <- new_df(c(rows[1:3], list(group = ifelse(group %in% groups$group, group, NA)),
-                   rows[-(1:3)]))
+  at <- match(if (versions) "version" else "versions", names(rows))
+  rows <- new_df(c(rows[seq_len(at)], list(group = ifelse(group %in% groups$group, group, NA)),
+                   rows[-seq_len(at)]))
 
   if (is.null(pattern)) return(as_tbl(rows))
   term <- trimws(pattern)
@@ -72,7 +81,8 @@ searchdem <- function(pattern = NULL, versions = FALSE, version = "latest") {
     tags <- expand_indicators(term, version)
     out <- rows(rows, match(unique(key[match(tags, cb$tag)]), rows$tag))
   } else {
-    text <- paste(cb$tag, cb$name, ifelse(is.na(cb$option_label), "", cb$option_label))
+    desc <- if (is.null(cb$description)) "" else ifelse(is.na(cb$description), "", cb$description)
+    text <- paste(cb$tag, cb$name, ifelse(is.na(cb$option_label), "", cb$option_label), desc)
     plain <- function(e) grepl(tolower(term), tolower(text), fixed = TRUE)
     hit <- tryCatch(grepl(term, text, ignore.case = TRUE), error = plain, warning = plain)
     out <- rows(rows, rows$tag %in% key[hit])
@@ -102,12 +112,18 @@ row_key <- function(cb, versions) {
 
 version_order <- c("osp", "ord", "mean", "mode")
 
+# The description column, if the mirror has one (versions built before it was added
+# don't): a list to splice into the result's columns.
+description <- function(cb, i = TRUE) {
+  if (is.null(cb$description)) list() else list(description = cb$description[i])
+}
+
 codebook_rows <- function(cb, key, versions) {
   if (versions) {
     name <- ifelse(cb$kind == "option", paste0(cb$name, ": ", cb$option_label), cb$name)
-    return(new_df(list(tag = cb$tag, name = name, version = cb$kind,
-                       first_year = cb$first_year, last_year = cb$last_year,
-                       countries = cb$n_countries)))
+    return(new_df(c(list(tag = cb$tag, name = name), description(cb),
+                    list(version = cb$kind, first_year = cb$first_year,
+                         last_year = cb$last_year, countries = cb$n_countries))))
   }
   keys <- sort(unique(key))
   own <- match(keys, cb$tag)          # the main variable's own entry; NA for questions
@@ -122,12 +138,11 @@ codebook_rows <- function(cb, key, versions) {
   }, "", USE.NAMES = FALSE)
   pick <- ifelse(is.na(own), first, own)
   span <- function(x, f) as.vector(tapply(x, key, f)[keys])
-  new_df(list(
-    tag = keys,
-    name = cb$name[pick],
+  new_df(c(list(tag = keys, name = cb$name[pick]), description(cb, pick),
+           list(
     versions = listed,
     first_year = ifelse(is.na(own), span(cb$first_year, min), cb$first_year[pick]),
     last_year = ifelse(is.na(own), span(cb$last_year, max), cb$last_year[pick]),
     countries = ifelse(is.na(own), span(cb$n_countries, max), cb$n_countries[pick])
-  ))
+  )))
 }

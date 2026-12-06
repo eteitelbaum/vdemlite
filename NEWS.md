@@ -19,7 +19,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indi
 * `fetchdem()` and `summarizedem()` take country names (`"Sweden"`) and V-Dem's six regions (`"Sub-Saharan Africa"`) as well as codes in `countries`, and `fetchdem(region = TRUE)` adds each country's region (#10).
 * `country_search()` lists V-Dem's countries with their codes, regions and years, or finds them by name.
 * An `_all` group for every index V-Dem lists with its components, such as the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); and an `"indoctrination"` topic with V-Dem's indoctrination indices and their questions (v16); all groups are listed in `?indicator_groups`.
-* `searchdem()` searches names and tags of all indicators, and shows each index's group.
+* `searchdem()` searches the names, tags and descriptions of all indicators, and shows each index's group. The descriptions, one sentence per variable saying what it measures and which way is higher, were written for vdemlite, drafted with Claude and checked against the V-Dem Codebook (#12).
 * `cleardem()` deletes downloaded files.
 * `citation("vdemlite")` gives V-Dem's suggested citations for the dataset and measurement model, and one for the package.
 

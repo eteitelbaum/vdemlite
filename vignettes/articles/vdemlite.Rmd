@@ -21,7 +21,7 @@ library(ggplot2)  # for the plots below
 `vdemlite` achieves this functionality through four functions:
 
 - `fetchdem()` fetches indicators.
-- `searchdem()` finds indicators by name or tag, and shows what a group of indicators holds.
+- `searchdem()` finds indicators by tag, name or description, and shows what a group of indicators holds.
 - `summarizedem()` summarizes one indicator by country.
 - `cleardem()` deletes the files `vdemlite` has downloaded.
 
@@ -89,14 +89,28 @@ The `region` column is a factor, so tables and plots list the regions in V-Dem's
 
 # Finding indicators
 
-`searchdem()` searches the names and tags of all indicators, ignoring case:
+`searchdem()` searches the tags, names and descriptions of all indicators, ignoring case:
 
 ```{r}
 searchdem("judicial")
 ```
 
+Because it searches the descriptions too, you can search for a concept that isn't in V-Dem's name for a variable. None of these variables has "protest" in its name (two have it in an answer option):
+
+```{r}
+protest <- searchdem("protest")
+protest
+```
+
+Printed tables cut the descriptions short. To read them in full:
+
+```{r}
+writeLines(paste0(protest$tag, ": ", protest$description)[1:4])
+```
+
 The search can be a regular expression, such as `"corrupt|bribe"`. Each row is one variable, with:
 
+- `description`: what it measures and which way is higher, in one sentence. The descriptions were written for vdemlite: drafted with an AI model (Claude) from the V-Dem Codebook and checked. They summarize the codebook in our own words, so see the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its components;
 - `first_year`, `last_year` and `countries`: its coverage.

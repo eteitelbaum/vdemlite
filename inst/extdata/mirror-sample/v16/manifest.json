@@ -14,9 +14,9 @@
     "csv": "V-Dem-CY-Full+Others-v16.csv"
   },
   "build": {
-    "date": "2026-12-05T19:56:57-0500",
+    "date": "2026-12-05T21:01:31-0500",
     "script": "data-raw/mirror/build.R",
-    "git_commit": "133e1d9-dirty",
+    "git_commit": "669cc54-dirty",
     "r": "R version 4.6.1 (2026-06-24)",
     "nanoparquet": "0.5.1",
     "data_table": "1.18.6.1",
@@ -32,9 +32,9 @@
   "tables": {
     "codebook": {
       "path": "codebook.parquet",
-      "bytes": 5660,
-      "md5": "262cf8135870a5dfac135af818b498ef",
-      "sha256": "26791aa708addcb6563b12e543a0105b132b8eaa27d760535552aaf148561fa6"
+      "bytes": 7267,
+      "md5": "7a8064a3cdbdf4453421e5ff59faab47",
+      "sha256": "5a9a538314dee842c69e1980fdcba83672f0367a0f8ae68df3f3f48777d41fba"
     },
     "groups": {
       "path": "groups.parquet",

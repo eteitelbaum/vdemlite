@@ -67,15 +67,15 @@ Leaving out `start_year` and `end_year` returns all years, and leaving out `coun
 
 ## Find indicators
 
-`searchdem()` searches indicator names and tags:
+`searchdem()` searches indicator tags, names and descriptions, so you can search for a concept even when it isn't in V-Dem's name for a variable:
 
 ```{r search}
-searchdem("corrupt")
+searchdem("protest")
 ```
 
-Each row returned represents one variable. `versions` lists its other versions (see `?fetchdem`), and `group` names the group that fetches an index with all its components. To fetch everything you found, pass the tags to `fetchdem()`: `fetchdem(searchdem("corrupt")$tag)`.
+Each row returned represents one variable. `description` says in a sentence what it measures and which way is higher; the descriptions were drafted with an AI model (Claude) and checked against the V-Dem Codebook, which has the exact question wording. `versions` lists its other versions (see `?fetchdem`), and `group` names the group that fetches an index with all its components. To fetch everything you found, pass the tags to `fetchdem()`: `fetchdem(searchdem("protest")$tag)`.
 
-To browse every indicator in a table you can sort and filter, use `View(searchdem())` in RStudio or Positron.
+Printed tables cut the descriptions short; to read them in full, use `searchdem("protest")$description`, or browse every indicator in a table you can sort and filter with `View(searchdem())` in RStudio or Positron.
 
 ## Groups of indicators
 

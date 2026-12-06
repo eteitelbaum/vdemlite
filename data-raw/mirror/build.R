@@ -175,7 +175,7 @@ cb_tag_for <- function(m) {
 
 info <- data.table(tag = measures)
 info[, cb_tag := vapply(tag, cb_tag_for, character(1))]
-info[cb, on = .(cb_tag = tag), `:=`(name = i.name, vartype = i.vartype, scale = i.scale,
+info[cb, on = .(cb_tag = tag), `:=`(name = trimws(gsub("\\s+", " ", i.name)), vartype = i.vartype, scale = i.scale,
                                     aggregation = i.crosscoder_aggregation,
                                     responses = i.responses)]
 
@@ -294,8 +294,20 @@ if (length(empty)) msg("Note: indicators with no observations:", paste(empty, co
 
 # 4. Codebook ----------------------------------------------------------------------
 
+# Descriptions written for vdemlite (data-raw/descriptions, GitHub #12), by codebook
+# entry: versions (_osp, _ord, _mean) and options share their variable's or question's
+desc_csv <- "data-raw/descriptions/descriptions.csv"
+desc <- if (file.exists(desc_csv)) fread(desc_csv, encoding = "UTF-8") else
+  data.table(tag = character(), description = character())
+info[desc, on = .(cb_tag = tag), description := i.description]
+undescribed <- info[is.na(description), unique(cb_tag)]
+if (length(undescribed)) {
+  msg("Note:", length(undescribed), "codebook entries without a description (draft.R):",
+      paste(head(undescribed, 10), collapse = ", "), if (length(undescribed) > 10) "...")
+}
+
 codebook <- info[, .(
-  tag, file, path, kind, question, option_label, cb_tag, name, vartype, scale,
+  tag, file, path, kind, question, option_label, cb_tag, name, description, vartype, scale,
   aggregation, value_type,
   has_hilo = !is.na(col_codelow) & !is.na(col_codehigh),
   has_sd = !is.na(col_sd), has_nr = !is.na(col_nr),

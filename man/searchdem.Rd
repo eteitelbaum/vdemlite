@@ -19,12 +19,12 @@ March 2024, 2025 and 2026 releases).}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with
-\code{tag}, \code{name}, \code{versions} (or \code{version}, with \code{versions = TRUE}), \code{group}, the
+\code{tag}, \code{name}, \code{description}, \code{versions} (or \code{version}, with \code{versions = TRUE}), \code{group}, the
 first and last year with data, and the number of countries with data.
 }
 \description{
-Finds V-Dem indicators by tag or name, or lists the indicators in a group. Give the
-tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
+Finds V-Dem indicators by tag, name or description, or lists the indicators in a
+group. Give the tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
 }
 \details{
 \code{searchdem()} reads its argument the way \code{\link[=fetchdem]{fetchdem()}} does:
@@ -33,8 +33,8 @@ tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
 components), or a multiple-selection question such as \code{"v2elsnlfc"}: the
 indicators \code{fetchdem()} would fetch for it. Every group is listed in
 \link{indicator_groups}.
-\item Anything else: a search of tags and names, ignoring case. It can be a regular
-expression, such as \code{"corrupt|bribe"}.
+\item Anything else: a search of tags, names and descriptions, ignoring case. It can be
+a regular expression, such as \code{"corrupt|bribe"}.
 \item Nothing: every indicator.
 }
 
@@ -44,6 +44,11 @@ row under the question's name, which \code{fetchdem()} also accepts. For an inde
 \code{group} names the group that fetches it with all its components (\code{NA} for other
 indicators).
 
+\code{description} says in a sentence what the variable measures and what higher values
+mean. The descriptions were written for vdemlite (drafted with an AI model and
+checked against the V-Dem Codebook); they summarize the codebook rather than quote
+it, so see the codebook for the exact question wording and response scale.
+
 For an interactive table you can sort and filter, use \code{View(searchdem())} in
 RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT
 package).
@@ -52,6 +57,9 @@ package).
 \dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 # Everything about corruption
 searchdem("corrupt")
+
+# Search by concept: descriptions use plain words, not only V-Dem's own
+searchdem("vote buying")
 
 # Civil liberties: the index, and in `group`, the group with its components
 searchdem("civil liberties")

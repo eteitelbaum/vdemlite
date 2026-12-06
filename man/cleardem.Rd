@@ -20,6 +20,9 @@ those of one V-Dem version. They are downloaded again when next needed.
 }
 \details{
 The files are kept in the folder given by \code{tools::R_user_dir("vdemlite", "cache")}.
+To keep them somewhere else, set \code{options(vdemlite.cache = "<folder>")}. If the folder
+can't be written (on some servers), vdemlite says so and uses a temporary folder for
+the session.
 }
 \examples{
 \dontrun{

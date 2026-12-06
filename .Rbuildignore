@@ -14,3 +14,4 @@
 ^notes$
 ^vignettes/articles$
 ^LICENSE\.md$
+^cran-comments\.md$

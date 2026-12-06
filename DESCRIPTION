@@ -1,26 +1,29 @@
 Package: vdemlite
-Title: A Lightweight Tool for Querying V-Dem Data
+Title: Lightweight Access to Varieties of Democracy (V-Dem) Data
 Version: 0.1.0
 Authors@R: 
     person("Emmanuel", "Teitelbaum", , "emmanuel.teitelbaum@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-7089-0588"))
 Description: Fetch indicators from the Varieties of Democracy (V-Dem)
-    Country-Year dataset without downloading the whole dataset. Indicators are
-    downloaded as needed from a Parquet mirror of the V-Dem data, checked, and kept
-    on disk for later sessions. fetchdem() returns indicators, or named groups of
-    indicators that follow V-Dem's structure of indices, for chosen countries and
-    years in wide or long format; searchdem() finds indicators; summarizedem()
-    summarizes one indicator by country.
+    Country-Year dataset <https://www.v-dem.net/> without downloading the whole
+    dataset. Indicators are downloaded as needed from a 'Parquet' copy of the V-Dem
+    data hosted on 'Hugging Face', checked against published checksums, and kept on
+    disk for later sessions. fetchdem() returns indicators, or groups of indicators
+    that follow V-Dem's structure of indices, for chosen countries and years in wide
+    or long format, with uncertainty estimates and coder counts; searchdem() finds
+    indicators by name or description; summarizedem() summarizes one indicator by
+    country.
 License: MIT + file LICENSE
 Copyright: See file inst/COPYRIGHTS
 URL: https://eteitelbaum.github.io/vdemlite/, https://github.com/eteitelbaum/vdemlite
 BugReports: https://github.com/eteitelbaum/vdemlite/issues
 Encoding: UTF-8
+Language: en-US
 Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.3.0)
 Imports:
-    curl,
+    curl (>= 5.0.0),
     jsonlite,
     nanoparquet,
     stats,

@@ -118,3 +118,16 @@ test_that("cleardem() deletes one version or everything", {
   expect_message(cleardem(), "Deleted 1 downloaded")
   expect_message(cleardem(), "No downloaded V-Dem files")
 })
+
+test_that("a download folder that can't be written falls back to a temporary one", {
+  mirror <- local_mirror()
+  # A folder inside a file can't be created, on every system
+  blocker <- withr::local_tempfile()
+  writeLines("", blocker)
+  withr::local_options(vdemlite.cache = file.path(blocker, "cache"))
+  expect_message(x <- fetchdem("v2x_polyarchy", countries = "SWE", start_year = 2020),
+                 "can't write to its download folder")
+  expect_gt(nrow(x), 0)
+  expect_equal(cache_root(), file.path(tempdir(), "vdemlite-cache"))
+  expect_no_message(fetchdem("v2x_libdem", countries = "SWE", start_year = 2020))  # says it once
+})

@@ -9,7 +9,8 @@
 #
 # Options (mostly for development and tests):
 #   vdemlite.mirror  where the mirror is: a URL, or a local folder. Default: Hugging Face.
-#   vdemlite.cache   where downloads are kept. Default: tools::R_user_dir("vdemlite", "cache").
+#   vdemlite.cache   where downloads are kept. Default: tools::R_user_dir("vdemlite", "cache"),
+#                    or a temporary folder if that can't be written (cache_root()).
 
 default_mirror <- "https://huggingface.co/datasets/eteitelbaum/vdem-parquet/resolve/main"
 
@@ -27,8 +28,34 @@ mirror_url <- function() {
   sub("/+$", "", url)
 }
 
-cache_dir <- function(...) {
-  file.path(getOption("vdemlite.cache", tools::R_user_dir("vdemlite", "cache")), ...)
+cache_dir <- function(...) file.path(cache_root(), ...)
+
+# The download folder: the option or the standard user folder, or, if that can't be
+# written (a read-only home folder on some servers), a temporary folder for the session.
+.cache <- new.env(parent = emptyenv())
+cache_root <- function() {
+  root <- getOption("vdemlite.cache", tools::R_user_dir("vdemlite", "cache"))
+  if (!identical(.cache$root, root)) {
+    .cache$root <- root
+    .cache$use <- root
+    if (!writable_dir(root)) {
+      .cache$use <- file.path(tempdir(), "vdemlite-cache")
+      message(sprintf(paste0(
+        "vdemlite can't write to its download folder (%s), so it is using a temporary ",
+        "folder for this session. To keep downloads between sessions, set ",
+        "options(vdemlite.cache = \"<a folder you can write to>\")."), root))
+    }
+  }
+  .cache$use
+}
+
+writable_dir <- function(dir) {
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  if (!dir.exists(dir)) return(FALSE)
+  f <- tempfile(tmpdir = dir)
+  ok <- suppressWarnings(file.create(f))
+  unlink(f)
+  ok
 }
 
 # The session store belongs to one mirror and one cache; start afresh if either changes.
@@ -71,7 +98,10 @@ download_files <- function(urls, dest, md5 = NULL, tries = 3) {
   part <- paste0(dest, ".part")
   todo <- seq_along(urls)
   for (attempt in seq_len(tries)) {
-    args <- list(urls[todo], part[todo], progress = FALSE)
+    # Give up on a connection that can't be made in 30 seconds, or on a download that
+    # stalls (under 100 bytes a second for a minute), rather than hang
+    args <- list(urls[todo], part[todo], progress = FALSE, connecttimeout = 30,
+                 low_speed_limit = 100, low_speed_time = 60)
     header <- auth_header(urls[todo])
     if (length(header)) args$httpheader <- header
     res <- do.call(curl::multi_download, args)
@@ -302,6 +332,9 @@ rows <- function(x, i) new_df(lapply(x, `[`, i))
 #' those of one V-Dem version. They are downloaded again when next needed.
 #'
 #' The files are kept in the folder given by `tools::R_user_dir("vdemlite", "cache")`.
+#' To keep them somewhere else, set `options(vdemlite.cache = "<folder>")`. If the folder
+#' can't be written (on some servers), vdemlite says so and uses a temporary folder for
+#' the session.
 #'
 #' @param version A V-Dem version (`"v14"`, `"v15"` or `"v16"`), or `NULL` (the
 #'   default) for all versions.

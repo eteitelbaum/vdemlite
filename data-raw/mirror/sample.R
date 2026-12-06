@@ -17,8 +17,8 @@ src <- file.path("data-raw/mirror/build", version)
 out_root <- "inst/extdata/mirror-sample"
 out <- file.path(out_root, version)
 
-# Chosen to cover the cases the package handles: the big 5 (a group); a main index and
-# its components; every version of an expert-coded variable (main, _osp, _ord, _mean);
+# Chosen to cover the cases the package handles: the five high-level indices (a
+# group); a main index and its components; every version of an expert-coded variable (main, _osp, _ord, _mean);
 # a categorized index; a multiple-selection question; a text indicator.
 # Countries: four current ones, plus Eritrea and Somalia (old last values for election
 # variables) and East Germany (no longer exists), for `latest`.
@@ -93,6 +93,7 @@ jsonlite::write_json(sample_manifest, file.path(out, "manifest.json"),
                      auto_unbox = TRUE, pretty = TRUE, null = "null", digits = NA)
 versions <- jsonlite::read_json(file.path("data-raw/mirror/build", "versions.json"))$versions
 versions <- Filter(function(v) v$version == version, versions)
+versions[[1]]$manifest_md5 <- unname(tools::md5sum(file.path(out, "manifest.json")))
 jsonlite::write_json(list(latest = version, versions = versions),
                      file.path(out_root, "versions.json"), auto_unbox = TRUE, pretty = TRUE)
 

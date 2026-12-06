@@ -5,7 +5,7 @@
 #'
 #' `searchdem()` reads its argument the way [fetchdem()] does:
 #'
-#' * A group name, such as `"big_5"` or `"v2x_civlib_all"` (an index and its
+#' * A group name, such as `"high_level"` or `"v2x_civlib_all"` (an index and its
 #'   components), or a multiple-selection question such as `"v2elsnlfc"`: the
 #'   indicators `fetchdem()` would fetch for it. Every group is listed in
 #'   [indicator_groups].

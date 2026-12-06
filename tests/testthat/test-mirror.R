@@ -47,6 +47,27 @@ test_that("a file that doesn't match its checksum is discarded with an error", {
   expect_false(file.exists(cache_dir("v16", path)))
 })
 
+test_that("a republished version replaces the cached files it changed", {
+  mirror <- local_mirror()
+  groups <- mirror_table("groups", "v16")
+  kept <- mirror_files("indicators/v2x/v2x_polyarchy.parquet", "v16")
+
+  # The mirror fixes the groups: a new groups.parquet, manifest and versions.json
+  v16 <- file.path(mirror, "v16")
+  nanoparquet::write_parquet(groups[1:3, ], file.path(v16, "groups.parquet"))
+  m <- jsonlite::read_json(file.path(v16, "manifest.json"))
+  m$tables$groups$bytes <- file.size(file.path(v16, "groups.parquet"))
+  m$tables$groups$md5 <- unname(tools::md5sum(file.path(v16, "groups.parquet")))
+  jsonlite::write_json(m, file.path(v16, "manifest.json"), auto_unbox = TRUE, digits = NA)
+  v <- jsonlite::read_json(file.path(mirror, "versions.json"))
+  v$versions[[1]]$manifest_md5 <- unname(tools::md5sum(file.path(v16, "manifest.json")))
+  jsonlite::write_json(v, file.path(mirror, "versions.json"), auto_unbox = TRUE)
+
+  rm(list = ls(.session, all.names = TRUE), envir = .session)  # a new R session
+  expect_equal(nrow(mirror_table("groups", "v16")), 3)
+  expect_true(file.exists(kept))  # files the fix didn't change stay cached
+})
+
 test_that("offline, the versions from an earlier session are used", {
   mirror <- local_mirror()
   expect_equal(resolve_version(), "v16")

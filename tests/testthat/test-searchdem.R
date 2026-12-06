@@ -1,4 +1,4 @@
-# searchdem() against the mirror sample (34 indicators: the big 5, v2xel_frefair,
+# searchdem() against the mirror sample (34 indicators: the five high-level indices, v2xel_frefair,
 # v2elfrfair and its versions, e_v2x_polyarchy_3C, v2exnamhos, the v2elsnlfc options).
 
 test_that("lists one row per variable, with its versions", {
@@ -44,8 +44,8 @@ test_that("searches tags, names and option labels, ignoring case", {
 test_that("groups and questions list what fetchdem() would fetch", {
   local_mirror()
   big5 <- c("v2x_delibdem", "v2x_egaldem", "v2x_libdem", "v2x_partipdem", "v2x_polyarchy")
-  expect_equal(searchdem("big_5")$tag, big5)
-  expect_equal(searchdem("big 5")$tag, big5)
+  expect_equal(searchdem("high_level")$tag, big5)
+  expect_equal(searchdem("high level")$tag, big5)
   expect_equal(searchdem("v2elsnlfc")$tag, "v2elsnlfc")
   expect_equal(nrow(searchdem("v2elsnlfc", versions = TRUE)), 22)
   expect_equal(searchdem("v2x_libdem_all")$tag,

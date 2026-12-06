@@ -5,28 +5,37 @@
 \title{Groups of V-Dem indicators}
 \description{
 Names you can give \code{\link[=fetchdem]{fetchdem()}} (and \code{\link[=searchdem]{searchdem()}}) in place of indicator tags, to
-get a set of indicators at once. They follow V-Dem's structure of indices, from its
-\emph{Structure of Aggregation} document; \code{\link[=searchdem]{searchdem()}} shows each index's group in its
-\code{group} column. Topics can also be written with spaces (\code{"civic space"}).
+get a set of indicators at once. They follow V-Dem's structure of indices, from each
+version's \emph{Structure of Aggregation} document; \code{\link[=searchdem]{searchdem()}} shows each index's group
+in its \code{group} column. Topics can also be written with spaces (\code{"civic space"}).
 }
 \details{
-This list is for V-Dem v16. "Indicators" is the number of columns
-\code{fetchdem()} returns (each option of a multiple-selection question counts).
-}
-\section{Main indices}{
-\tabular{llr}{
-   Group \tab Contents \tab Indicators \cr
-   \code{big_5} \tab The five high-level democracy indices: electoral, liberal, participatory, deliberative and egalitarian \tab 5 \cr
-}
-}
+The levels are V-Dem's terms for the five democracy indices and what goes into them.
+V-Dem's other indices (accountability, corruption, Regimes of the World and so on)
+have no levels: they're in \code{other_indices}. Each index's \verb{_all} group holds the
+index and everything that goes into it, down to the indicators. Two kinds of index
+come without their components when another index includes them, since each has its
+own group: the five democracy indices (\code{v2x_libdem_all} includes \code{v2x_polyarchy}, not
+its components) and the electoral regime index (\code{v2x_elecreg}).
 
+This list is for V-Dem v16; other versions' groups differ a little (newer
+versions add indices). "Indicators" is the number of columns \code{fetchdem()} returns
+(each option of a multiple-selection question counts).
+}
 \section{Levels}{
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
-   \code{high_level} \tab All high-level indices \tab 41 \cr
-   \code{mid_level} \tab All mid-level indices \tab 7 \cr
-   \code{lower_level} \tab All lower-level indices \tab 44 \cr
-   \code{indicator} \tab All indicators that go into the indices \tab 183 \cr
+   \code{high_level} \tab The five democracy indices: electoral, liberal, participatory, deliberative and egalitarian \tab 5 \cr
+   \code{mid_level} \tab Their components, such as the liberal component index \tab 6 \cr
+   \code{lower_level} \tab The indices that go into those, such as the clean elections index \tab 22 \cr
+   \code{indicator} \tab The indicators that go into the democracy indices \tab 114 \cr
+}
+}
+
+\section{Other indices}{
+\tabular{llr}{
+   Group \tab Contents \tab Indicators \cr
+   \code{other_indices} \tab V-Dem's other indices (its "Indices Created Using V-Dem Data"), such as accountability, corruption and Regimes of the World \tab 72 \cr
 }
 }
 
@@ -41,50 +50,14 @@ This list is for V-Dem v16. "Indicators" is the number of columns
 }
 }
 
-\section{High-level indices and their components}{
+\section{Democracy indices and their components}{
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
-   \code{v2x_accountability_all} \tab Accountability index and its components \tab 43 \cr
-   \code{v2x_civlib_all} \tab Civil liberties index and its components \tab 26 \cr
-   \code{v2x_corr_all} \tab Political corruption index and its components \tab 9 \cr
    \code{v2x_delibdem_all} \tab Deliberative democracy index and its components \tab 8 \cr
-   \code{v2x_divparctrl_all} \tab Divided party control index and its components \tab 3 \cr
-   \code{v2x_EDcomp_thick_all} \tab Electoral component index and its components \tab 8 \cr
    \code{v2x_egaldem_all} \tab Egalitarian democracy index and its components \tab 16 \cr
-   \code{v2x_elecreg_all} \tab Electoral regime index and its components \tab 18 \cr
-   \code{v2x_ex_confidence_all} \tab Confidence dimension index and its components \tab 9 \cr
-   \code{v2x_ex_direlect_all} \tab Direct election dimension index and its components \tab 9 \cr
-   \code{v2x_ex_hereditary_all} \tab Hereditary dimension index and its components \tab 9 \cr
-   \code{v2x_ex_military_all} \tab Military dimension index and its components \tab 9 \cr
-   \code{v2x_ex_party_all} \tab Ruling party dimension index and its components \tab 9 \cr
-   \code{v2x_feduni_all} \tab Division of power index and its components \tab 7 \cr
-   \code{v2x_freexp_all} \tab Freedom of expression index and its components \tab 7 \cr
-   \code{v2x_gender_all} \tab Women political empowerment index and its components \tab 13 \cr
-   \code{v2x_libdem_all} \tab Liberal democracy index and its components \tab 29 \cr
-   \code{v2x_neopat_all} \tab Neopatrimonial Rule Index and its components \tab 20 \cr
+   \code{v2x_libdem_all} \tab Liberal democracy index and its components \tab 34 \cr
    \code{v2x_partipdem_all} \tab Participatory democracy index and its components \tab 50 \cr
-   \code{v2x_polyarchy_all} \tab Electoral democracy index and its components \tab 50 \cr
-   \code{v2x_regime_all} \tab Regimes of the world -- the RoW measure and its components \tab 13 \cr
-   \code{v2x_rule_all} \tab Rule of law index and its components \tab 16 \cr
-   \code{v2xca_academ_all} \tab Academic Freedom Index and its components \tab 6 \cr
-   \code{v2xcl_acjst_all} \tab Access to justice and its components \tab 3 \cr
-   \code{v2xcl_disc_all} \tab Freedom of discussion and its components \tab 3 \cr
-   \code{v2xcl_dmove_all} \tab Freedom of domestic movement and its components \tab 3 \cr
-   \code{v2xcl_prpty_all} \tab Property rights and its components \tab 3 \cr
-   \code{v2xcl_slave_all} \tab Freedom from forced labor and its components \tab 3 \cr
-   \code{v2xcs_ccsi_all} \tab Core civil society index and its components \tab 4 \cr
-   \code{v2xdd_cic_all} \tab Citizen-initiated component of direct popular vote index and its components \tab 22 \cr
-   \code{v2xdd_toc_all} \tab Top-Down component of direct popular vote index and its components \tab 16 \cr
-   \code{v2xex_elecleg_all} \tab Legislature directly elected and its components \tab 7 \cr
-   \code{v2xex_elecreg_all} \tab Executive electoral regime index and its components \tab 10 \cr
-   \code{v2xlg_elecreg_all} \tab Legislative electoral regime index and its components \tab 10 \cr
-   \code{v2xme_altinf_all} \tab Alternative sources of information index and its components \tab 4 \cr
-   \code{v2xpe_exlecon_all} \tab Exclusion by Socio-Economic Group and its components \tab 5 \cr
-   \code{v2xpe_exlgender_all} \tab Exclusion by Gender index and its components \tab 6 \cr
-   \code{v2xpe_exlgeo_all} \tab Exclusion by Urban-Rural Location index and its components \tab 6 \cr
-   \code{v2xpe_exlpol_all} \tab Exclusion by Political Group index and its components \tab 5 \cr
-   \code{v2xpe_exlsocgr_all} \tab Exclusion by Social Group index and its components \tab 6 \cr
-   \code{v2xps_party_all} \tab Party institutionalization index and its components \tab 6 \cr
+   \code{v2x_polyarchy_all} \tab Electoral democracy index and its components \tab 54 \cr
 }
 }
 
@@ -92,7 +65,7 @@ This list is for V-Dem v16. "Indicators" is the number of columns
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
    \code{v2x_egal_all} \tab Egalitarian component index and its components \tab 14 \cr
-   \code{v2x_liberal_all} \tab Liberal component index and its components \tab 27 \cr
+   \code{v2x_liberal_all} \tab Liberal component index and its components \tab 32 \cr
    \code{v2x_partip_all} \tab Participatory component index and its components \tab 48 \cr
    \code{v2xdl_delib_all} \tab Deliberative component index and its components \tab 6 \cr
 }
@@ -101,51 +74,112 @@ This list is for V-Dem v16. "Indicators" is the number of columns
 \section{Lower-level indices and their components}{
 \tabular{llr}{
    Group \tab Contents \tab Indicators \cr
-   \code{v2x_clphy_all} \tab Physical violence index and its components \tab 3 \cr
-   \code{v2x_clpol_all} \tab Political civil liberties index and its components \tab 12 \cr
-   \code{v2x_clpriv_all} \tab Private civil liberties index and its components \tab 10 \cr
    \code{v2x_cspart_all} \tab Civil society participation index and its components \tab 5 \cr
+   \code{v2x_elecoff_all} \tab Elected officials index and its components \tab 21 \cr
+   \code{v2x_elecreg_all} \tab Electoral regime index and its components \tab 20 \cr
+   \code{v2x_frassoc_thick_all} \tab Freedom of association thick index and its components \tab 8 \cr
+   \code{v2x_freexp_altinf_all} \tab Freedom of Expression and Alternative Sources of Information index and its components \tab 11 \cr
+   \code{v2x_jucon_all} \tab Judicial constraints on the executive index and its components \tab 6 \cr
+   \code{v2x_suffr_all} \tab Share of population with suffrage and its components \tab 2 \cr
+   \code{v2xcl_acjst_all} \tab Access to justice and its components \tab 3 \cr
+   \code{v2xcl_disc_all} \tab Freedom of discussion and its components \tab 3 \cr
+   \code{v2xcl_dmove_all} \tab Freedom of domestic movement and its components \tab 3 \cr
+   \code{v2xcl_prpty_all} \tab Property rights and its components \tab 3 \cr
+   \code{v2xcl_rol_all} \tab Equality before the law and individual liberty index and its components \tab 19 \cr
+   \code{v2xcl_slave_all} \tab Freedom from forced labor and its components \tab 3 \cr
+   \code{v2xdd_dd_all} \tab Direct popular vote index and its components \tab 34 \cr
+   \code{v2xeg_eqaccess_all} \tab Equal access index and its components \tab 4 \cr
+   \code{v2xeg_eqdr_all} \tab Equal distribution of resources index and its components \tab 5 \cr
+   \code{v2xeg_eqprotec_all} \tab Equal protection index and its components \tab 4 \cr
+   \code{v2xel_frefair_all} \tab Clean elections index and its components \tab 10 \cr
+   \code{v2xel_locelec_all} \tab Local government index and its components \tab 4 \cr
+   \code{v2xel_regelec_all} \tab Regional government index and its components \tab 4 \cr
+   \code{v2xex_elecleg_all} \tab Legislature directly elected and its components \tab 7 \cr
+   \code{v2xlg_legcon_all} \tab Legislative constraints on the executive index and its components \tab 5 \cr
+}
+}
+
+\section{Other indices and their components}{
+\tabular{llr}{
+   Group \tab Contents \tab Indicators \cr
+   \code{v2x_accountability_all} \tab Accountability index and its components \tab 50 \cr
+   \code{v2x_civlib_all} \tab Civil liberties index and its components \tab 30 \cr
+   \code{v2x_clphy_all} \tab Physical violence index and its components \tab 3 \cr
+   \code{v2x_clpol_all} \tab Political civil liberties index and its components \tab 13 \cr
+   \code{v2x_clpriv_all} \tab Private civil liberties index and its components \tab 13 \cr
+   \code{v2x_corr_all} \tab Political corruption index and its components \tab 9 \cr
+   \code{v2x_delibdem_stock_all} \tab Deliberative Democracy Stock and its components \tab 2 \cr
    \code{v2x_diagacc_all} \tab Diagonal accountability index and its components \tab 15 \cr
-   \code{v2x_elecoff_all} \tab Elected officials index and its components \tab 18 \cr
+   \code{v2x_divparctrl_all} \tab Divided party control index and its components \tab 3 \cr
+   \code{v2x_EDcomp_thick_all} \tab Electoral component index and its components \tab 41 \cr
+   \code{v2x_egaldem_stock_all} \tab Egalitarian Democracy Stock and its components \tab 2 \cr
+   \code{v2x_electoral_integrity_all} \tab Electoral Integrity Index and its components \tab 57 \cr
+   \code{v2x_ex_confidence_all} \tab Confidence dimension index and its components \tab 9 \cr
+   \code{v2x_ex_direlect_all} \tab Direct election dimension index and its components \tab 9 \cr
+   \code{v2x_ex_hereditary_all} \tab Hereditary dimension index and its components \tab 9 \cr
+   \code{v2x_ex_military_all} \tab Military dimension index and its components \tab 16 \cr
+   \code{v2x_ex_party_all} \tab Ruling party dimension index and its components \tab 9 \cr
    \code{v2x_execorr_all} \tab Executive corruption index and its components \tab 3 \cr
-   \code{v2x_frassoc_thick_all} \tab Freedom of association thick index and its components \tab 7 \cr
-   \code{v2x_freexp_altinf_all} \tab Freedom of Expression and Alternative Sources of Information index and its components \tab 10 \cr
+   \code{v2x_feduni_all} \tab Division of power index and its components \tab 7 \cr
+   \code{v2x_freexp_all} \tab Freedom of expression index and its components \tab 8 \cr
    \code{v2x_gencl_all} \tab Women civil liberties index and its components \tab 5 \cr
    \code{v2x_gencs_all} \tab Women civil society participation index and its components \tab 4 \cr
-   \code{v2x_genpp_all} \tab Women political participation index and its components \tab 3 \cr
-   \code{v2x_horacc_all} \tab Horizontal accountability index and its components \tab 9 \cr
-   \code{v2x_hosabort_all} \tab Presidential election aborted and its components \tab 5 \cr
+   \code{v2x_gender_all} \tab Women political empowerment index and its components \tab 14 \cr
+   \code{v2x_genpp_all} \tab Women political participation index and its components \tab 4 \cr
+   \code{v2x_horacc_all} \tab Horizontal accountability index and its components \tab 10 \cr
+   \code{v2x_hosabort_all} \tab Presidential election aborted and its components \tab 6 \cr
    \code{v2x_hosinter_all} \tab Chief executive no longer elected and its components \tab 4 \cr
-   \code{v2x_jucon_all} \tab Judicial constraints on the executive index and its components \tab 6 \cr
-   \code{v2x_legabort_all} \tab Legislative or constituent assembly election aborted and its components \tab 3 \cr
+   \code{v2x_legabort_all} \tab Legislative or constituent assembly election aborted and its components \tab 7 \cr
+   \code{v2x_libdem_stock_all} \tab Liberal Democracy Stock and its components \tab 2 \cr
+   \code{v2x_neopat_all} \tab Neopatrimonial Rule Index and its components \tab 17 \cr
+   \code{v2x_partipdem_stock_all} \tab Participatory Democracy Stock and its components \tab 2 \cr
+   \code{v2x_polyarchy_stock_all} \tab Electoral Democracy Stock and its components \tab 2 \cr
    \code{v2x_pubcorr_all} \tab Public sector corruption index and its components \tab 3 \cr
-   \code{v2x_suffr_all} \tab Share of population with suffrage and its components \tab 2 \cr
-   \code{v2x_veracc_all} \tab Vertical accountability index and its components \tab 18 \cr
-   \code{v2xcl_rol_all} \tab Equality before the law and individual liberty index and its components \tab 15 \cr
-   \code{v2xdd_dd_all} \tab Direct popular vote index and its components \tab 34 \cr
+   \code{v2x_regime_all} \tab Regimes of the world -- the RoW measure and its components \tab 73 \cr
+   \code{v2x_rule_all} \tab Rule of law index and its components \tab 17 \cr
+   \code{v2x_veracc_all} \tab Vertical accountability index and its components \tab 19 \cr
+   \code{v2xca_academ_all} \tab Academic Freedom Index and its components \tab 6 \cr
+   \code{v2xcs_ccsi_all} \tab Core civil society index and its components \tab 4 \cr
+   \code{v2xdd_cic_all} \tab Citizen-initiated component of direct popular vote index and its components \tab 22 \cr
    \code{v2xdd_i_ci_all} \tab Popular initiative index and its components \tab 11 \cr
    \code{v2xdd_i_or_all} \tab Obligatory referendum index and its components \tab 7 \cr
    \code{v2xdd_i_pl_all} \tab Plebiscite index and its components \tab 8 \cr
    \code{v2xdd_i_rf_all} \tab Popular referendum index and its components \tab 10 \cr
-   \code{v2xeg_eqaccess_all} \tab Equal access index and its components \tab 4 \cr
-   \code{v2xeg_eqdr_all} \tab Equal distribution of resources index and its components \tab 5 \cr
-   \code{v2xeg_eqprotec_all} \tab Equal protection index and its components \tab 4 \cr
+   \code{v2xdd_toc_all} \tab Top-Down component of direct popular vote index and its components \tab 16 \cr
+   \code{v2xed_ed_cent_all} \tab Centralization of the education system and its components \tab 3 \cr
+   \code{v2xed_ed_con_all} \tab Indoctrination content in education and its components \tab 7 \cr
+   \code{v2xed_ed_ctag_all} \tab Control over educational agents and its components \tab 5 \cr
+   \code{v2xed_ed_dmcon_all} \tab Democratic indoctrination content in education and its components \tab 5 \cr
+   \code{v2xed_ed_inco_all} \tab Indoctrination coherence in education and its components \tab 9 \cr
+   \code{v2xed_ed_inpt_all} \tab Indoctrination potential in education and its components \tab 14 \cr
+   \code{v2xed_ed_poed_all} \tab Political education effort in education and its components \tab 4 \cr
+   \code{v2xed_ed_ptcon_all} \tab Patriotic indoctrination content in education and its components \tab 3 \cr
+   \code{v2xed_ptcon_all} \tab Patriotic indoctrination content in education and the media and its components \tab 4 \cr
+   \code{v2xedvd_inpt_all} \tab Indoctrination potential in education and the media and its components \tab 26 \cr
+   \code{v2xedvd_me_cent_all} \tab Centralization of media control and its components \tab 5 \cr
+   \code{v2xedvd_me_ctag_all} \tab Control over media agents and its components \tab 6 \cr
+   \code{v2xedvd_me_inco_all} \tab Indoctrination coherence (potential) in the media and its components \tab 12 \cr
    \code{v2xel_elecparl_all} \tab Legislative or constituent assembly election and its components \tab 5 \cr
    \code{v2xel_elecpres_all} \tab Presidential election and its components \tab 3 \cr
-   \code{v2xel_frefair_all} \tab Clean elections index and its components \tab 9 \cr
-   \code{v2xel_locelec_all} \tab Local government index and its components \tab 4 \cr
-   \code{v2xel_regelec_all} \tab Regional government index and its components \tab 4 \cr
-   \code{v2xlg_legcon_all} \tab Legislative constraints on the executive index and its components \tab 5 \cr
-   \code{v2xlg_leginter_all} \tab Legislature closed down or aborted and its components \tab 2 \cr
-   \code{v2xnp_client_all} \tab Clientelism Index and its components \tab 4 \cr
+   \code{v2xex_elecreg_all} \tab Executive electoral regime index and its components \tab 11 \cr
+   \code{v2xlg_elecreg_all} \tab Legislative electoral regime index and its components \tab 10 \cr
+   \code{v2xlg_leginter_all} \tab Legislature closed down or aborted and its components \tab 3 \cr
+   \code{v2xme_altinf_all} \tab Alternative sources of information index and its components \tab 4 \cr
+   \code{v2xnp_client_all} \tab Clientelism Index and its components \tab 5 \cr
    \code{v2xnp_pres_all} \tab Presidentialism Index and its components \tab 10 \cr
    \code{v2xnp_regcorr_all} \tab Regime corruption and its components \tab 5 \cr
+   \code{v2xpe_exlecon_all} \tab Exclusion by Socio-Economic Group and its components \tab 5 \cr
+   \code{v2xpe_exlgender_all} \tab Exclusion by Gender index and its components \tab 6 \cr
+   \code{v2xpe_exlgeo_all} \tab Exclusion by Urban-Rural Location index and its components \tab 6 \cr
+   \code{v2xpe_exlpol_all} \tab Exclusion by Political Group index and its components \tab 5 \cr
+   \code{v2xpe_exlsocgr_all} \tab Exclusion by Social Group index and its components \tab 6 \cr
+   \code{v2xps_party_all} \tab Party institutionalization index and its components \tab 7 \cr
 }
 }
 
 \examples{
 \dontshow{if (interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
-fetchdem("big_5", start_year = 2000)
+fetchdem("high_level", start_year = 2000)
 searchdem("v2x_civlib_all")   # what a group holds
 \dontshow{\}) # examplesIf}
 }

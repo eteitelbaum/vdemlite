@@ -27,7 +27,7 @@ tags it finds to \code{\link[=fetchdem]{fetchdem()}}.
 \details{
 \code{searchdem()} reads its argument the way \code{\link[=fetchdem]{fetchdem()}} does:
 \itemize{
-\item A group name, such as \code{"big_5"} or \code{"v2x_civlib_all"} (an index and its
+\item A group name, such as \code{"high_level"} or \code{"v2x_civlib_all"} (an index and its
 components), or a multiple-selection question such as \code{"v2elsnlfc"}: the
 indicators \code{fetchdem()} would fetch for it. Every group is listed in
 \link{indicator_groups}.

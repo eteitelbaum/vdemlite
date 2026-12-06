@@ -75,18 +75,22 @@ once and kept on your computer, so asking again is fast and works offline; see
 \code{indicators} takes V-Dem tags (\code{"v2x_polyarchy"}), named groups of indicators, or
 both. Groups follow V-Dem's structure of indices:
 \itemize{
-\item \code{"big_5"}: the five high-level democracy indices.
+\item \code{"high_level"}: the five high-level democracy indices (electoral, liberal,
+participatory, deliberative and egalitarian).
+\item \code{"mid_level"}, \code{"lower_level"}, \code{"indicator"}: every index or indicator at that
+level of the democracy indices (V-Dem's levels).
+\item \code{"other_indices"}: V-Dem's other indices, such as accountability, corruption and
+Regimes of the World.
 \item \code{"<index>_all"}, such as \code{"v2x_libdem_all"}: an index and every index and
 indicator that goes into it.
-\item \code{"high_level"}, \code{"mid_level"}, \code{"lower_level"}, \code{"indicator"}: every index or
-indicator at that level.
 \item Topics: \code{"civic_space"}, \code{"academic_space"}, \code{"citizen_engagement"},
 \code{"legitimation"}, \code{"mass_mobilization"} (spaces work too: \code{"civic space"}).
 \item A multiple-selection question, such as \code{"v2elsnlfc"}: all of its answer options
 (\code{v2elsnlfc_0}, \code{v2elsnlfc_1}, ...).
 }
 
-Every group is listed, with what it holds, in \link{indicator_groups}. \code{\link[=searchdem]{searchdem()}} shows
+Each version's groups follow its own \emph{Structure of Aggregation}. Every group is
+listed, with what it holds, in \link{indicator_groups}. \code{\link[=searchdem]{searchdem()}} shows
 an index's group in its \code{group} column, and \code{searchdem("<group>")} lists a group's
 indicators.
 
@@ -162,7 +166,7 @@ fetchdem(c(polyarchy = "v2x_polyarchy", libdem = "v2x_libdem"),
          start_year = 2020, countries = "SWE")
 
 # The five main democracy indices, long format
-big_5 <- fetchdem("big_5", wide = FALSE)
+dem <- fetchdem("high_level", wide = FALSE)
 
 # The liberal democracy index and its components for India
 fetchdem("v2x_libdem_all", countries = "IND")

@@ -80,11 +80,11 @@ test_that("region = TRUE adds the region as a factor, after the country columns"
 test_that("groups and multiple-selection questions expand", {
   local_mirror()
   big5 <- c("v2x_delibdem", "v2x_egaldem", "v2x_libdem", "v2x_partipdem", "v2x_polyarchy")
-  expect_named(fetchdem("big_5", start_year = 2025), c(names(fetchdem("v2x_libdem"))[1:4], big5))
-  expect_identical(names(fetchdem("big 5", start_year = 2025)),
-                   names(fetchdem("big_5", start_year = 2025)))
+  expect_named(fetchdem("high_level", start_year = 2025), c(names(fetchdem("v2x_libdem"))[1:4], big5))
+  expect_identical(names(fetchdem("high level", start_year = 2025)),
+                   names(fetchdem("high_level", start_year = 2025)))
   # tags and groups together, no duplicates, in the order given
-  x <- fetchdem(c("v2elfrfair", "big_5"), start_year = 2025)
+  x <- fetchdem(c("v2elfrfair", "high_level"), start_year = 2025)
   expect_equal(names(x)[-(1:4)], c("v2elfrfair", big5))
   # a question gives its options in numeric order
   q <- fetchdem("v2elsnlfc", countries = "IND", start_year = 2025)
@@ -119,7 +119,7 @@ test_that("named indicators are renamed, with their bounds, SD and long form", {
   expect_equal(long$indicator, rep(c("polyarchy", "v2x_libdem"), 2))
 
   # with a group holding the same tag, the tag is renamed and appears once
-  g <- fetchdem(c("big_5", polyarchy = "v2x_polyarchy"), start_year = 2025)
+  g <- fetchdem(c("high_level", polyarchy = "v2x_polyarchy"), start_year = 2025)
   expect_true("polyarchy" %in% names(g))
   expect_false("v2x_polyarchy" %in% names(g))
   # the same name twice is fine
@@ -128,7 +128,7 @@ test_that("named indicators are renamed, with their bounds, SD and long form", {
 
 test_that("renaming groups, one tag two ways, or clashing names are errors", {
   local_mirror()
-  expect_error(fetchdem(c(dem = "big_5")), "not groups")
+  expect_error(fetchdem(c(dem = "high_level")), "not groups")
   expect_error(fetchdem(c(snl = "v2elsnlfc")), "not groups")
   expect_error(fetchdem(c(a = "v2x_polyarchy", b = "v2x_polyarchy")), "only one name")
   expect_error(fetchdem(c(year = "v2x_polyarchy")), '"year"')
@@ -240,6 +240,7 @@ test_that("min_coders comes before latest", {
 
 test_that("unknown indicators are an error with suggestions", {
   local_mirror()
+  expect_error(fetchdem("big_5"), '"big_5" is now "high_level"', fixed = TRUE)
   expect_error(fetchdem("v2x_polyarcy"), 'Not in V-Dem v16: "v2x_polyarcy".*did you mean "v2x_polyarchy"')
   expect_error(fetchdem(c("v2x_polyarchy", "nonsense_xyz")), '"nonsense_xyz"')
   expect_error(fetchdem("background"), "third-party")

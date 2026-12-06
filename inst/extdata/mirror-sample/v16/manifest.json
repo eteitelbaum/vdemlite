@@ -14,14 +14,14 @@
     "csv": "V-Dem-CY-Full+Others-v16.csv"
   },
   "build": {
-    "date": "2026-12-03T23:58:44-0500",
+    "date": "2026-12-05T19:42:09-0500",
     "script": "data-raw/mirror/build.R",
-    "git_commit": "dbf67bf",
+    "git_commit": "e9b4c6a-dirty",
     "r": "R version 4.6.1 (2026-06-24)",
     "nanoparquet": "0.5.1",
     "data_table": "1.18.6.1",
     "codebook": "vdemdata 16.0",
-    "groups": "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14), with mid-level groups and tag fixes"
+    "groups": "V-Dem Structure of Aggregation v16 (https://www.v-dem.net/documents/73/structureofaggregation_v16.pdf), read by data-raw/mirror/structure.R; topics from vdemlite's lookup_tbl"
   },
   "counts": {
     "country_years": 1232,
@@ -38,9 +38,9 @@
     },
     "groups": {
       "path": "groups.parquet",
-      "bytes": 1291,
-      "md5": "f703e74f906e6d7085830178c5880769",
-      "sha256": "dbddba0ad0b6360cdb3b4e003041ae300063e957fe90f29349cded1aebe579ee"
+      "bytes": 1270,
+      "md5": "eaaebb734834ac4ee76bd6d007995956",
+      "sha256": "cc07bcb65bba05c371ca4e0486a27b8ff4fcd8d52dae870950d36d5ea7271b6c"
     },
     "countries": {
       "path": "countries.parquet",

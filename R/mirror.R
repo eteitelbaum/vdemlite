@@ -3,7 +3,9 @@
 # The mirror (see data-raw/mirror/) has one folder per V-Dem version, each with a
 # manifest.json listing every file with its size and checksums. Files are downloaded
 # once into a cache folder on the user's computer and read from there afterwards.
-# A version's files never change once published, so a cached file stays valid.
+# A version's files don't change once published, except to fix an error: versions.json
+# gives each manifest's checksum, and a changed manifest replaces the cached one along
+# with the cached files it changed (see update_manifest()).
 #
 # Options (mostly for development and tests):
 #   vdemlite.mirror  where the mirror is: a URL, or a local folder. Default: Hugging Face.
@@ -167,14 +169,14 @@ mirror_manifest <- function(version) {
   key <- paste0("manifest_", version)
   if (is.null(s[[key]])) {
     f <- cache_dir(version, "manifest.json")
-    if (!file.exists(f)) download_files(paste(mirror_url(), version, "manifest.json", sep = "/"), f)
+    url <- paste(mirror_url(), version, "manifest.json", sep = "/")
+    if (!file.exists(f)) {
+      download_files(url, f)
+    } else if (manifest_changed(f, version)) {
+      update_manifest(f, url, version)
+    }
     m <- jsonlite::read_json(f, simplifyVector = FALSE)
-    entries <- c(unname(m$tables), m$files)
-    m$index <- data.frame(
-      path = vapply(entries, `[[`, "", "path"),
-      bytes = vapply(entries, function(e) as.numeric(e$bytes), 0),
-      md5 = vapply(entries, `[[`, "", "md5")
-    )
+    m$index <- manifest_index(m)
     m$indicators <- data.frame(
       indicator = unlist(lapply(m$files, function(e) unlist(e$indicators))),
       path = rep(vapply(m$files, `[[`, "", "path"), vapply(m$files, function(e) length(e$indicators), 0L))
@@ -182,6 +184,42 @@ mirror_manifest <- function(version) {
     s[[key]] <- m
   }
   s[[key]]
+}
+
+manifest_index <- function(m) {
+  entries <- c(unname(m$tables), m$files)
+  data.frame(
+    path = vapply(entries, `[[`, "", "path"),
+    bytes = vapply(entries, function(e) as.numeric(e$bytes), 0),
+    md5 = vapply(entries, `[[`, "", "md5")
+  )
+}
+
+# A version's files don't change once published, except to fix an error; then the
+# mirror's versions.json gives the new manifest's checksum. Is the cached manifest an
+# older one?
+manifest_changed <- function(f, version) {
+  v <- mirror_versions()$versions
+  want <- if (!is.null(v$manifest_md5)) v$manifest_md5[v$version == version]
+  length(want) == 1 && !is.na(want) && !identical(unname(tools::md5sum(f)), want)
+}
+
+# Get a version's new manifest, and delete cached files that it changed or dropped (they
+# are downloaded again when needed). Offline, the cached manifest is kept.
+update_manifest <- function(f, url, version) {
+  new <- paste0(f, ".new")
+  got <- tryCatch(download_files(url, new), error = identity)
+  if (inherits(got, "error")) {
+    message("Can't reach the V-Dem mirror to update the ", version, " file list; using the cached one.")
+    return(invisible())
+  }
+  old <- manifest_index(jsonlite::read_json(f, simplifyVector = FALSE))
+  now <- manifest_index(jsonlite::read_json(new, simplifyVector = FALSE))
+  stale <- old$path[!paste(old$path, old$md5) %in% paste(now$path, now$md5)]
+  unlink(cache_dir(version, stale))
+  unlink(f)
+  file.rename(new, f)
+  invisible()
 }
 
 # Files -----------------------------------------------------------------------------

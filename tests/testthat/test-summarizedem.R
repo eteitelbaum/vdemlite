@@ -52,7 +52,7 @@ test_that("one numeric indicator only", {
   local_mirror()
   expect_error(summarizedem(), "Which indicator")
   expect_error(summarizedem(c("v2x_polyarchy", "v2x_libdem")), "one V-Dem tag")
-  expect_error(summarizedem("big_5"), "group of 5 indicators")
+  expect_error(summarizedem("high_level"), "group of 5 indicators")
   expect_error(summarizedem("v2exnamhos"), "holds text")
   expect_error(summarizedem("v2x_polyarcy"), "did you mean")
 })

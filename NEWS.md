@@ -8,6 +8,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indi
 * `fetchdem()` returns all years by default (1789 to the latest year), not 1970–2023.
 * `fetchdem()` stops with an error for unknown indicator tags and country codes (it used to drop them silently), suggesting close matches. The `"background"` group is gone: the mirror leaves out third-party variables.
 * `searchdem()` and `summarizedem()` return data frames, not gt tables. For an interactive table use `View()`, `gt::gt()` or `DT::datatable()`.
+* Groups follow V-Dem's *Structure of Aggregation*, using its terms. `"high_level"` is now the five democracy indices and replaces `"big_5"`; it used to include V-Dem's other indices too, which are now `"other_indices"`. `"mid_level"`, `"lower_level"` and `"indicator"` are what goes into the five. Each index's `_all` group now holds everything that goes into it, all the way down (#11).
 * `searchdem("v2x_civlib")` finds the civil liberties index; for the index and its components use `searchdem("v2x_civlib_all")`.
 
 ## New features
@@ -17,7 +18,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indi
 * `fetchdem()` renames indicators you name: `fetchdem(c(polyarchy = "v2x_polyarchy"))` (#3).
 * `fetchdem()` and `summarizedem()` take country names (`"Sweden"`) and V-Dem's six regions (`"Sub-Saharan Africa"`) as well as codes in `countries`, and `fetchdem(region = TRUE)` adds each country's region (#10).
 * `country_search()` lists V-Dem's countries with their codes, regions and years, or finds them by name.
-* New groups for the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are listed in `?indicator_groups`.
+* An `_all` group for every index V-Dem lists with its components, such as the mid-level component indices (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are listed in `?indicator_groups`.
 * `searchdem()` searches names and tags of all indicators, and shows each index's group.
 * `cleardem()` deletes downloaded files.
 * `citation("vdemlite")` gives V-Dem's suggested citations for the dataset and measurement model, and one for the package.

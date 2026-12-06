@@ -15,8 +15,9 @@
 # and data-raw/mirror/build/versions.json (versions built) and README.md (the dataset
 # card, from dataset-card.md).
 #
-# Needs: data.table, nanoparquet, jsonlite, cli, and vdemdata at the same major
-# version as the V-Dem release (its codebook supplies names and variable types).
+# Needs: data.table, nanoparquet, jsonlite, cli, vdemdata at the same major version as
+# the V-Dem release (its codebook supplies names and variable types), and poppler's
+# pdftotext (to read the Structure of Aggregation for the groups).
 
 suppressPackageStartupMessages(library(data.table))
 
@@ -33,6 +34,9 @@ releases <- list(
     url = "https://v-dem.net/media/datasets/V-Dem-CY-FullOthers-v16_csv.zip",
     csv = "V-Dem-CY-Full+Others-v16.csv",
     doi = "https://doi.org/10.23696/vdemds26",
+    # The version's Structure of Aggregation, for the groups
+    soa = list(url = "https://www.v-dem.net/documents/73/structureofaggregation_v16.pdf",
+               sha256 = "9e9ad99859e9dc97899cceec31c2d991f5362e0f11fa6799a1a1f30e3e6f086c"),
     citation = paste(
       "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
       "David Altman, Fabio Angiolillo, Michael Bernhard, Agnes Cornell, M. Steven Fish, Linnea Fox,",
@@ -93,6 +97,15 @@ if (!file.exists(zip_path)) {
 }
 zip_sha <- sha256(zip_path)
 msg("Source:", basename(zip_path), "sha256", zip_sha)
+
+soa_path <- file.path(src_dir, paste0("structureofaggregation_", version, ".pdf"))
+if (!file.exists(soa_path)) {
+  msg("Downloading", rel$soa$url)
+  download.file(rel$soa$url, soa_path, mode = "wb", quiet = TRUE)
+}
+if (sha256(soa_path) != rel$soa$sha256) {
+  stop(basename(soa_path), " doesn't match its recorded sha256: V-Dem may have changed it")
+}
 
 csv_path <- file.path(src_dir, rel$csv)
 if (!file.exists(csv_path)) unzip(zip_path, files = rel$csv, exdir = src_dir)
@@ -254,81 +267,45 @@ codebook <- info[, .(
 setorder(codebook, path, tag)
 nanoparquet::write_parquet(codebook, file.path(out, "codebook.parquet"))
 
-# 5. Groups (from the package's lookup table; v14 Structure of Aggregation) --------
+# 5. Groups (from the version's Structure of Aggregation; see structure.R) -----------
 
-load("data-raw/lookup_tbl.rda")  # lookup_tbl (from data-raw/lookup-table.qmd), in the document's order
-lt <- as.data.table(lookup_tbl)
-lt[, row := .I]
-
-# Tags in lookup_tbl that don't match V-Dem's names. The document writes the options of
-# "HOS removal by other" as "v2exrmhsol 2 mean" (V-Dem: v2exrmhsol_2) and gives the
-# military option as 3 (it is 4); the academic freedom tag is misspelled.
-tag_fixes <- c(v2exrmhsol_2_mean = "v2exrmhsol_2", v2exrmhsol_3_mean = "v2exrmhsol_3",
-               v2exrmhsho_4_mean = "v2exrmhsol_4", v2cacadfree = "v2caacadfree")
-lt[tag %in% names(tag_fixes), tag := tag_fixes[tag]]
-
-# Group tags known not to be in V-Dem's dataset: steps in computing the Regimes of the
-# World index, and the third-party background variables (left out of the mirror).
-# Any other group tag missing from the version is an error.
+source(file.path(root, "structure.R"))
+# Tags the documents list that aren't in V-Dem's dataset: steps in computing the Regimes
+# of the World index (v14, v15). Any other tag missing from the version is an error.
 known_missing <- c("v2elfrfair_osp_leg", "v2elfrfair_osp_ex", "v2elmulpar_osp_leg",
                    "v2elmulpar_osp_ex")
-background <- lt[addl_category == "background", tag]
-
-# In lookup_tbl the level column also holds the topic names (e.g. "civic_space"),
-# which duplicate addl_category ("civic space"). Keep only the four real levels
-# under level, and each topic once, spelled with underscores.
-levels_real <- c("high_level", "mid_level", "lower_level", "indicator")
-other_levels <- setdiff(unique(na.omit(lt$level)), levels_real)
-topics <- gsub(" ", "_", unique(na.omit(lt$addl_category)))
-if (!all(other_levels %in% topics)) {
-  stop("level values that are neither levels nor topics: ",
-       paste(setdiff(other_levels, topics), collapse = ", "))
+st <- read_structure(soa_path, known = c(codebook$tag, na.omit(codebook$question), known_missing))
+unread <- st$raw[is.na(st$tag) & !grepl("^v2pa|^v2xpa", st$raw) & st$section != "1.3"]
+if (length(unread)) {
+  stop("Tags in the Structure of Aggregation that match nothing in ", version, ": ",
+       paste(unique(unread), collapse = ", "), ". Add them to tag_fixes in structure.R.")
 }
+groups <- as.data.table(structure_groups(st))
 
-# Mid-level indices (the components of the big five, such as the liberal component
-# index): lookup_tbl has no group for them, but the document lists each one's
-# components below it, down to the next index at its level or above. Left out:
-# v2x_polyarchy (listed as a mid-level part of the other big five; it has its own
-# group) and v2x_api and v2x_mpi (the two halves of v2x_polyarchy, built from its
-# components; listed one after the other, so the rule can't tell their parts apart).
-ends <- lt[level %in% c("high_level", "mid_level") | part != "part_1" |
-             !level %in% levels_real, row]
-mid <- lt[level == "mid_level" & part == "part_1" &
-            !tag %in% c(lt[level == "high_level", tag], "v2x_api", "v2x_mpi")]
-mid_groups <- rbindlist(lapply(seq_len(nrow(mid)), function(k) {
-  r <- mid$row[k]
-  end <- min(c(ends[ends > r], nrow(lt) + 1L))
-  if (end == r + 1L) stop("No components listed under mid-level index ", mid$tag[k])
-  data.table(group = paste0(mid$tag[k], "_all"), group_type = "mid_level_index",
-             tag = c(mid$tag[k], lt[row > r & row < end, tag]))
-}))
+# Topics: hand-picked sets from the package's 2024 lookup table (data-raw/lookup_tbl.rda),
+# minus the third-party background variables (left out of the mirror) and any tag the
+# version doesn't have
+load("data-raw/lookup_tbl.rda")
+topics <- as.data.table(lookup_tbl)[!is.na(addl_category) & addl_category != "background",
+                                    .(group = gsub(" ", "_", addl_category), group_type = "topic", tag)]
+topics[tag %in% names(tag_fixes), tag := tag_fixes[tag]]
+topics <- topics[tag %in% c(codebook$tag, codebook$question)]
+groups <- unique(rbind(groups, topics))
 
-groups <- unique(rbindlist(list(
-  lt[!is.na(big_5), .(group = big_5, group_type = "big_5", tag)],
-  lt[level %in% levels_real, .(group = level, group_type = "level", tag)],
-  lt[!is.na(hl_category), .(group = hl_category, group_type = "high_level_index", tag)],
-  # v2x_liberal_all in lookup_tbl holds only v2x_liberal (from the Regimes of the World
-  # part); the mid-level group replaces it
-  lt[!is.na(ll_category) & !ll_category %in% mid_groups$group,
-     .(group = ll_category, group_type = "lower_level_index", tag)],
-  mid_groups,
-  lt[!is.na(addl_category), .(group = gsub(" ", "_", addl_category), group_type = "topic", tag)]
-)))
 # A question name stands for all its options
 groups[tag %in% codebook$question, tag_type := "question"]
 groups[tag %in% codebook$tag, tag_type := "indicator"]
 missing_tags <- sort(unique(groups[is.na(tag_type), tag]))
-unexpected <- setdiff(missing_tags, c(known_missing, background))
+unexpected <- setdiff(missing_tags, known_missing)
 if (length(unexpected)) {
   stop("Group tags not in ", version, ": ", paste(unexpected, collapse = ", "),
-       ". Fix them in tag_fixes, or add them to known_missing if V-Dem dropped them.")
+       ". Fix them in tag_fixes (structure.R), or add them to known_missing if V-Dem dropped them.")
 }
-if (length(missing_tags)) {
-  msg(length(missing_tags), "group tags not in", version, "(known: RoW steps, background) left out")
-}
+if (length(missing_tags)) msg(length(missing_tags), "group tags not in", version, "(RoW steps) left out")
 groups <- groups[!is.na(tag_type)]
 setorder(groups, group_type, group, tag)
 nanoparquet::write_parquet(groups, file.path(out, "groups.parquet"))
+msg(uniqueN(groups$group), "groups")
 
 # 6. Countries ---------------------------------------------------------------------
 
@@ -383,7 +360,8 @@ manifest <- list(
     nanoparquet = as.character(packageVersion("nanoparquet")),
     data_table = as.character(packageVersion("data.table")),
     codebook = paste("vdemdata", packageVersion("vdemdata")),
-    groups = "vdemlite lookup_tbl (V-Dem Structure of Aggregation v14), with mid-level groups and tag fixes"
+    groups = paste0("V-Dem Structure of Aggregation ", version, " (", rel$soa$url,
+                    "), read by data-raw/mirror/structure.R; topics from vdemlite's lookup_tbl")
   ),
   counts = list(
     country_years = nrow(dt), countries = nrow(countries),
@@ -405,8 +383,11 @@ versions <- if (file.exists(versions_path)) {
   jsonlite::read_json(versions_path, simplifyVector = FALSE)$versions
 } else list()
 names(versions) <- vapply(versions, function(v) v$version, character(1))
+# The manifest's checksum tells the package when a version's files have been rebuilt (a
+# fix), so it replaces its cached copies
 versions[[version]] <- list(version = version, path = paste0(version, "/"),
-                            built = format(Sys.Date()))
+                            built = format(Sys.Date()),
+                            manifest_md5 = unname(tools::md5sum(file.path(out, "manifest.json"))))
 nums <- as.integer(sub("^v", "", names(versions)))
 versions <- versions[order(nums)]
 jsonlite::write_json(

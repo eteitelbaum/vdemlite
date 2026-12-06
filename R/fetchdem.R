@@ -10,17 +10,21 @@
 #' `indicators` takes V-Dem tags (`"v2x_polyarchy"`), named groups of indicators, or
 #' both. Groups follow V-Dem's structure of indices:
 #'
-#' * `"big_5"`: the five high-level democracy indices.
+#' * `"high_level"`: the five high-level democracy indices (electoral, liberal,
+#'   participatory, deliberative and egalitarian).
+#' * `"mid_level"`, `"lower_level"`, `"indicator"`: every index or indicator at that
+#'   level of the democracy indices (V-Dem's levels).
+#' * `"other_indices"`: V-Dem's other indices, such as accountability, corruption and
+#'   Regimes of the World.
 #' * `"<index>_all"`, such as `"v2x_libdem_all"`: an index and every index and
 #'   indicator that goes into it.
-#' * `"high_level"`, `"mid_level"`, `"lower_level"`, `"indicator"`: every index or
-#'   indicator at that level.
 #' * Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
 #'   `"legitimation"`, `"mass_mobilization"` (spaces work too: `"civic space"`).
 #' * A multiple-selection question, such as `"v2elsnlfc"`: all of its answer options
 #'   (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
 #'
-#' Every group is listed, with what it holds, in [indicator_groups]. [searchdem()] shows
+#' Each version's groups follow its own *Structure of Aggregation*. Every group is
+#' listed, with what it holds, in [indicator_groups]. [searchdem()] shows
 #' an index's group in its `group` column, and `searchdem("<group>")` lists a group's
 #' indicators.
 #'
@@ -119,7 +123,7 @@
 #'          start_year = 2020, countries = "SWE")
 #'
 #' # The five main democracy indices, long format
-#' big_5 <- fetchdem("big_5", wide = FALSE)
+#' dem <- fetchdem("high_level", wide = FALSE)
 #'
 #' # The liberal democracy index and its components for India
 #' fetchdem("v2x_libdem_all", countries = "IND")
@@ -239,7 +243,7 @@ name_list <- function(x, n = 5) {
 expand_indicators <- function(indicators, version) {
   if (is.null(indicators) || !length(indicators)) {
     stop("Which indicators? Give V-Dem tags such as \"v2x_polyarchy\", or a group such ",
-         "as \"big_5\". Find them with searchdem().", call. = FALSE)
+         "as \"high_level\". Find them with searchdem().", call. = FALSE)
   }
   if (!is.character(indicators) || anyNA(indicators)) {
     stop("`indicators` must be V-Dem tags or group names, such as \"v2x_polyarchy\".",
@@ -327,6 +331,12 @@ unknown_indicators <- function(unknown, version, cb, groups) {
   known <- unique(c(cb$tag, groups$group, stats::na.omit(cb$question)))
   hints <- character()
   for (u in unknown) {
+    # Groups renamed since earlier versions of the package
+    renamed <- c(big_5 = "high_level")[gsub(" +", "_", trimws(u))]
+    if (!is.na(renamed)) {
+      hints <- c(hints, sprintf('"%s" is now "%s".', u, renamed))
+      next
+    }
     close <- agrep(u, known, max.distance = 0.2, value = TRUE, ignore.case = TRUE)
     if (length(close)) {
       close <- close[order(utils::adist(u, close, ignore.case = TRUE))][seq_len(min(3, length(close)))]

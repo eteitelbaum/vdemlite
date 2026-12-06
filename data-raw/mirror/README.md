@@ -47,7 +47,13 @@ Each measure has its own file (`v2elfrfair`, `v2elfrfair_osp`, `v2elfrfair_ord`,
 
 **Left out:** third-party "Others" variables (codebook type E: Freedom House, Polity, World Bank, Maddison, and so on), whose licenses V-Dem's CC BY-SA 4.0 may not cover. V-Dem's own categorized indices (`e_v2x_*_3C/4C/5C`) are kept, and V-Dem's region codes are in `countries.parquet`.
 
-**Groups** come from the package's `lookup_tbl`, built from V-Dem's *Structure of Aggregation* v14, in the document's order. The build adds a group for each mid-level index (`v2x_liberal_all`, `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`) from the components listed under it, and corrects tags that don't match V-Dem's names (`tag_fixes`). A group tag missing from the version stops the build unless it is a known exception (`known_missing`: steps in computing the Regimes of the World index; the third-party background variables).
+**Groups** come from each version's *Structure of Aggregation* (V-Dem's "Structure of V-Dem Indices, Components, and Indicators"), which the build downloads (address and sha256 in `releases`) and `structure.R` reads with poppler's `pdftotext`:
+
+- Levels are V-Dem's terms for the five democracy indices (document section 1.1): `high_level` (the five), `mid_level`, `lower_level`, `indicator`. V-Dem's other indices (section 1.2, and from v16 the indoctrination indices in 1.4) are `other_indices`; the party-system indices (V-Party data) are left out.
+- `<index>_all` for every index listed with components: the index and everything that goes into it, down to the indicators. v14 and v15 nest sub-indices inside their index; v16 gives each sub-index its own block, so `structure.R` follows them. The five democracy indices and the electoral regime index (`v2x_elecreg`) come without their components when another index includes them; each has its own group.
+- Topics (`civic_space` and others) come from the package's 2024 `lookup_tbl`, keeping the tags the version has.
+
+The PDF's text loses underscores (`v2x polyarchy`), so tags are rejoined against the release's tags; typos in the documents are corrected in `tag_fixes` in `structure.R`, and two v14/v15 errors (swapped forced-labor and domestic-movement tags; the military option of HOS removal) by rule. A tag the build can't match, or a group tag missing from the version, stops the build unless it is a known exception (`known_missing`: steps in computing the Regimes of the World index).
 
 ## License
 

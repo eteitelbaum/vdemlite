@@ -77,7 +77,8 @@ Bank and other data.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://eteitelbaum.github.io/vdemlite/">vdemlite</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vincentarelbundock.github.io/countrycode/" class="external-link">countrycode</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="getting-the-data">Getting the data<a class="anchor" aria-label="anchor" href="#getting-the-data"></a>
 </h2>
@@ -150,11 +151,11 @@ package converts between country codes. It knows V-Dem’s numeric
 <code>country_id</code>, as the origin <code>"vdem"</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dem_gdp_cc</span> <span class="op">&lt;-</span> <span class="va">dem</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>iso3c <span class="op">=</span> <span class="fu">countrycode</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode</a></span><span class="op">(</span><span class="va">country_id</span>, origin <span class="op">=</span> <span class="st">"vdem"</span>, destination <span class="op">=</span> <span class="st">"iso3c"</span>,</span>
-<span>                                          custom_match <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"43"</span> <span class="op">=</span> <span class="st">"XKX"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>iso3c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode</a></span><span class="op">(</span><span class="va">country_id</span>, origin <span class="op">=</span> <span class="st">"vdem"</span>, destination <span class="op">=</span> <span class="st">"iso3c"</span>,</span>
+<span>                             custom_match <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"43"</span> <span class="op">=</span> <span class="st">"XKX"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="va">iso3c</span>, <span class="va">year</span>, <span class="va">gdp_pc</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iso3c"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: There was 1 warning in `mutate()`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> In argument: `iso3c = countrycode::countrycode(...)`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> In argument: `iso3c = countrycode(...)`.</span></span>
 <span><span class="co">#&gt; Caused by warning:</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some values were not matched unambiguously: 128, 139, 236</span></span>
 <span><span class="co">#&gt; To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues</span></span></code></pre></div>
@@ -169,19 +170,19 @@ below).</p>
 <div class="section level3">
 <h3 id="countryname">3. <code>countryname()</code><a class="anchor" aria-label="anchor" href="#countryname"></a>
 </h3>
-<p>countrycode’s <code>countryname()</code> reads country names, in many
+<p>countrycode’s <code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code> reads country names, in many
 spellings and languages, and converts them to codes:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dem_gdp_cn</span> <span class="op">&lt;-</span> <span class="va">dem</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>iso3c <span class="op">=</span> <span class="fu">countrycode</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">country_name</span>, destination <span class="op">=</span> <span class="st">"iso3c"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>iso3c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">country_name</span>, destination <span class="op">=</span> <span class="st">"iso3c"</span><span class="op">)</span>,</span>
 <span>         iso3c <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html" class="external-link">if_else</a></span><span class="op">(</span><span class="va">country_name</span> <span class="op">==</span> <span class="st">"Kosovo"</span>, <span class="st">"XKX"</span>, <span class="va">iso3c</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="va">iso3c</span>, <span class="va">year</span>, <span class="va">gdp_pc</span><span class="op">)</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iso3c"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: There was 1 warning in `mutate()`.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> In argument: `iso3c = countrycode::countryname(country_name, destination = "iso3c")`.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> In argument: `iso3c = countryname(country_name, destination = "iso3c")`.</span></span>
 <span><span class="co">#&gt; Caused by warning:</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some values were not matched unambiguously: Kosovo, Somaliland, Zanzibar</span></span>
 <span><span class="co">#&gt; To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues</span></span></code></pre></div>
-<p><code>countryname()</code> has no <code>custom_match</code> argument,
+<p><code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code> has no <code>custom_match</code> argument,
 so the second line uses <code><a href="https://dplyr.tidyverse.org/reference/if_else.html" class="external-link">if_else()</a></code> to give Kosovo its code.
 The warning lists the names it couldn’t convert. Because it doesn’t
 require country codes, it also works for datasets that have only country
@@ -194,8 +195,8 @@ names.</p>
 Bank and Gaza as separate units, while the World Bank reports them
 together as “West Bank and Gaza”. Joining on
 <code>country_text_id</code> gives the World Bank’s figures to the West
-Bank, <code>countrycode()</code> gives them to Gaza, and
-<code>countryname()</code> gives them to both. Check these rows if they
+Bank, <code><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode()</a></code> gives them to Gaza, and
+<code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code> gives them to both. Check these rows if they
 matter for your analysis.</p>
 <p>Otherwise, the choice depends on the codes the other dataset
 uses:</p>
@@ -208,13 +209,13 @@ other package and no conversion step.</li>
 <li>
 <strong>Other codes</strong>. When the dataset has other types of
 country codes, convert V-Dem’s <code>country_id</code> with
-<code>countrycode()</code>. Because <code>countrycode()</code> starts
+<code><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode()</a></code>. Because <code><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode()</a></code> starts
 from V-Dem’s numeric ids rather than names, the spelling of country
 names doesn’t matter.</li>
 <li>
 <strong>Country names only</strong>. When the dataset has no country
 codes, convert the names in both datasets with
-<code>countryname()</code>, and read its warnings for the names it
+<code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code>, and read its warnings for the names it
 couldn’t convert.</li>
 </ul>
 <p>Whichever you use, be sure to look at the countries left without a
@@ -298,12 +299,12 @@ ISO’s three-letter codes. Many datasets use other codes, such as the
 Correlates of War’s numbers, Gleditsch and Ward’s, or ISO’s two-letter
 codes, or just country names. The countrycode package handles all of
 these, which makes it the more general solution.</p>
-<p><code>countrycode()</code> converts V-Dem’s <code>country_id</code>
+<p><code><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode()</a></code> converts V-Dem’s <code>country_id</code>
 to any of the codes it knows (see <code><a href="https://rdrr.io/pkg/countrycode/man/codelist.html" class="external-link">?countrycode::codelist</a></code>),
 for example the Correlates of War’s:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/country_search.html">country_search</a></span><span class="op">(</span><span class="st">"korea"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cown <span class="op">=</span> <span class="fu">countrycode</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode</a></span><span class="op">(</span><span class="va">country_id</span>, origin <span class="op">=</span> <span class="st">"vdem"</span>, destination <span class="op">=</span> <span class="st">"cown"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cown <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countrycode.html" class="external-link">countrycode</a></span><span class="op">(</span><span class="va">country_id</span>, origin <span class="op">=</span> <span class="st">"vdem"</span>, destination <span class="op">=</span> <span class="st">"cown"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
 <span><span class="co">#&gt;   country_name country_text_id country_id region         first_year last_year  cown</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
@@ -312,15 +313,15 @@ for example the Correlates of War’s:</p>
 <p>Add the code the other dataset uses to <code>dem</code> this way, and
 join on it and the year.</p>
 <p>If the other dataset has only country names, convert the names on
-both sides to the same code with <code>countryname()</code>, and join on
+both sides to the same code with <code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code>, and join on
 that:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dem</span><span class="op">$</span><span class="va">iso3c</span> <span class="op">&lt;-</span> <span class="fu">countrycode</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">dem</span><span class="op">$</span><span class="va">country_name</span>, <span class="st">"iso3c"</span><span class="op">)</span></span>
-<span><span class="va">other</span><span class="op">$</span><span class="va">iso3c</span> <span class="op">&lt;-</span> <span class="fu">countrycode</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">other</span><span class="op">$</span><span class="va">country</span>, <span class="st">"iso3c"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dem</span><span class="op">$</span><span class="va">iso3c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">dem</span><span class="op">$</span><span class="va">country_name</span>, <span class="st">"iso3c"</span><span class="op">)</span></span>
+<span><span class="va">other</span><span class="op">$</span><span class="va">iso3c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname</a></span><span class="op">(</span><span class="va">other</span><span class="op">$</span><span class="va">country</span>, <span class="st">"iso3c"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">dem</span>, <span class="va">other</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iso3c"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Joining on names directly, without converting them, would miss
 countries that the two datasets spell differently, such as “Côte
-d’Ivoire” and “Ivory Coast”. <code>countryname()</code> recognizes
+d’Ivoire” and “Ivory Coast”. <code><a href="https://rdrr.io/pkg/countrycode/man/countryname.html" class="external-link">countryname()</a></code> recognizes
 different spellings by matching patterns, but it does not recognize
 every country name. Its warnings list the names it couldn’t convert,
 which you then code by hand, as in the Kosovo example above.</p>

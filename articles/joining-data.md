@@ -14,6 +14,7 @@ article shows how to do this with World Bank and other data.
 library(vdemlite)
 library(dplyr)
 library(ggplot2)
+library(countrycode)
 ```
 
 ## Getting the data
@@ -97,11 +98,11 @@ package converts between country codes. It knows V-Dem’s numeric
 ``` r
 
 dem_gdp_cc <- dem |>
-  mutate(iso3c = countrycode::countrycode(country_id, origin = "vdem", destination = "iso3c",
-                                          custom_match = c("43" = "XKX"))) |>
+  mutate(iso3c = countrycode(country_id, origin = "vdem", destination = "iso3c",
+                             custom_match = c("43" = "XKX"))) |>
   left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
 #> Warning: There was 1 warning in `mutate()`.
-#> ℹ In argument: `iso3c = countrycode::countrycode(...)`.
+#> ℹ In argument: `iso3c = countrycode(...)`.
 #> Caused by warning:
 #> ! Some values were not matched unambiguously: 128, 139, 236
 #> To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues
@@ -116,23 +117,26 @@ West Bank without a code (see below).
 
 ### 3. `countryname()`
 
-countrycode’s `countryname()` reads country names, in many spellings and
-languages, and converts them to codes:
+countrycode’s
+[`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html)
+reads country names, in many spellings and languages, and converts them
+to codes:
 
 ``` r
 
 dem_gdp_cn <- dem |>
-  mutate(iso3c = countrycode::countryname(country_name, destination = "iso3c"),
+  mutate(iso3c = countryname(country_name, destination = "iso3c"),
          iso3c = if_else(country_name == "Kosovo", "XKX", iso3c)) |>
   left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
 #> Warning: There was 1 warning in `mutate()`.
-#> ℹ In argument: `iso3c = countrycode::countryname(country_name, destination = "iso3c")`.
+#> ℹ In argument: `iso3c = countryname(country_name, destination = "iso3c")`.
 #> Caused by warning:
 #> ! Some values were not matched unambiguously: Kosovo, Somaliland, Zanzibar
 #> To fix unmatched values, please use the `custom_match` argument. If you think the default matching rules should be improved, please file an issue at https://github.com/vincentarelbundock/countrycode/issues
 ```
 
-`countryname()` has no `custom_match` argument, so the second line uses
+[`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html)
+has no `custom_match` argument, so the second line uses
 [`if_else()`](https://dplyr.tidyverse.org/reference/if_else.html) to
 give Kosovo its code. The warning lists the names it couldn’t convert.
 Because it doesn’t require country codes, it also works for datasets
@@ -143,9 +147,11 @@ that have only country names.
 The three joins agree for every country but one. V-Dem codes the West
 Bank and Gaza as separate units, while the World Bank reports them
 together as “West Bank and Gaza”. Joining on `country_text_id` gives the
-World Bank’s figures to the West Bank, `countrycode()` gives them to
-Gaza, and `countryname()` gives them to both. Check these rows if they
-matter for your analysis.
+World Bank’s figures to the West Bank,
+[`countrycode()`](https://rdrr.io/pkg/countrycode/man/countrycode.html)
+gives them to Gaza, and
+[`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html)
+gives them to both. Check these rows if they matter for your analysis.
 
 Otherwise, the choice depends on the codes the other dataset uses:
 
@@ -154,12 +160,16 @@ Otherwise, the choice depends on the codes the other dataset uses:
   It is the simplest method, involving no other package and no
   conversion step.
 - **Other codes**. When the dataset has other types of country codes,
-  convert V-Dem’s `country_id` with `countrycode()`. Because
-  `countrycode()` starts from V-Dem’s numeric ids rather than names, the
-  spelling of country names doesn’t matter.
+  convert V-Dem’s `country_id` with
+  [`countrycode()`](https://rdrr.io/pkg/countrycode/man/countrycode.html).
+  Because
+  [`countrycode()`](https://rdrr.io/pkg/countrycode/man/countrycode.html)
+  starts from V-Dem’s numeric ids rather than names, the spelling of
+  country names doesn’t matter.
 - **Country names only**. When the dataset has no country codes, convert
-  the names in both datasets with `countryname()`, and read its warnings
-  for the names it couldn’t convert.
+  the names in both datasets with
+  [`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html),
+  and read its warnings for the names it couldn’t convert.
 
 Whichever you use, be sure to look at the countries left without a match
 (more below).
@@ -242,15 +252,15 @@ Correlates of War’s numbers, Gleditsch and Ward’s, or ISO’s two-letter
 codes, or just country names. The countrycode package handles all of
 these, which makes it the more general solution.
 
-`countrycode()` converts V-Dem’s `country_id` to any of the codes it
-knows (see
+[`countrycode()`](https://rdrr.io/pkg/countrycode/man/countrycode.html)
+converts V-Dem’s `country_id` to any of the codes it knows (see
 [`?countrycode::codelist`](https://rdrr.io/pkg/countrycode/man/codelist.html)),
 for example the Correlates of War’s:
 
 ``` r
 
 country_search("korea") |>
-  mutate(cown = countrycode::countrycode(country_id, origin = "vdem", destination = "cown"))
+  mutate(cown = countrycode(country_id, origin = "vdem", destination = "cown"))
 #> # A tibble: 2 × 7
 #>   country_name country_text_id country_id region         first_year last_year  cown
 #>   <chr>        <chr>                <int> <fct>               <int>     <int> <dbl>
@@ -262,21 +272,24 @@ Add the code the other dataset uses to `dem` this way, and join on it
 and the year.
 
 If the other dataset has only country names, convert the names on both
-sides to the same code with `countryname()`, and join on that:
+sides to the same code with
+[`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html),
+and join on that:
 
 ``` r
 
-dem$iso3c <- countrycode::countryname(dem$country_name, "iso3c")
-other$iso3c <- countrycode::countryname(other$country, "iso3c")
+dem$iso3c <- countryname(dem$country_name, "iso3c")
+other$iso3c <- countryname(other$country, "iso3c")
 left_join(dem, other, by = c("iso3c", "year"))
 ```
 
 Joining on names directly, without converting them, would miss countries
 that the two datasets spell differently, such as “Côte d’Ivoire” and
-“Ivory Coast”. `countryname()` recognizes different spellings by
-matching patterns, but it does not recognize every country name. Its
-warnings list the names it couldn’t convert, which you then code by
-hand, as in the Kosovo example above.
+“Ivory Coast”.
+[`countryname()`](https://rdrr.io/pkg/countrycode/man/countryname.html)
+recognizes different spellings by matching patterns, but it does not
+recognize every country name. Its warnings list the names it couldn’t
+convert, which you then code by hand, as in the Kosovo example above.
 
 ## Where to get other variables
 

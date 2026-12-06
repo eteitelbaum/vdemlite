@@ -7,7 +7,7 @@
 ## Test environments
 
 * Local: macOS, R 4.6.1
-* GitHub Actions: macOS (R release), Windows (R release), Ubuntu (R devel, release and oldrel-1)
+* GitHub Actions: macOS (R release), Windows (R release), Ubuntu (R devel, release, oldrel-1 and 4.3, the minimum)
 * win-builder: R devel
 
 ## Internet resources

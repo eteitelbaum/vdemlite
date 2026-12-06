@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 options(width = 100)
 ```
 
-`vdemlite` gives you V-Dem's own indicators. The V-Dem dataset also carries about 70 variables from other sources, such as Freedom House scores, GDP, population and oil income, but `vdemlite` leaves them out: their licenses vary, and several of them stop years before V-Dem's own data do. The original sources are usually more up to date anyway. So get those variables from their source and join them to V-Dem's data by country and year. This article shows how, with GDP per capita from the World Bank.
+Researchers may want to merge other data with the V-Dem indicators in `vdemlite`. The full V-Dem dataset includes about 70 variables from other sources, such as Freedom House scores, GDP, population and oil income, but `vdemlite` leaves them out in the interest of keeping things "lite". The original sources are usually more up to date than what is provided by V-Dem anyway, and users can easily get those variables from their source and join them to V-Dem's data by country and year. This demonstrates how to do this with GDP per capita from the World Bank.
 
 ```{r, message = FALSE}
 library(vdemlite)
@@ -18,7 +18,7 @@ library(dplyr)
 library(ggplot2)
 ```
 
-# World Bank data
+# Getting the data
 
 Fetch the V-Dem indicators you need, here the electoral democracy index since 2000, with each country's region for the plot below:
 
@@ -26,14 +26,22 @@ Fetch the V-Dem indicators you need, here the electoral democracy index since 20
 dem <- fetchdem("v2x_polyarchy", start_year = 2000, region = TRUE)
 ```
 
-Then get the World Bank indicator. The [WDI](https://vincentarelbundock.github.io/WDI/) package downloads World Bank data by the indicator's code, here `NY.GDP.PCAP.KD`, GDP per capita in constant US dollars. Naming the code gives the column a shorter name:
+Then get the World Bank indicator. The [WDI](https://vincentarelbundock.github.io/WDI/) package downloads World Bank data by the indicator's code, here `NY.GDP.PCAP.KD`, GDP per capita in constant US dollars. Renaming the variable gives the column a shorter and more readable name:
 
 ```{r}
 gdp <- WDI::WDI(indicator = c(gdp_pc = "NY.GDP.PCAP.KD"), start = 2000)
 head(gdp)
 ```
 
-The World Bank identifies countries by their ISO 3166 three-letter codes, in `iso3c`. V-Dem's `country_text_id` uses the same codes for every current country except Palestine (see below), so you can join on it directly:
+The [wbstats](https://gshs-ornl.github.io/wbstats/) package works too: `wbstats::wb_data(c(gdp_pc = "NY.GDP.PCAP.KD"), start_date = 2000)`. It names the year column `date` instead of `year`.
+
+# Three ways to join
+
+The World Bank identifies countries by their ISO 3166 three-letter codes, in `iso3c`. To join, V-Dem's data need the same codes. There are three ways to get them.
+
+## 1. V-Dem's own codes
+
+V-Dem's `country_text_id` uses ISO's codes for every current country except Palestine (below), so you can join on it directly, with no other package:
 
 ```{r}
 dem_gdp <- dem |>
@@ -44,7 +52,52 @@ dem_gdp
 
 `left_join()` keeps every V-Dem country-year and gives `NA` to those without World Bank figures. The World Bank's regional and income groups, such as "Sub-Saharan Africa", have no match in V-Dem's data and drop out.
 
-Now the two can be used together, for example to plot democracy against income:
+## 2. `countrycode()`
+
+The [countrycode](https://vincentarelbundock.github.io/countrycode/) package converts between country codes. It knows V-Dem's numeric `country_id`, as the origin `"vdem"`:
+
+```{r}
+dem_gdp_cc <- dem |>
+  mutate(iso3c = countrycode::countrycode(country_id, origin = "vdem", destination = "iso3c",
+                                          custom_match = c("43" = "XKX"))) |>
+  left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
+```
+
+Kosovo (V-Dem's country 43) has no official ISO code, so `custom_match` gives it `XKX`, the code the World Bank and V-Dem both use. The warning lists the countries left without a code: the West Bank (128), Somaliland (139) and Zanzibar (236).
+
+## 3. `countryname()`
+
+countrycode's `countryname()` reads country names, in many spellings and languages, and converts them to codes:
+
+```{r}
+dem_gdp_cn <- dem |>
+  mutate(iso3c = countrycode::countryname(country_name, destination = "iso3c"),
+         iso3c = if_else(country_name == "Kosovo", "XKX", iso3c)) |>
+  left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
+```
+
+`countryname()` has no `custom_match`, so the second line gives Kosovo its code. The warning lists the names it couldn't convert. Because it doesn't need any codes at all, it also works for datasets that have only country names.
+
+## How they differ: Palestine
+
+The three joins give the same result for every country but Palestine. V-Dem codes the West Bank and Gaza separately, while ISO and the World Bank have one entry for both, "West Bank and Gaza", under `PSE`. Each join gives that entry's figures to a different place:
+
+```{r}
+bind_rows("country_text_id" = dem_gdp, "countrycode()" = dem_gdp_cc,
+          "countryname()" = dem_gdp_cn, .id = "join") |>
+  filter(grepl("Palestine", country_name), year == 2024) |>
+  select(join, country_name, gdp_pc)
+```
+
+- **`country_text_id`**: V-Dem gives `PSE` to the West Bank and its own code, `PSG`, to Gaza. The West Bank gets the World Bank's figures and Gaza gets none.
+- **`countrycode()`**: the other way round. Gaza gets the figures and the West Bank gets none.
+- **`countryname()`**: reads every V-Dem name with "Palestine" in it as `PSE`, so both get the same figures.
+
+None of these is right in general. The World Bank's figures describe both territories together, so giving them to both is often the most defensible, but it counts one World Bank observation twice. Whichever join you use, check which way it has decided this for you.
+
+## Using the joined data
+
+Whichever join you choose, the result is ready to analyze. For example, democracy against income:
 
 ```{r, fig.height = 4.5, fig.width = 7, warning = FALSE}
 dem_gdp |>
@@ -59,18 +112,9 @@ dem_gdp |>
   theme_minimal()
 ```
 
-The [wbstats](https://gshs-ornl.github.io/wbstats/) package works too. It names the year column `date`, so join on that instead:
-
-```r
-gdp <- wbstats::wb_data(c(gdp_pc = "NY.GDP.PCAP.KD"), start_date = 2000)
-dem |>
-  left_join(select(gdp, iso3c, date, gdp_pc),
-            by = c("country_text_id" = "iso3c", "year" = "date"))
-```
-
 # Countries without a match
 
-Some country-years get no World Bank figures:
+Apart from Palestine, some country-years get no World Bank figures with any of the joins:
 
 ```{r}
 dem_gdp |>
@@ -81,25 +125,31 @@ dem_gdp |>
 There are a few reasons:
 
 - **The World Bank doesn't cover the country.** V-Dem codes some places the World Bank doesn't list separately: Taiwan, Somaliland and Zanzibar (which the World Bank counts as part of Somalia and Tanzania).
-- **The World Bank has no figure for those years.** For countries such as North Korea, Eritrea and South Sudan, and for some years of war or crisis, the World Bank has no GDP estimate. Other indicators have other gaps.
-- **Palestine.** V-Dem codes the West Bank (`PSE`) and Gaza (`PSG`) separately, while the World Bank has one entry, "West Bank and Gaza", under `PSE`. Joining on `country_text_id` therefore gives the World Bank's figures to the West Bank and none to Gaza. Whether to give Gaza the same figures depends on your analysis.
-- **Historical countries.** V-Dem covers states that no longer exist, such as the German Democratic Republic (`DDR`) and the Republic of Vietnam (`VDR`), under codes of its own. They have no ISO code, so they drop out of any join on ISO codes. This matters only for years before 1991.
+- **The World Bank has no figure for those years.** For countries such as North Korea, Eritrea and South Sudan, and for some years of war or crisis, the World Bank has no GDP estimate. Other indicators have other gaps. The World Bank's figures for Kosovo, for example, start in 2008.
+- **Historical countries.** V-Dem covers states that no longer exist, such as the German Democratic Republic and the Republic of Vietnam. They have no ISO code, so they drop out of any join on ISO codes. This matters only for years before 1991.
 
-Kosovo is not an exception: it has no official ISO code, but V-Dem and the World Bank both use `XKX`. The World Bank's GDP figures for Kosovo start in 2008.
+# Other datasets
 
-# Other country codes
+Joining on `country_text_id` is the simplest way for the World Bank, but it works only for data that use ISO's three-letter codes. Many datasets use other codes, such as the Correlates of War's numbers, Gleditsch and Ward's, or ISO's two-letter codes, or just country names. The countrycode package handles all of these, which makes it the more general solution.
 
-Many datasets use other codes: the Correlates of War's numbers, Gleditsch and Ward's, ISO's two-letter codes, or just country names. The [countrycode](https://vincentarelbundock.github.io/countrycode/) package converts V-Dem's numeric `country_id` to any of them. Give it `"vdem"` as the origin:
+`countrycode()` converts V-Dem's `country_id` to any of the codes it knows (see `?countrycode::codelist`), for example the Correlates of War's:
 
 ```{r}
 country_search("korea") |>
-  mutate(cown = countrycode::countrycode(country_id, "vdem", "cown"),
-         iso2c = countrycode::countrycode(country_id, "vdem", "iso2c"))
+  mutate(cown = countrycode::countrycode(country_id, origin = "vdem", destination = "cown"))
 ```
 
-Add the code you need to `dem` the same way, and join on it and the year. `countrycode()` warns about countries that have no code in the scheme you asked for, such as historical states in ISO codes.
+Add the code the other dataset uses to `dem` this way, and join on it and the year.
 
-Note that for ISO three-letter codes, `countrycode()` gives `PSE` to Gaza rather than to the West Bank, the opposite of V-Dem's `country_text_id`. For World Bank data, joining on `country_text_id` as above is simpler.
+If the other dataset has only country names, convert the names on both sides to the same code with `countryname()`, and join on that:
+
+```r
+dem$iso3c <- countrycode::countryname(dem$country_name, "iso3c")
+other$iso3c <- countrycode::countryname(other$country, "iso3c")
+left_join(dem, other, by = c("iso3c", "year"))
+```
+
+Joining on names directly, without converting them, would miss countries that the two datasets spell differently, such as "Côte d'Ivoire" and "Ivory Coast". Because `countryname()` matches names by patterns, read its warnings: they list the names it couldn't convert, such as Kosovo, which you then code by hand as above.
 
 # Where to get other variables
 

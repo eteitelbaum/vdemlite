@@ -62,7 +62,8 @@ kept, as 100% missing; a country V-Dem doesn't cover in those years is
 left out.
 
 For a formatted table, pass the result to `gt::gt()` or
-`DT::datatable()` (these need the gt or DT package).
+[`DT::datatable()`](https://rdrr.io/pkg/DT/man/datatable.html) (these
+need the gt or DT package).
 
 ## Examples
 

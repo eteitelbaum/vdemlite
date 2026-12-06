@@ -249,8 +249,17 @@ row is one variable, with:
 - `first_year`, `last_year` and `countries`: its coverage.
 
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-with no search lists every variable; `View(searchdem())` opens them in
-RStudio’s or Positron’s data viewer, where you can sort and filter.
+with no search lists every variable. To browse them in a table with a
+search box, use `View(searchdem())` in RStudio or Positron, or the
+[DT](https://rstudio.github.io/DT/) package, which also works in Quarto
+and R Markdown documents. Here is every variable, made with DT:
+
+``` r
+
+searchdem() |>
+  select(tag, name, description) |>
+  DT::datatable(rownames = FALSE)
+```
 
 ## Groups of indicators
 
@@ -396,7 +405,7 @@ ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name, fill = coun
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-17-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-18-1.png)
 
 The bands, however, are not 95% confidence intervals and may not be the
 right tool for direct comparisons between countries such as “is Poland
@@ -419,7 +428,7 @@ ggplot(dem, aes(x = v2x_libdem, xmin = lower, xmax = upper,
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-18-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-19-1.png)
 
 Note that the ± 1.96 SD interval assumes the posterior is roughly
 normal, and for an index near 0 or 1 it can run past the end of the
@@ -476,7 +485,7 @@ summarizedem("v2x_polyarchy", start_year = 2000,
 
 Missing years are counted against the years V-Dem covers each country.
 For a formatted table, pass the result to `gt::gt()` or
-`DT::datatable()`.
+[`DT::datatable()`](https://rdrr.io/pkg/DT/man/datatable.html).
 
 ## V-Dem versions and downloaded files
 

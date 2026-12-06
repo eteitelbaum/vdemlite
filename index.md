@@ -111,8 +111,13 @@ components. To fetch everything you found, pass the tags to
 
 Printed tables cut the descriptions short. To read them in full, pull
 them out with dplyr: `searchdem("protest") |> pull(description)`. To
-browse every indicator in a table you can sort and filter, use
-`View(searchdem())` in RStudio or Positron.
+browse every indicator in a table with a search box, use
+`View(searchdem())` in RStudio or Positron, or
+`DT::datatable(searchdem())` (needs the
+[DT](https://rstudio.github.io/DT/) package), which also works in Quarto
+and R Markdown documents. The [Get
+started](https://eteitelbaum.github.io/vdemlite/articles/vdemlite.html)
+article has a searchable table of every variable.
 
 ## Groups of indicators
 

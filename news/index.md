@@ -23,7 +23,7 @@ downloaded once.
   [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
   return data frames, not gt tables. For an interactive table use
   [`View()`](https://rdrr.io/r/utils/View.html), `gt::gt()` or
-  `DT::datatable()`.
+  [`DT::datatable()`](https://rdrr.io/pkg/DT/man/datatable.html).
 - Groups follow V-Dem’s *Structure of Aggregation*, using its terms.
   `"high_level"` is now the five democracy indices and replaces
   `"big_5"`; it used to include V-Dem’s other indices too, which are now

@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 options(width = 100)
 ```
 
-`vdemlite` gives you V-Dem's own indicators. The V-Dem dataset also carries about 200 variables from other sources, such as GDP, population and oil income, but `vdemlite` leaves them out: their licenses vary, and several of them stop years before V-Dem's own data do. The original sources are usually more up to date anyway. So get those variables from their source and join them to V-Dem's data by country and year. This article shows how, with GDP per capita from the World Bank.
+`vdemlite` gives you V-Dem's own indicators. The V-Dem dataset also carries about 70 variables from other sources, such as Freedom House scores, GDP, population and oil income, but `vdemlite` leaves them out: their licenses vary, and several of them stop years before V-Dem's own data do. The original sources are usually more up to date anyway. So get those variables from their source and join them to V-Dem's data by country and year. This article shows how, with GDP per capita from the World Bank.
 
 ```{r, message = FALSE}
 library(vdemlite)
@@ -103,7 +103,7 @@ Note that for ISO three-letter codes, `countrycode()` gives `PSE` to Gaza rather
 
 # Where to get other variables
 
-The variables V-Dem carries from other sources are listed in the "Others" section of the [V-Dem Codebook](https://www.v-dem.net/data/the-v-dem-dataset/), with their original sources. Some places to get them directly:
+In V-Dem's data, the variables from other sources are those whose tags start with `e_`, apart from V-Dem's own indices grouped into categories (such as `e_v2x_polyarchy_3C`). The [V-Dem Codebook](https://www.v-dem.net/data/the-v-dem-dataset/) gives the original source of each. Some places to get them directly:
 
 - **GDP, population, education, health, urbanization**: the World Bank's [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators), with WDI or wbstats as above. Search for an indicator's code with `WDI::WDIsearch("gdp per capita")`.
 - **GDP over the long run**: the [Maddison Project Database](https://www.rug.nl/ggdc/historicaldevelopment/maddison/), which goes back centuries and uses ISO three-letter codes.

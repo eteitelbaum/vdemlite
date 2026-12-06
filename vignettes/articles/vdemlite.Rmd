@@ -87,6 +87,8 @@ dem |>
 
 The `region` column is a factor, so tables and plots list the regions in V-Dem's order rather than alphabetically.
 
+To add data from other sources, such as GDP or population, see [Joining other data](joining-data.html).
+
 # Finding indicators
 
 `searchdem()` searches the tags, names and descriptions of all indicators, ignoring case:

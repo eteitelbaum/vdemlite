@@ -201,8 +201,7 @@ variables has “protest” in its name:
 
 ``` r
 
-protest <- searchdem("protest")
-protest
+searchdem("protest")
 #> # A tibble: 10 × 8
 #>    tag             name                    description versions group first_year last_year countries
 #>    <chr>           <chr>                   <chr>       <chr>    <chr>      <int>     <int>     <int>
@@ -218,25 +217,32 @@ protest
 #> 10 v2smorgtypes    Types of organization … Which kind… 10 opti… NA          2000      2025       179
 ```
 
-Printed tables cut the descriptions short. To read them in full:
+Printed tables cut the descriptions short. To read them in full, pull
+them out:
 
 ``` r
 
-writeLines(paste0(protest$tag, ": ", protest$description)[1:4])
-#> v2caassemb: How far authorities allow and protect peaceful public gatherings and protests in practice, rather than banning or violently suppressing them; higher means greater respect.
-#> v2caautmob: How often and how large mass protests, rallies or strikes supporting autocratic rulers or undermining democratic institutions were in a year; higher means more and bigger events.
-#> v2caconmob: Whether protests, strikes and rallies occurred mainly in the capital or across other cities; higher means events were less concentrated in the capital.
-#> v2cademmob: How often and how large mass protests, strikes or sit-ins supporting democratic institutions and civil liberties were in a year; higher means more frequent, larger events.
+searchdem("protest") |> pull(description)
+#>  [1] "How far authorities allow and protect peaceful public gatherings and protests in practice, rather than banning or violently suppressing them; higher means greater respect."       
+#>  [2] "How often and how large mass protests, rallies or strikes supporting autocratic rulers or undermining democratic institutions were in a year; higher means more and bigger events."
+#>  [3] "Whether protests, strikes and rallies occurred mainly in the capital or across other cities; higher means events were less concentrated in the capital."                           
+#>  [4] "How often and how large mass protests, strikes or sit-ins supporting democratic institutions and civil liberties were in a year; higher means more frequent, larger events."       
+#>  [5] "How often and how large mass protests, strikes, sit-ins and state-organized rallies were in a year; higher means more frequent, larger mobilization."                              
+#>  [6] "Whether a national state of emergency or martial law was in force during the year, and its cause: disaster, terrorism, war, protest or other."                                     
+#>  [7] "How much school political-education subjects teach citizens' political rights and duties, such as voting, protest, unions and equal protection; higher means deeper coverage."     
+#>  [8] "How often ordinary citizens rely on social media platforms to coordinate protests, rallies or other in-person political activity; higher means more frequent use."                 
+#>  [9] "How frequently domestic political elites rely on social media platforms to mobilize real-world political activity like protests or rallies; higher means more frequent use."       
+#> [10] "Which kinds of real-world political activity, such as protests, strikes, voting, riots or violence, people most often organize through social media."
 ```
 
 The search can be a regular expression, such as `"corrupt|bribe"`. Each
 row is one variable, with:
 
 - `description`: a sentence on what it measures and which way is higher.
-  The descriptions were written drafted with an AI model (Claude) based
-  on the V-Dem Codebook and checked aginst the original codebook entry.
-  See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for
-  the exact question wording and response scale;
+  The descriptions were drafted with an AI model (Claude) based on the
+  V-Dem Codebook and checked against the original codebook entry. See
+  the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the
+  exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its
   components;

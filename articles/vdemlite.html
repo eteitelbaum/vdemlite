@@ -223,8 +223,7 @@ all indicators, ignoring case:</p>
 concept that isn’t in V-Dem’s name for a variable. For example, none of
 these variables has “protest” in its name:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">protest</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"protest"</span><span class="op">)</span></span>
-<span><span class="va">protest</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"protest"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 8</span></span></span>
 <span><span class="co">#&gt;    tag             name                    description versions group first_year last_year countries</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
@@ -238,21 +237,28 @@ these variables has “protest” in its name:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> v2smorgavgact   Average people’s use o… How often … osp, or… <span style="color: #BB0000;">NA</span>          <span style="text-decoration: underline;">2</span>000      <span style="text-decoration: underline;">2</span>025       179</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> v2smorgelitact  Elites’ use of social … How freque… osp, or… <span style="color: #BB0000;">NA</span>          <span style="text-decoration: underline;">2</span>000      <span style="text-decoration: underline;">2</span>025       179</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> v2smorgtypes    Types of organization … Which kind… 10 opti… <span style="color: #BB0000;">NA</span>          <span style="text-decoration: underline;">2</span>000      <span style="text-decoration: underline;">2</span>025       179</span></span></code></pre></div>
-<p>Printed tables cut the descriptions short. To read them in full:</p>
+<p>Printed tables cut the descriptions short. To read them in full, pull
+them out:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">protest</span><span class="op">$</span><span class="va">tag</span>, <span class="st">": "</span>, <span class="va">protest</span><span class="op">$</span><span class="va">description</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; v2caassemb: How far authorities allow and protect peaceful public gatherings and protests in practice, rather than banning or violently suppressing them; higher means greater respect.</span></span>
-<span><span class="co">#&gt; v2caautmob: How often and how large mass protests, rallies or strikes supporting autocratic rulers or undermining democratic institutions were in a year; higher means more and bigger events.</span></span>
-<span><span class="co">#&gt; v2caconmob: Whether protests, strikes and rallies occurred mainly in the capital or across other cities; higher means events were less concentrated in the capital.</span></span>
-<span><span class="co">#&gt; v2cademmob: How often and how large mass protests, strikes or sit-ins supporting democratic institutions and civil liberties were in a year; higher means more frequent, larger events.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"protest"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html" class="external-link">pull</a></span><span class="op">(</span><span class="va">description</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "How far authorities allow and protect peaceful public gatherings and protests in practice, rather than banning or violently suppressing them; higher means greater respect."       </span></span>
+<span><span class="co">#&gt;  [2] "How often and how large mass protests, rallies or strikes supporting autocratic rulers or undermining democratic institutions were in a year; higher means more and bigger events."</span></span>
+<span><span class="co">#&gt;  [3] "Whether protests, strikes and rallies occurred mainly in the capital or across other cities; higher means events were less concentrated in the capital."                           </span></span>
+<span><span class="co">#&gt;  [4] "How often and how large mass protests, strikes or sit-ins supporting democratic institutions and civil liberties were in a year; higher means more frequent, larger events."       </span></span>
+<span><span class="co">#&gt;  [5] "How often and how large mass protests, strikes, sit-ins and state-organized rallies were in a year; higher means more frequent, larger mobilization."                              </span></span>
+<span><span class="co">#&gt;  [6] "Whether a national state of emergency or martial law was in force during the year, and its cause: disaster, terrorism, war, protest or other."                                     </span></span>
+<span><span class="co">#&gt;  [7] "How much school political-education subjects teach citizens' political rights and duties, such as voting, protest, unions and equal protection; higher means deeper coverage."     </span></span>
+<span><span class="co">#&gt;  [8] "How often ordinary citizens rely on social media platforms to coordinate protests, rallies or other in-person political activity; higher means more frequent use."                 </span></span>
+<span><span class="co">#&gt;  [9] "How frequently domestic political elites rely on social media platforms to mobilize real-world political activity like protests or rallies; higher means more frequent use."       </span></span>
+<span><span class="co">#&gt; [10] "Which kinds of real-world political activity, such as protests, strikes, voting, riots or violence, people most often organize through social media."</span></span></code></pre></div>
 <p>The search can be a regular expression, such as
 <code>"corrupt|bribe"</code>. Each row is one variable, with:</p>
 <ul>
 <li>
 <code>description</code>: a sentence on what it measures and which
-way is higher. The descriptions were written drafted with an AI model
-(Claude) based on the V-Dem Codebook and checked aginst the original
-codebook entry. See the <a href="https://www.v-dem.net/data/the-v-dem-dataset/" class="external-link">codebook</a> for
+way is higher. The descriptions were drafted with an AI model (Claude)
+based on the V-Dem Codebook and checked against the original codebook
+entry. See the <a href="https://www.v-dem.net/data/the-v-dem-dataset/" class="external-link">codebook</a> for
 the exact question wording and response scale;</li>
 <li>
 <code>versions</code>: its other versions (see below);</li>

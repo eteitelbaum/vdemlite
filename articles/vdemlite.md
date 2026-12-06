@@ -171,6 +171,10 @@ dem |>
 The `region` column is a factor, so tables and plots list the regions in
 V-Dem’s order rather than alphabetically.
 
+To add data from other sources, such as GDP or population, see [Joining
+other
+data](https://eteitelbaum.github.io/vdemlite/articles/joining-data.md).
+
 ## Finding indicators
 
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)

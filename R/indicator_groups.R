@@ -38,6 +38,7 @@
 #' | `academic_space` | Topic: academic space | 9 |
 #' | `citizen_engagement` | Topic: citizen engagement | 4 |
 #' | `civic_space` | Topic: civic space | 10 |
+#' | `indoctrination` | V-Dem's indoctrination indices and the questions they're built from | 38 |
 #' | `legitimation` | Topic: legitimation | 9 |
 #' | `mass_mobilization` | Topic: mass mobilization | 4 |
 #'

@@ -22,14 +22,14 @@ tag_fixes <- c(
 read_structure <- function(pdf, known) {
   known <- c(known, names(tag_fixes))
   txt <- system2("pdftotext", c("-layout", shQuote(pdf), "-"), stdout = TRUE)
-  section <- NA_character_
+  section <- title <- NA_character_
   rows <- list()
   i <- 0L
   while (i < length(txt)) {
     i <- i + 1L
     l <- gsub("\f", "", txt[i], fixed = TRUE)
-    h <- regmatches(l, regexec("^\\s*(1\\.[1-9])\\s+[A-Z]", l))[[1]]
-    if (length(h)) { section <- h[2]; next }
+    h <- regmatches(l, regexec("^\\s*(1\\.[1-9])\\s+([A-Z].*?)\\s*$", l, perl = TRUE))[[1]]
+    if (length(h)) { section <- h[2]; title <- h[3]; next }
     if (is.na(section)) next
     # The tag: the last run of word tokens starting with v2/v3/e_, before an optional
     # uniqueness score
@@ -51,7 +51,7 @@ read_structure <- function(pdf, known) {
     }
     if (!is.na(tag) && tag %in% names(tag_fixes)) tag <- tag_fixes[[tag]]
     rows[[length(rows) + 1L]] <- data.frame(
-      section = section, line = i, indent = nchar(m[2]), name = trimws(m[3]),
+      section = section, section_title = title, line = i, indent = nchar(m[2]), name = trimws(m[3]),
       raw = raw, tag = tag
     )
   }
@@ -91,13 +91,14 @@ read_structure <- function(pdf, known) {
 }
 
 # Groups from a version's structure (read_structure()): a data frame of group,
-# group_type and tag.
+# group_type (level, other_indices, topic or index) and tag.
 #
 # * Levels, V-Dem's terms for the democracy indices (section 1.1): "high_level" (the five
 #   democracy indices), "mid_level" (their components, such as the liberal component
 #   index), "lower_level" (the indices below those) and "indicator".
 # * "other_indices": the indices outside the five (V-Dem's "Indices Created Using V-Dem
 #   Data" and, from v16, the indoctrination indices).
+# * "indoctrination", a topic: everything in V-Dem's section on indoctrination (v16 on).
 # * "<index>_all" for every index listed with components: the index and everything that
 #   goes into it, all the way down. v14 and v15 nest sub-indices inside their index; v16
 #   lists each index's direct components and gives sub-indices their own blocks, so a
@@ -156,7 +157,14 @@ structure_groups <- function(st) {
 
   # Other indices: every index outside section 1.1's levels
   other <- setdiff(unique(st$tag[!sec11 & is_index]), levels$tag)
+
+  # A topic for V-Dem's section on indoctrination (from v16): its indices and the
+  # questions they're built from
+  ed <- unique(st$tag[grepl("Indoctrination", st$section_title)])
+  topic <- if (length(ed)) data.frame(group = "indoctrination", group_type = "topic", tag = ed)
+
   rbind(levels,
         data.frame(group = "other_indices", group_type = "other_indices", tag = other),
+        topic,
         all)
 }

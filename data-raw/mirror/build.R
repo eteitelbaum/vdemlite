@@ -282,7 +282,8 @@ if (length(unread)) {
 }
 groups <- as.data.table(structure_groups(st))
 
-# Topics: hand-picked sets from the package's 2024 lookup table (data-raw/lookup_tbl.rda),
+# Topics: "indoctrination" comes from the Structure of Aggregation (above); the others
+# are hand-picked sets from the package's 2024 lookup table (data-raw/lookup_tbl.rda),
 # minus the third-party background variables (left out of the mirror) and any tag the
 # version doesn't have
 load("data-raw/lookup_tbl.rda")
@@ -361,7 +362,7 @@ manifest <- list(
     data_table = as.character(packageVersion("data.table")),
     codebook = paste("vdemdata", packageVersion("vdemdata")),
     groups = paste0("V-Dem Structure of Aggregation ", version, " (", rel$soa$url,
-                    "), read by data-raw/mirror/structure.R; topics from vdemlite's lookup_tbl")
+                    "), read by data-raw/mirror/structure.R; other topics from vdemlite's lookup_tbl")
   ),
   counts = list(
     country_years = nrow(dt), countries = nrow(countries),

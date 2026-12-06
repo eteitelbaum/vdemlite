@@ -19,7 +19,8 @@
 #' * `"<index>_all"`, such as `"v2x_libdem_all"`: an index and every index and
 #'   indicator that goes into it.
 #' * Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
-#'   `"legitimation"`, `"mass_mobilization"` (spaces work too: `"civic space"`).
+#'   `"legitimation"`, `"mass_mobilization"` (spaces work too: `"civic space"`), and
+#'   from v16, `"indoctrination"` (V-Dem's indoctrination indices and their questions).
 #' * A multiple-selection question, such as `"v2elsnlfc"`: all of its answer options
 #'   (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).
 #'

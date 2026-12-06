@@ -84,7 +84,8 @@ Regimes of the World.
 \item \code{"<index>_all"}, such as \code{"v2x_libdem_all"}: an index and every index and
 indicator that goes into it.
 \item Topics: \code{"civic_space"}, \code{"academic_space"}, \code{"citizen_engagement"},
-\code{"legitimation"}, \code{"mass_mobilization"} (spaces work too: \code{"civic space"}).
+\code{"legitimation"}, \code{"mass_mobilization"} (spaces work too: \code{"civic space"}), and
+from v16, \code{"indoctrination"} (V-Dem's indoctrination indices and their questions).
 \item A multiple-selection question, such as \code{"v2elsnlfc"}: all of its answer options
 (\code{v2elsnlfc_0}, \code{v2elsnlfc_1}, ...).
 }

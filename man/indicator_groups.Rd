@@ -45,6 +45,7 @@ versions add indices). "Indicators" is the number of columns \code{fetchdem()} r
    \code{academic_space} \tab Topic: academic space \tab 9 \cr
    \code{citizen_engagement} \tab Topic: citizen engagement \tab 4 \cr
    \code{civic_space} \tab Topic: civic space \tab 10 \cr
+   \code{indoctrination} \tab V-Dem's indoctrination indices and the questions they're built from \tab 38 \cr
    \code{legitimation} \tab Topic: legitimation \tab 9 \cr
    \code{mass_mobilization} \tab Topic: mass mobilization \tab 4 \cr
 }

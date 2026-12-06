@@ -74,7 +74,7 @@ doc <- c(
   paste("#'", table_md(row("other_indices", "V-Dem's other indices (its \"Indices Created Using V-Dem Data\"), such as accountability, corruption and Regimes of the World"))),
   "#'",
   "#' @section Topics:",
-  paste("#'", table_md(vapply(topics, function(t) row(t, paste("Topic:", gsub("_", " ", t))), ""))),
+  paste("#'", table_md(vapply(topics, function(t) row(t, if (t == "indoctrination") "V-Dem's indoctrination indices and the questions they're built from" else paste("Topic:", gsub("_", " ", t))), ""))),
   "#'",
   "#' @section Democracy indices and their components:",
   paste("#'", table_md(index_rows("high_level"))),

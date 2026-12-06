@@ -297,7 +297,11 @@ if (length(empty)) msg("Note: indicators with no observations:", paste(empty, co
 # Descriptions written for vdemlite (data-raw/descriptions, GitHub #12), by codebook
 # entry: versions (_osp, _ord, _mean) and options share their variable's or question's
 desc_csv <- "data-raw/descriptions/descriptions.csv"
-desc <- if (file.exists(desc_csv)) fread(desc_csv, encoding = "UTF-8") else
+# read.csv, not fread: this data.table version leaves the CSV's escaped quotes ("")
+# doubled in the text it reads
+read_csv <- function(f) as.data.table(read.csv(f, encoding = "UTF-8", colClasses = "character",
+                                                 na.strings = character()))
+desc <- if (file.exists(desc_csv)) read_csv(desc_csv) else
   data.table(tag = character(), description = character())
 info[desc, on = .(cb_tag = tag), description := i.description]
 undescribed <- info[is.na(description), unique(cb_tag)]

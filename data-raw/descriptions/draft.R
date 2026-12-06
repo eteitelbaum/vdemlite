@@ -9,6 +9,9 @@
 #                                                 # through the Batch API (cheaper; may take
 #                                                 # up to a few hours; rerun to collect)
 #   Rscript data-raw/descriptions/check.R         # then check them
+#   Rscript data-raw/descriptions/verify.R        # and check them against the codebook
+#   Rscript data-raw/descriptions/draft.R revise  # redraft those verify.R flagged, with its
+#                                                 # reasons (then verify.R flagged)
 #
 # descriptions.csv is the record: entries that already have a description are never
 # redrafted, so edits made by hand stay. To redraft one, delete its row.
@@ -19,10 +22,12 @@
 library(data.table)
 
 root <- "data-raw/descriptions"
+source(file.path(root, "entry.R"))  # prompt_for(), read_csv()
 csv <- file.path(root, "descriptions.csv")
 model <- "claude-opus-5-5"
 args <- commandArgs(trailingOnly = TRUE)
 trial <- "trial" %in% args
+revise <- "revise" %in% args
 
 # Codebook entries the mirror uses, in any version built
 built <- list.files("data-raw/mirror/build", pattern = "^codebook.parquet$", recursive = TRUE,
@@ -37,10 +42,16 @@ if (length(missing_cb)) {
 }
 cb <- cb[tag %in% used]
 
-done <- if (file.exists(csv)) fread(csv, encoding = "UTF-8") else
+done <- if (file.exists(csv)) read_csv(csv) else
   data.table(tag = character(), name = character(), description = character(),
              reviewed = character())
 todo <- cb[!tag %in% done$tag]
+if (revise) {
+  flagged <- read_csv(file.path(root, "verify.csv"))[verdict == "PROBLEM"]
+  todo <- cb[tag %in% flagged$tag]
+  todo[, previous := done$description[match(tag, done$tag)]]
+  todo[, reason := flagged$reason[match(tag, flagged$tag)]]
+}
 if (trial) {
   # The test sample's entries (inst/extdata/mirror-sample), plus expert-coded variables
   # where higher means less of the thing named (censorship, vote buying), another index
@@ -56,37 +67,6 @@ if (!nrow(todo)) {
 }
 message(nrow(todo), " entries to draft with ", model)
 
-vartypes <- c(
-  "A" = "factual, coded by V-Dem's research assistants from sources",
-  "A*" = "factual, coded by V-Dem's research assistants and checked by country experts",
-  "A,C" = "factual and expert-coded",
-  "B" = "factual, coded by country experts",
-  "C" = "expert-coded: several country experts rate it; a measurement model combines their ratings",
-  "D" = "an index computed from other V-Dem variables",
-  "E" = "from another source"
-)
-
-field <- function(label, x, max = 2500) {
-  if (is.na(x) || !nzchar(trimws(x))) return(NULL)
-  x <- trimws(gsub("\\s+", " ", x))
-  if (nchar(x) > max) x <- paste0(substr(x, 1, max), " [...]")
-  paste0(label, ": ", x)
-}
-
-prompt_for <- function(e) {
-  paste(c(
-    field("Tag", e$tag),
-    field("Name", e$name),
-    field("Type", vartypes[e$vartype]),
-    field("Question", e$question),
-    field("Clarification", e$clarification),
-    field("Responses", e$responses),
-    field("Scale", e$scale),
-    field("How it is computed or combined", e$crosscoder_aggregation),
-    field("Notes", e$notes, max = 800)
-  ), collapse = "\n")
-}
-
 system_prompt <- "
 You write short descriptions of variables in the V-Dem (Varieties of Democracy) dataset,
 for people searching for the right variable, often with an AI assistant. You are given a
@@ -101,7 +81,11 @@ Rules:
   ending with \"; higher means ...\" when it isn't obvious. Check the response scale: in
   many expert-coded variables the low end is the worst case (for example, routine
   censorship), so higher means less of what the name mentions.
-- For indices, name the main things the index combines.
+- If the response scale isn't ordered (higher isn't simply more or less of one thing: a
+  nominal code, or categories such as \"banned, favors government, unlimited, fairly
+  regulated\"), don't write \"higher means\"; say briefly what the main codes mean.
+- For indices, name the main things the index combines, as the entry gives them; if the
+  entry doesn't list them, describe what the index measures instead of guessing.
 - For categorized versions of an index (\"ordinal\"), say it is the index grouped into
   categories.
 - For yes/no, count, date and text variables, say what the value is (for example, \"Name of
@@ -122,9 +106,14 @@ Examples of the style (made-up variables):
 # Plain text, not ellmer's structured output: for model names it doesn't know, ellmer
 # 0.4 asks for structured output with a forced tool call, which Claude Opus 5.5 refuses.
 chat <- ellmer::chat_anthropic(system_prompt = system_prompt, model = model, echo = "none")
-prompts <- lapply(split(todo, seq_len(nrow(todo))), prompt_for)
+prompts <- lapply(split(todo, seq_len(nrow(todo))), function(e) {
+  if (!revise) return(prompt_for(e))
+  paste0(prompt_for(e), "\n\nAn earlier description was: ", e$previous,
+         "\nA reviewer checking it against the codebook entry said: ", e$reason,
+         "\nWrite a corrected description, if the reviewer is right.")
+})
 
-if (trial) {
+if (trial || revise) {
   chats <- ellmer::parallel_chat(chat, prompts)
 } else {
   batch <- file.path(root, "batch.json")  # resumes an unfinished batch; not tracked by git
@@ -145,6 +134,11 @@ failed <- new[is.na(description) | !nzchar(description), tag]
 if (length(failed)) message("No description for ", length(failed), ": ",
                             paste(failed, collapse = ", "), " (run again to retry)")
 new <- new[!tag %in% failed]
+if (revise) {
+  print(data.table(tag = new$tag, before = done$description[match(new$tag, done$tag)],
+                   after = new$description))
+  done <- done[!tag %in% new$tag]
+}
 out <- rbind(done, new)
 setorder(out, tag)
 fwrite(out, csv)

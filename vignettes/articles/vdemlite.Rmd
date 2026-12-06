@@ -95,7 +95,7 @@ The `region` column is a factor, so tables and plots list the regions in V-Dem's
 searchdem("judicial")
 ```
 
-Because it searches the descriptions too, you can search for a concept that isn't in V-Dem's name for a variable. None of these variables has "protest" in its name (two have it in an answer option):
+Because it searches the descriptions too, you can search for a concept that isn't in V-Dem's name for a variable. For example, none of these variables has "protest" in its name:
 
 ```{r}
 protest <- searchdem("protest")
@@ -110,7 +110,7 @@ writeLines(paste0(protest$tag, ": ", protest$description)[1:4])
 
 The search can be a regular expression, such as `"corrupt|bribe"`. Each row is one variable, with:
 
-- `description`: what it measures and which way is higher, in one sentence. The descriptions were written for vdemlite: drafted with an AI model (Claude) from the V-Dem Codebook and checked. They summarize the codebook in our own words, so see the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
+- `description`: a sentence on what it measures and which way is higher. The descriptions were written drafted with an AI model (Claude) based on the V-Dem Codebook and checked aginst the original codebook entry. See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its components;
 - `first_year`, `last_year` and `countries`: its coverage.

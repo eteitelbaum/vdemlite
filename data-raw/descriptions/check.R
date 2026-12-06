@@ -14,7 +14,8 @@
 library(data.table)
 
 root <- "data-raw/descriptions"
-d <- fread(file.path(root, "descriptions.csv"), encoding = "UTF-8")
+source(file.path(root, "entry.R"))
+d <- read_csv(file.path(root, "descriptions.csv"))
 built <- list.files("data-raw/mirror/build", pattern = "^codebook.parquet$", recursive = TRUE,
                     full.names = TRUE)
 used <- unique(unlist(lapply(built, function(f) nanoparquet::read_parquet(f)$cb_tag)))
@@ -70,9 +71,10 @@ cat(sprintf("Reviewed by hand: %d\n", d[reviewed == "yes", .N]))
 # For reading by hand: every index, plus a random 50 of the rest
 ends <- function(r) {
   if (is.na(r) || !nzchar(r)) return(c(NA_character_, NA_character_))
-  parts <- trimws(strsplit(r, "(^|\\s)(?=[0-9]+:)", perl = TRUE)[[1]])
-  parts <- parts[nzchar(parts)]
-  c(parts[[1]], parts[[length(parts)]])
+  # "0: Text. 1: Text. ..." -> the first and last responses
+  parts <- regmatches(r, gregexpr("[0-9]+:\\s*.*?(?=\\s+[0-9]+:|$)", r, perl = TRUE))[[1]]
+  if (!length(parts)) return(c(NA_character_, NA_character_))
+  trimws(c(parts[[1]], parts[[length(parts)]]))
 }
 set.seed(12)
 rest <- d[vartype != "D", tag]

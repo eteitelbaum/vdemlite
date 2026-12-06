@@ -19,8 +19,8 @@ library(ggplot2)  # for the plots below
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   fetches indicators.
 - [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-  finds indicators by name or tag, and shows what a group of indicators
-  holds.
+  finds indicators by tag, name or description, and shows what a group
+  of indicators holds.
 - [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
   summarizes one indicator by country.
 - [`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
@@ -174,25 +174,69 @@ V-Dem’s order rather than alphabetically.
 ## Finding indicators
 
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-searches the names and tags of all indicators, ignoring case:
+searches the tags, names and descriptions of all indicators, ignoring
+case:
 
 ``` r
 
 searchdem("judicial")
-#> # A tibble: 6 × 7
-#>   tag        name                                      versions group first_year last_year countries
-#>   <chr>      <chr>                                     <chr>    <chr>      <int>     <int>     <int>
-#> 1 v2juaccnt  Judicial accountability                   osp, or… NA          1789      2025       200
-#> 2 v2jucorrdc Judicial corruption decision              osp, or… NA          1789      2025       200
-#> 3 v2jupurge  Judicial purges                           osp, or… NA          1900      2025       183
-#> 4 v2jureform Judicial reform                           osp, or… NA          1900      2025       183
-#> 5 v2jureview Judicial review                           osp, or… NA          1789      2025       200
-#> 6 v2x_jucon  Judicial constraints on the executive in… 3C, 4C,… v2x_…       1789      2025       200
+#> # A tibble: 10 × 8
+#>    tag         name                        description versions group first_year last_year countries
+#>    <chr>       <chr>                       <chr>       <chr>    <chr>      <int>     <int>     <int>
+#>  1 v2clkill    Freedom from political kil… How far pe… osp, or… NA          1789      2025       201
+#>  2 v2juaccnt   Judicial accountability     How often … osp, or… NA          1789      2025       200
+#>  3 v2jucorrdc  Judicial corruption decisi… How often … osp, or… NA          1789      2025       200
+#>  4 v2jupurge   Judicial purges             Whether ju… osp, or… NA          1900      2025       183
+#>  5 v2jureform  Judicial reform             Whether fo… osp, or… NA          1900      2025       183
+#>  6 v2jureview  Judicial review             Whether an… osp, or… NA          1789      2025       200
+#>  7 v2x_corr    Political corruption index  Overall po… 3C, 4C,… v2x_…       1789      2025       200
+#>  8 v2x_jucon   Judicial constraints on th… Index of h… 3C, 4C,… v2x_…       1789      2025       200
+#>  9 v2x_libdem  Liberal democracy index     Index of l… 3C, 4C,… v2x_…       1789      2025       200
+#> 10 v2x_liberal Liberal component index     Index of h… 3C, 4C,… v2x_…       1789      2025       200
+```
+
+Because it searches the descriptions too, you can search for a concept
+that isn’t in V-Dem’s name for a variable. For example, none of these
+variables has “protest” in its name:
+
+``` r
+
+protest <- searchdem("protest")
+protest
+#> # A tibble: 10 × 8
+#>    tag             name                    description versions group first_year last_year countries
+#>    <chr>           <chr>                   <chr>       <chr>    <chr>      <int>     <int>     <int>
+#>  1 v2caassemb      Freedom of peaceful as… How far au… osp, or… NA          1900      2025       180
+#>  2 v2caautmob      Mobilization for autoc… How often … osp, or… NA          1900      2025       180
+#>  3 v2caconmob      Mass mobilization conc… Whether pr… osp, or… NA          1900      2025       180
+#>  4 v2cademmob      Mobilization for democ… How often … osp, or… NA          1900      2025       180
+#>  5 v2cagenmob      Mass mobilization       How often … osp, or… NA          1900      2025       180
+#>  6 v2casoe         State of emergency      Whether a … 7 optio… NA          1900      2025       180
+#>  7 v2edpoledrights Political rights and d… How much s… osp, or… NA          1945      2021       160
+#>  8 v2smorgavgact   Average people’s use o… How often … osp, or… NA          2000      2025       179
+#>  9 v2smorgelitact  Elites’ use of social … How freque… osp, or… NA          2000      2025       179
+#> 10 v2smorgtypes    Types of organization … Which kind… 10 opti… NA          2000      2025       179
+```
+
+Printed tables cut the descriptions short. To read them in full:
+
+``` r
+
+writeLines(paste0(protest$tag, ": ", protest$description)[1:4])
+#> v2caassemb: How far authorities allow and protect peaceful public gatherings and protests in practice, rather than banning or violently suppressing them; higher means greater respect.
+#> v2caautmob: How often and how large mass protests, rallies or strikes supporting autocratic rulers or undermining democratic institutions were in a year; higher means more and bigger events.
+#> v2caconmob: Whether protests, strikes and rallies occurred mainly in the capital or across other cities; higher means events were less concentrated in the capital.
+#> v2cademmob: How often and how large mass protests, strikes or sit-ins supporting democratic institutions and civil liberties were in a year; higher means more frequent, larger events.
 ```
 
 The search can be a regular expression, such as `"corrupt|bribe"`. Each
 row is one variable, with:
 
+- `description`: a sentence on what it measures and which way is higher.
+  The descriptions were written drafted with an AI model (Claude) based
+  on the V-Dem Codebook and checked aginst the original codebook entry.
+  See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for
+  the exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its
   components;
@@ -227,19 +271,19 @@ to see what it holds:
 ``` r
 
 searchdem("v2x_liberal_all")
-#> # A tibble: 32 × 7
-#>    tag        name                                     versions group first_year last_year countries
-#>    <chr>      <chr>                                    <chr>    <chr>      <int>     <int>     <int>
-#>  1 v2clacjstm Access to justice for men                osp, or… NA          1789      2025       200
-#>  2 v2clacjstw Access to justice for women              osp, or… NA          1789      2025       200
-#>  3 v2cldmovem Freedom of domestic movement for men     osp, or… NA          1789      2025       201
-#>  4 v2cldmovew Freedom of domestic movement for women   osp, or… NA          1789      2025       201
-#>  5 v2clfmove  Freedom of foreign movement              osp, or… NA          1789      2025       201
-#>  6 v2clkill   Freedom from political killings          osp, or… NA          1789      2025       201
-#>  7 v2clprptym Property rights for men                  osp, or… NA          1789      2025       200
-#>  8 v2clprptyw Property rights for women                osp, or… NA          1789      2025       200
-#>  9 v2clrelig  Freedom of religion                      osp, or… NA          1789      2025       201
-#> 10 v2clrspct  Rigorous and impartial public administr… osp, or… NA          1789      2025       200
+#> # A tibble: 32 × 8
+#>    tag        name                         description versions group first_year last_year countries
+#>    <chr>      <chr>                        <chr>       <chr>    <chr>      <int>     <int>     <int>
+#>  1 v2clacjstm Access to justice for men    How well m… osp, or… NA          1789      2025       200
+#>  2 v2clacjstw Access to justice for women  How well w… osp, or… NA          1789      2025       200
+#>  3 v2cldmovem Freedom of domestic movemen… How freely… osp, or… NA          1789      2025       201
+#>  4 v2cldmovew Freedom of domestic movemen… How freely… osp, or… NA          1789      2025       201
+#>  5 v2clfmove  Freedom of foreign movement  How freely… osp, or… NA          1789      2025       201
+#>  6 v2clkill   Freedom from political kill… How far pe… osp, or… NA          1789      2025       201
+#>  7 v2clprptym Property rights for men      How widely… osp, or… NA          1789      2025       200
+#>  8 v2clprptyw Property rights for women    How widely… osp, or… NA          1789      2025       200
+#>  9 v2clrelig  Freedom of religion          How freely… osp, or… NA          1789      2025       201
+#> 10 v2clrspct  Rigorous and impartial publ… Whether ci… osp, or… NA          1789      2025       200
 #> # ℹ 22 more rows
 ```
 
@@ -278,13 +322,13 @@ lists every version with `versions = TRUE`:
 ``` r
 
 searchdem("v2elfrfair", versions = TRUE)
-#> # A tibble: 4 × 7
-#>   tag             name                   version group first_year last_year countries
-#>   <chr>           <chr>                  <chr>   <chr>      <int>     <int>     <int>
-#> 1 v2elfrfair      Election free and fair main    NA          1789      2025       198
-#> 2 v2elfrfair_mean Election free and fair mean    NA          1789      2025       198
-#> 3 v2elfrfair_ord  Election free and fair ord     NA          1789      2025       198
-#> 4 v2elfrfair_osp  Election free and fair osp     NA          1789      2025       198
+#> # A tibble: 4 × 8
+#>   tag             name                   description    version group first_year last_year countries
+#>   <chr>           <chr>                  <chr>          <chr>   <chr>      <int>     <int>     <int>
+#> 1 v2elfrfair      Election free and fair Overall asses… main    NA          1789      2025       198
+#> 2 v2elfrfair_mean Election free and fair Overall asses… mean    NA          1789      2025       198
+#> 3 v2elfrfair_ord  Election free and fair Overall asses… ord     NA          1789      2025       198
+#> 4 v2elfrfair_osp  Election free and fair Overall asses… osp     NA          1789      2025       198
 ```
 
 Questions where coders could pick several answers (“choose all that
@@ -346,7 +390,7 @@ ggplot(brics, aes(x = year, y = v2x_polyarchy, color = country_name, fill = coun
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-15-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-17-1.png)
 
 The bands, however, are not 95% confidence intervals and may not be the
 right tool for direct comparisons between countries such as “is Poland
@@ -369,7 +413,7 @@ ggplot(dem, aes(x = v2x_libdem, xmin = lower, xmax = upper,
   theme_minimal()
 ```
 
-![](vdemlite_files/figure-html/unnamed-chunk-16-1.png)
+![](vdemlite_files/figure-html/unnamed-chunk-18-1.png)
 
 Note that the ± 1.96 SD interval assumes the posterior is roughly
 normal, and for an index near 0 or 1 it can run past the end of the

@@ -207,18 +207,18 @@ fetchdem("high_level", start_year = 2000)
 #> # ℹ 3 more variables: v2x_libdem <dbl>, v2x_partipdem <dbl>,
 #> #   v2x_polyarchy <dbl>
 searchdem("v2x_civlib_all")   # what a group holds
-#> # A tibble: 30 × 7
-#>    tag        name                 versions group first_year last_year countries
-#>    <chr>      <chr>                <chr>    <chr>      <int>     <int>     <int>
-#>  1 v2clacfree Freedom of academic… osp, or… NA          1789      2025       202
-#>  2 v2cldiscm  Freedom of discussi… osp, or… NA          1789      2025       202
-#>  3 v2cldiscw  Freedom of discussi… osp, or… NA          1789      2025       202
-#>  4 v2cldmovem Freedom of domestic… osp, or… NA          1789      2025       201
-#>  5 v2cldmovew Freedom of domestic… osp, or… NA          1789      2025       201
-#>  6 v2clfmove  Freedom of foreign … osp, or… NA          1789      2025       201
-#>  7 v2clkill   Freedom from politi… osp, or… NA          1789      2025       201
-#>  8 v2clprptym Property rights for… osp, or… NA          1789      2025       200
-#>  9 v2clprptyw Property rights for… osp, or… NA          1789      2025       200
-#> 10 v2clrelig  Freedom of religion  osp, or… NA          1789      2025       201
+#> # A tibble: 30 × 8
+#>    tag        name     description versions group first_year last_year countries
+#>    <chr>      <chr>    <chr>       <chr>    <chr>      <int>     <int>     <int>
+#>  1 v2clacfree Freedom… How free s… osp, or… NA          1789      2025       202
+#>  2 v2cldiscm  Freedom… How freely… osp, or… NA          1789      2025       202
+#>  3 v2cldiscw  Freedom… How freely… osp, or… NA          1789      2025       202
+#>  4 v2cldmovem Freedom… How freely… osp, or… NA          1789      2025       201
+#>  5 v2cldmovew Freedom… How freely… osp, or… NA          1789      2025       201
+#>  6 v2clfmove  Freedom… How freely… osp, or… NA          1789      2025       201
+#>  7 v2clkill   Freedom… How far pe… osp, or… NA          1789      2025       201
+#>  8 v2clprptym Propert… How widely… osp, or… NA          1789      2025       200
+#>  9 v2clprptyw Propert… How widely… osp, or… NA          1789      2025       200
+#> 10 v2clrelig  Freedom… How freely… osp, or… NA          1789      2025       201
 #> # ℹ 20 more rows
 ```

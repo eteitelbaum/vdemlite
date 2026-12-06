@@ -73,13 +73,15 @@
 <span>                  start_year <span class="op">=</span> <span class="fl">2000</span>, end_year <span class="op">=</span> <span class="fl">2025</span>,</span>
 <span>                  countries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BRA"</span>, <span class="st">"RUS"</span>, <span class="st">"IND"</span>, <span class="st">"CHN"</span>, <span class="st">"ZAF"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">brics</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   country_name country_text_id country_id year v2x_polyarchy</span></span>
-<span><span class="co">#&gt; 1 South Africa             ZAF          8 2000         0.743</span></span>
-<span><span class="co">#&gt; 2 South Africa             ZAF          8 2001         0.743</span></span>
-<span><span class="co">#&gt; 3 South Africa             ZAF          8 2002         0.743</span></span>
-<span><span class="co">#&gt; 4 South Africa             ZAF          8 2003         0.743</span></span>
-<span><span class="co">#&gt; 5 South Africa             ZAF          8 2004         0.764</span></span>
-<span><span class="co">#&gt; 6 South Africa             ZAF          8 2005         0.778</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 6 × 5</span></span>
+<span><span class="co">#&gt;   country_name country_text_id country_id  year v2x_polyarchy</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;        &lt;chr&gt;                &lt;int&gt; &lt;int&gt;         &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 South Africa ZAF                      8  2000         0.743</span></span>
+<span><span class="co">#&gt; 2 South Africa ZAF                      8  2001         0.743</span></span>
+<span><span class="co">#&gt; 3 South Africa ZAF                      8  2002         0.743</span></span>
+<span><span class="co">#&gt; 4 South Africa ZAF                      8  2003         0.743</span></span>
+<span><span class="co">#&gt; 5 South Africa ZAF                      8  2004         0.764</span></span>
+<span><span class="co">#&gt; 6 South Africa ZAF                      8  2005         0.778</span></span></code></pre></div>
 <p>The result is a data frame with one row per country-year and one column per indicator, ready for plotting or analysis:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -97,24 +99,24 @@
 <div class="section level2">
 <h2 id="find-indicators">Find indicators<a class="anchor" aria-label="anchor" href="#find-indicators"></a>
 </h2>
-<p><code><a href="reference/searchdem.html">searchdem()</a></code> searches indicator names and tags:</p>
+<p><code><a href="reference/searchdem.html">searchdem()</a></code> searches indicator tags, names and descriptions, so you can search for a concept even when it isn’t in V-Dem’s name for a variable:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"corrupt"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 10 × 7</span></span>
-<span><span class="co">#&gt;    tag           name                                    versions       group             first_year last_year countries</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;         &lt;chr&gt;                                   &lt;chr&gt;          &lt;chr&gt;                  &lt;int&gt;     &lt;int&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1 v2exbribe     Executive bribery and corrupt exchanges osp, ord, mean &lt;NA&gt;                    1789      2025       200</span></span>
-<span><span class="co">#&gt;  2 v2excrptps    Public sector corrupt exchanges         osp, ord, mean &lt;NA&gt;                    1789      2025       200</span></span>
-<span><span class="co">#&gt;  3 v2jucorrdc    Judicial corruption decision            osp, ord, mean &lt;NA&gt;                    1789      2025       200</span></span>
-<span><span class="co">#&gt;  4 v2lgcrrpt     Legislature corrupt activities          osp, ord, mean &lt;NA&gt;                    1789      2025       197</span></span>
-<span><span class="co">#&gt;  5 v2mecorrpt    Media corrupt                           osp, ord, mean &lt;NA&gt;                    1900      2025       183</span></span>
-<span><span class="co">#&gt;  6 v2x_corr      Political corruption index              3C, 4C, 5C     v2x_corr_all            1789      2025       200</span></span>
-<span><span class="co">#&gt;  7 v2x_execorr   Executive corruption index              3C, 4C, 5C     v2x_execorr_all         1789      2025       200</span></span>
-<span><span class="co">#&gt;  8 v2x_pubcorr   Public sector corruption index          3C, 4C, 5C     v2x_pubcorr_all         1789      2025       200</span></span>
-<span><span class="co">#&gt;  9 v2xnp_regcorr Regime corruption                       &lt;NA&gt;           v2xnp_regcorr_all       1789      2025       200</span></span>
-<span><span class="co">#&gt; 10 v3lgcrrpt     Legislature corrupt activities          osp, ord, mean &lt;NA&gt;                    1789      2010        79</span></span></code></pre></div>
-<p>Each row returned represents one variable. <code>versions</code> lists its other versions (see <code><a href="reference/fetchdem.html">?fetchdem</a></code>), and <code>group</code> names the group that fetches an index with all its components. To fetch everything you found, pass the tags to <code><a href="reference/fetchdem.html">fetchdem()</a></code>: <code>fetchdem(searchdem("corrupt")$tag)</code>.</p>
-<p>To browse every indicator in a table you can sort and filter, use <code>View(searchdem())</code> in RStudio or Positron.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"protest"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 10 × 8</span></span>
+<span><span class="co">#&gt;    tag             name                                        description versions group first_year last_year countries</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt;           &lt;chr&gt;                                       &lt;chr&gt;       &lt;chr&gt;    &lt;chr&gt;      &lt;int&gt;     &lt;int&gt;     &lt;int&gt;</span></span>
+<span><span class="co">#&gt;  1 v2caassemb      Freedom of peaceful assembly                How far au… osp, or… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  2 v2caautmob      Mobilization for autocracy                  How often … osp, or… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  3 v2caconmob      Mass mobilization concentration             Whether pr… osp, or… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  4 v2cademmob      Mobilization for democracy                  How often … osp, or… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  5 v2cagenmob      Mass mobilization                           How often … osp, or… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  6 v2casoe         State of emergency                          Whether a … 7 optio… &lt;NA&gt;        1900      2025       180</span></span>
+<span><span class="co">#&gt;  7 v2edpoledrights Political rights and duties in the curricu… How much s… osp, or… &lt;NA&gt;        1945      2021       160</span></span>
+<span><span class="co">#&gt;  8 v2smorgavgact   Average people’s use of social media to or… How often … osp, or… &lt;NA&gt;        2000      2025       179</span></span>
+<span><span class="co">#&gt;  9 v2smorgelitact  Elites’ use of social media to organize of… How freque… osp, or… &lt;NA&gt;        2000      2025       179</span></span>
+<span><span class="co">#&gt; 10 v2smorgtypes    Types of organization through social media  Which kind… 10 opti… &lt;NA&gt;        2000      2025       179</span></span></code></pre></div>
+<p>Each row returned represents one variable. <code>description</code> says in a sentence what it measures and which way is higher; the descriptions were drafted with an AI model (Claude) and checked against the V-Dem Codebook, which has the exact question wording. <code>versions</code> lists its other versions (see <code><a href="reference/fetchdem.html">?fetchdem</a></code>), and <code>group</code> names the group that fetches an index with all its components. To fetch everything you found, pass the tags to <code><a href="reference/fetchdem.html">fetchdem()</a></code>: <code>fetchdem(searchdem("protest")$tag)</code>.</p>
+<p>Printed tables cut the descriptions short; to read them in full, use <code>searchdem("protest")$description</code>, or browse every indicator in a table you can sort and filter with <code>View(searchdem())</code> in RStudio or Positron.</p>
 </div>
 <div class="section level2">
 <h2 id="groups-of-indicators">Groups of indicators<a class="anchor" aria-label="anchor" href="#groups-of-indicators"></a>
@@ -133,14 +135,14 @@
 <p>To see what a group holds, give it to <code><a href="reference/searchdem.html">searchdem()</a></code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/searchdem.html">searchdem</a></span><span class="op">(</span><span class="st">"high_level"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 5 × 7</span></span>
-<span><span class="co">#&gt;   tag           name                          versions   group             first_year last_year countries</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;         &lt;chr&gt;                         &lt;chr&gt;      &lt;chr&gt;                  &lt;int&gt;     &lt;int&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 v2x_delibdem  Deliberative democracy index  3C, 4C, 5C v2x_delibdem_all        1900      2025       183</span></span>
-<span><span class="co">#&gt; 2 v2x_egaldem   Egalitarian democracy index   3C, 4C, 5C v2x_egaldem_all         1900      2025       183</span></span>
-<span><span class="co">#&gt; 3 v2x_libdem    Liberal democracy index       3C, 4C, 5C v2x_libdem_all          1789      2025       200</span></span>
-<span><span class="co">#&gt; 4 v2x_partipdem Participatory democracy index 3C, 4C, 5C v2x_partipdem_all       1789      2025       196</span></span>
-<span><span class="co">#&gt; 5 v2x_polyarchy Electoral democracy index     3C, 4C, 5C v2x_polyarchy_all       1789      2025       202</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 5 × 8</span></span>
+<span><span class="co">#&gt;   tag           name                          description                  versions group first_year last_year countries</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;         &lt;chr&gt;                         &lt;chr&gt;                        &lt;chr&gt;    &lt;chr&gt;      &lt;int&gt;     &lt;int&gt;     &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 v2x_delibdem  Deliberative democracy index  Index of how far political … 3C, 4C,… v2x_…       1900      2025       183</span></span>
+<span><span class="co">#&gt; 2 v2x_egaldem   Egalitarian democracy index   Index of egalitarian democr… 3C, 4C,… v2x_…       1900      2025       183</span></span>
+<span><span class="co">#&gt; 3 v2x_libdem    Liberal democracy index       Index of liberal democracy … 3C, 4C,… v2x_…       1789      2025       200</span></span>
+<span><span class="co">#&gt; 4 v2x_partipdem Participatory democracy index Index of participatory demo… 3C, 4C,… v2x_…       1789      2025       196</span></span>
+<span><span class="co">#&gt; 5 v2x_polyarchy Electoral democracy index     Overall electoral democracy… 3C, 4C,… v2x_…       1789      2025       202</span></span></code></pre></div>
 <p>All groups are listed on the <a href="https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.html">Groups</a> page.</p>
 </div>
 <div class="section level2">

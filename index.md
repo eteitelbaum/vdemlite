@@ -42,13 +42,15 @@ brics <- fetchdem("v2x_polyarchy",
                   start_year = 2000, end_year = 2025,
                   countries = c("BRA", "RUS", "IND", "CHN", "ZAF"))
 head(brics)
-#>   country_name country_text_id country_id year v2x_polyarchy
-#> 1 South Africa             ZAF          8 2000         0.743
-#> 2 South Africa             ZAF          8 2001         0.743
-#> 3 South Africa             ZAF          8 2002         0.743
-#> 4 South Africa             ZAF          8 2003         0.743
-#> 5 South Africa             ZAF          8 2004         0.764
-#> 6 South Africa             ZAF          8 2005         0.778
+#> # A tibble: 6 × 5
+#>   country_name country_text_id country_id  year v2x_polyarchy
+#>   <chr>        <chr>                <int> <int>         <dbl>
+#> 1 South Africa ZAF                      8  2000         0.743
+#> 2 South Africa ZAF                      8  2001         0.743
+#> 3 South Africa ZAF                      8  2002         0.743
+#> 4 South Africa ZAF                      8  2003         0.743
+#> 5 South Africa ZAF                      8  2004         0.764
+#> 6 South Africa ZAF                      8  2005         0.778
 ```
 
 The result is a data frame with one row per country-year and one column
@@ -77,36 +79,41 @@ out `countries` returns all countries.
 ## Find indicators
 
 [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-searches indicator names and tags:
+searches indicator tags, names and descriptions, so you can search for a
+concept even when it isn’t in V-Dem’s name for a variable:
 
 ``` r
 
-searchdem("corrupt")
-#> # A tibble: 10 × 7
-#>    tag           name                                    versions       group             first_year last_year countries
-#>    <chr>         <chr>                                   <chr>          <chr>                  <int>     <int>     <int>
-#>  1 v2exbribe     Executive bribery and corrupt exchanges osp, ord, mean <NA>                    1789      2025       200
-#>  2 v2excrptps    Public sector corrupt exchanges         osp, ord, mean <NA>                    1789      2025       200
-#>  3 v2jucorrdc    Judicial corruption decision            osp, ord, mean <NA>                    1789      2025       200
-#>  4 v2lgcrrpt     Legislature corrupt activities          osp, ord, mean <NA>                    1789      2025       197
-#>  5 v2mecorrpt    Media corrupt                           osp, ord, mean <NA>                    1900      2025       183
-#>  6 v2x_corr      Political corruption index              3C, 4C, 5C     v2x_corr_all            1789      2025       200
-#>  7 v2x_execorr   Executive corruption index              3C, 4C, 5C     v2x_execorr_all         1789      2025       200
-#>  8 v2x_pubcorr   Public sector corruption index          3C, 4C, 5C     v2x_pubcorr_all         1789      2025       200
-#>  9 v2xnp_regcorr Regime corruption                       <NA>           v2xnp_regcorr_all       1789      2025       200
-#> 10 v3lgcrrpt     Legislature corrupt activities          osp, ord, mean <NA>                    1789      2010        79
+searchdem("protest")
+#> # A tibble: 10 × 8
+#>    tag             name                                        description versions group first_year last_year countries
+#>    <chr>           <chr>                                       <chr>       <chr>    <chr>      <int>     <int>     <int>
+#>  1 v2caassemb      Freedom of peaceful assembly                How far au… osp, or… <NA>        1900      2025       180
+#>  2 v2caautmob      Mobilization for autocracy                  How often … osp, or… <NA>        1900      2025       180
+#>  3 v2caconmob      Mass mobilization concentration             Whether pr… osp, or… <NA>        1900      2025       180
+#>  4 v2cademmob      Mobilization for democracy                  How often … osp, or… <NA>        1900      2025       180
+#>  5 v2cagenmob      Mass mobilization                           How often … osp, or… <NA>        1900      2025       180
+#>  6 v2casoe         State of emergency                          Whether a … 7 optio… <NA>        1900      2025       180
+#>  7 v2edpoledrights Political rights and duties in the curricu… How much s… osp, or… <NA>        1945      2021       160
+#>  8 v2smorgavgact   Average people’s use of social media to or… How often … osp, or… <NA>        2000      2025       179
+#>  9 v2smorgelitact  Elites’ use of social media to organize of… How freque… osp, or… <NA>        2000      2025       179
+#> 10 v2smorgtypes    Types of organization through social media  Which kind… 10 opti… <NA>        2000      2025       179
 ```
 
-Each row returned represents one variable. `versions` lists its other
-versions (see
+Each row returned represents one variable. `description` says in a
+sentence what it measures and which way is higher; the descriptions were
+drafted with an AI model (Claude) and checked against the V-Dem
+Codebook, which has the exact question wording. `versions` lists its
+other versions (see
 [`?fetchdem`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)),
 and `group` names the group that fetches an index with all its
 components. To fetch everything you found, pass the tags to
 [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md):
-`fetchdem(searchdem("corrupt")$tag)`.
+`fetchdem(searchdem("protest")$tag)`.
 
-To browse every indicator in a table you can sort and filter, use
-`View(searchdem())` in RStudio or Positron.
+Printed tables cut the descriptions short; to read them in full, use
+`searchdem("protest")$description`, or browse every indicator in a table
+you can sort and filter with `View(searchdem())` in RStudio or Positron.
 
 ## Groups of indicators
 
@@ -127,14 +134,14 @@ To see what a group holds, give it to
 ``` r
 
 searchdem("high_level")
-#> # A tibble: 5 × 7
-#>   tag           name                          versions   group             first_year last_year countries
-#>   <chr>         <chr>                         <chr>      <chr>                  <int>     <int>     <int>
-#> 1 v2x_delibdem  Deliberative democracy index  3C, 4C, 5C v2x_delibdem_all        1900      2025       183
-#> 2 v2x_egaldem   Egalitarian democracy index   3C, 4C, 5C v2x_egaldem_all         1900      2025       183
-#> 3 v2x_libdem    Liberal democracy index       3C, 4C, 5C v2x_libdem_all          1789      2025       200
-#> 4 v2x_partipdem Participatory democracy index 3C, 4C, 5C v2x_partipdem_all       1789      2025       196
-#> 5 v2x_polyarchy Electoral democracy index     3C, 4C, 5C v2x_polyarchy_all       1789      2025       202
+#> # A tibble: 5 × 8
+#>   tag           name                          description                  versions group first_year last_year countries
+#>   <chr>         <chr>                         <chr>                        <chr>    <chr>      <int>     <int>     <int>
+#> 1 v2x_delibdem  Deliberative democracy index  Index of how far political … 3C, 4C,… v2x_…       1900      2025       183
+#> 2 v2x_egaldem   Egalitarian democracy index   Index of egalitarian democr… 3C, 4C,… v2x_…       1900      2025       183
+#> 3 v2x_libdem    Liberal democracy index       Index of liberal democracy … 3C, 4C,… v2x_…       1789      2025       200
+#> 4 v2x_partipdem Participatory democracy index Index of participatory demo… 3C, 4C,… v2x_…       1789      2025       196
+#> 5 v2x_polyarchy Electoral democracy index     Overall electoral democracy… 3C, 4C,… v2x_…       1789      2025       202
 ```
 
 All groups are listed on the

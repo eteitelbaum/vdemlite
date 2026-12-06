@@ -64,8 +64,11 @@ downloaded once.
   questions (v16); all groups are listed in
   [`?indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).
 - [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
-  searches names and tags of all indicators, and shows each index’s
-  group.
+  searches the names, tags and descriptions of all indicators, and shows
+  each index’s group. The descriptions, one sentence per variable saying
+  what it measures and which way is higher, were written for vdemlite,
+  drafted with Claude and checked against the V-Dem Codebook
+  ([\#12](https://github.com/eteitelbaum/vdemlite/issues/12)).
 - [`cleardem()`](https://eteitelbaum.github.io/vdemlite/reference/cleardem.md)
   deletes downloaded files.
 - `citation("vdemlite")` gives V-Dem’s suggested citations for the

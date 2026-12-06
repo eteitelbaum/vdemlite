@@ -16,6 +16,7 @@ Researchers may want to merge other data with the V-Dem indicators in `vdemlite`
 library(vdemlite)
 library(dplyr)
 library(ggplot2)
+library(countrycode)
 ```
 
 # Getting the data
@@ -58,7 +59,7 @@ The [countrycode](https://vincentarelbundock.github.io/countrycode/) package con
 
 ```{r}
 dem_gdp_cc <- dem |>
-  mutate(iso3c = countrycode::countrycode(country_id, origin = "vdem", destination = "iso3c",
+  mutate(iso3c = countrycode(country_id, origin = "vdem", destination = "iso3c",
                                           custom_match = c("43" = "XKX"))) |>
   left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
 ```
@@ -71,7 +72,7 @@ countrycode's `countryname()` reads country names, in many spellings and languag
 
 ```{r}
 dem_gdp_cn <- dem |>
-  mutate(iso3c = countrycode::countryname(country_name, destination = "iso3c"),
+  mutate(iso3c = countryname(country_name, destination = "iso3c"),
          iso3c = if_else(country_name == "Kosovo", "XKX", iso3c)) |>
   left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
 ```
@@ -132,7 +133,7 @@ Joining on `country_text_id` works only for data that use ISO's three-letter cod
 
 ```{r}
 country_search("korea") |>
-  mutate(cown = countrycode::countrycode(country_id, origin = "vdem", destination = "cown"))
+  mutate(cown = countrycode(country_id, origin = "vdem", destination = "cown"))
 ```
 
 Add the code the other dataset uses to `dem` this way, and join on it and the year.
@@ -140,8 +141,8 @@ Add the code the other dataset uses to `dem` this way, and join on it and the ye
 If the other dataset has only country names, convert the names on both sides to the same code with `countryname()`, and join on that:
 
 ```r
-dem$iso3c <- countrycode::countryname(dem$country_name, "iso3c")
-other$iso3c <- countrycode::countryname(other$country, "iso3c")
+dem$iso3c <- countryname(dem$country_name, "iso3c")
+other$iso3c <- countryname(other$country, "iso3c")
 left_join(dem, other, by = c("iso3c", "year"))
 ```
 

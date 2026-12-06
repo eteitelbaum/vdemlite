@@ -102,7 +102,8 @@
 #' @param min_coders Keep only values from at least this many coders (see "Number of
 #'   coders"). Default: all values.
 #' @param version V-Dem version: `"latest"` (the default) or a version such as
-#'   `"v16"`. The mirror has v16 (V-Dem's March 2026 release).
+#'   `"v15"`. The mirror has v14, v15 and v16 (V-Dem's March 2024, 2025 and 2026
+#'   releases).
 #' @return A data frame (printed as a tibble if the tibble package is loaded) with
 #'   `country_name`, `country_text_id`, `country_id` (and `region`, if asked) and
 #'   `year`, then the indicators.
@@ -330,12 +331,25 @@ indicator_labels <- function(indicators, tags, cb, info, wide, region, hilo, sd)
 
 unknown_indicators <- function(unknown, version, cb, groups) {
   known <- unique(c(cb$tag, groups$group, stats::na.omit(cb$question)))
+  # Tags and groups of the latest version, for those added since this one
+  latest <- mirror_versions()$latest
+  in_latest <- if (!identical(version, latest)) {
+    tryCatch({
+      cb_latest <- mirror_table("codebook", latest)
+      unique(c(cb_latest$tag, mirror_table("groups", latest)$group,
+               stats::na.omit(cb_latest$question)))
+    }, error = function(e) character())
+  }
   hints <- character()
   for (u in unknown) {
     # Groups renamed since earlier versions of the package
     renamed <- c(big_5 = "high_level")[gsub(" +", "_", trimws(u))]
     if (!is.na(renamed)) {
       hints <- c(hints, sprintf('"%s" is now "%s".', u, renamed))
+      next
+    }
+    if (u %in% in_latest || gsub(" +", "_", trimws(u)) %in% in_latest) {
+      hints <- c(hints, sprintf('"%s" is in V-Dem %s, but not %s.', u, latest, version))
       next
     }
     close <- agrep(u, known, max.distance = 0.2, value = TRUE, ignore.case = TRUE)

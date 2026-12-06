@@ -249,6 +249,28 @@ test_that("unknown indicators are an error with suggestions", {
   expect_error(fetchdem(1), "must be V-Dem tags")
 })
 
+test_that("asking an older version for something added since says so", {
+  mirror <- local_mirror()
+  # An older version: v16's files without the stock index groups
+  v15 <- file.path(mirror, "v15")
+  dir.create(v15)
+  file.copy(list.files(file.path(mirror, "v16"), full.names = TRUE), v15, recursive = TRUE)
+  groups <- nanoparquet::read_parquet(file.path(v15, "groups.parquet"))
+  nanoparquet::write_parquet(groups[!grepl("_stock_all$", groups$group), ],
+                             file.path(v15, "groups.parquet"))
+  m <- jsonlite::read_json(file.path(v15, "manifest.json"))
+  m$tables$groups$bytes <- file.size(file.path(v15, "groups.parquet"))
+  m$tables$groups$md5 <- unname(tools::md5sum(file.path(v15, "groups.parquet")))
+  jsonlite::write_json(m, file.path(v15, "manifest.json"), auto_unbox = TRUE, digits = NA)
+  v <- jsonlite::read_json(file.path(mirror, "versions.json"))
+  v$versions <- c(list(list(version = "v15", path = "v15/")), v$versions)
+  jsonlite::write_json(v, file.path(mirror, "versions.json"), auto_unbox = TRUE)
+
+  expect_error(fetchdem("v2x_libdem_stock_all", version = "v15"),
+               '"v2x_libdem_stock_all" is in V-Dem v16, but not v15.', fixed = TRUE)
+  expect_error(fetchdem("v2x_polyarcy", version = "v15"), 'did you mean "v2x_polyarchy"')
+})
+
 test_that("bad arguments are errors", {
   local_mirror()
   expect_error(fetchdem("v2x_polyarchy", countries = "XYZ"), 'Not a V-Dem country or region: "XYZ"')

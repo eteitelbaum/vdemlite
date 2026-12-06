@@ -1,6 +1,6 @@
 # vdemlite 0.1.0
 
-vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v16), and caches them so each is downloaded once.
+vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v14, v15 and v16), and caches them so each is downloaded once.
 
 ## Breaking changes
 
@@ -14,7 +14,7 @@ vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indi
 ## New features
 
 * All 1,909 V-Dem indicators (except third-party "Others" variables), including every version of expert-coded variables (`_osp`, `_ord`, `_mean`) and multiple-selection questions.
-* `fetchdem()` gains `latest` (each country's most recent values), `hilo` and `sd` (uncertainty), `min_coders` (number of coders) and `version`.
+* `fetchdem()` gains `latest` (each country's most recent values), `hilo` and `sd` (uncertainty), `min_coders` (number of coders) and `version` (V-Dem v14, v15 or v16).
 * `fetchdem()` renames indicators you name: `fetchdem(c(polyarchy = "v2x_polyarchy"))` (#3).
 * `fetchdem()` and `summarizedem()` take country names (`"Sweden"`) and V-Dem's six regions (`"Sub-Saharan Africa"`) as well as codes in `countries`, and `fetchdem(region = TRUE)` adds each country's region (#10).
 * `country_search()` lists V-Dem's countries with their codes, regions and years, or finds them by name.

@@ -34,10 +34,10 @@ configs:
 The Varieties of Democracy (V-Dem) Country-Year dataset has more than 4,600 columns. This mirror stores **each measure as its own small Parquet file** (median about 10 KB), with its uncertainty bounds, standard deviation and number of coders alongside, so you can download only what you need instead of the whole dataset.
 
 - **Values are unchanged.** Every value, bound and SD is checked against V-Dem's CSV when the mirror is built.
-- **One folder per V-Dem release** (`v16/`, ...), never changed once published, so analyses can be reproduced.
+- **One folder per V-Dem release** (`v14/`, `v15/`, `v16/`), so analyses can be reproduced. A published release changes only to correct an error in the mirror (its manifest's checksum in `versions.json` then changes); the data values never do.
 - Built for the R package [vdemlite](https://github.com/eteitelbaum/vdemlite), but readable from any language that reads Parquet.
 
-Current release: **{{latest}}** (V-Dem v16, March 2026): 1,909 indicators in 1,575 files, 202 countries, 1789–2025.
+Current release: **{{latest}}** (V-Dem v16, March 2026): 1,909 indicators in 1,575 files, 202 countries, 1789–2025. Earlier releases: v15 (March 2025, 1,903 indicators, 1789–2024) and v14 (March 2024, 1,903 indicators, 1789–2023).
 
 ## Quick start
 

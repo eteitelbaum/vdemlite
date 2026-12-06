@@ -11,7 +11,14 @@ Rscript data-raw/mirror/build.R v16     # download (if needed), build: about 20 
 Rscript data-raw/mirror/validate.R v16  # compare every value with the source CSV: about 10 seconds
 ```
 
-Needs `data.table`, `nanoparquet`, `jsonlite`, `cli`, and `vdemdata` at the same major version as the release (its codebook supplies names and variable types). The source zip is downloaded to `data-raw/mirror/source/` and the output is written to `data-raw/mirror/build/`; neither is tracked by git.
+Needs `data.table`, `nanoparquet`, `jsonlite`, `cli`, and `vdemdata` at the same major version as the release (its codebook supplies names and variable types). For an older release, install its vdemdata into a separate library and put that first, for example:
+
+```sh
+Rscript -e 'remotes::install_github("vdeminstitute/vdemdata@V15", lib = "~/vdemdata-v15")'
+R_LIBS=~/vdemdata-v15 Rscript data-raw/mirror/build.R v15
+```
+
+Rebuilding a published release rewrites its `manifest.json` (build date and code version) even when no file changed. Upload only the files that changed, or the package downloads the new manifest for nothing. The source zip is downloaded to `data-raw/mirror/source/` and the output is written to `data-raw/mirror/build/`; neither is tracked by git.
 
 To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation). Then update the package's V-Dem citations in `inst/CITATION`, the README and the Get started article from the release's `suggested_citation.pdf` (authors change between releases).
 

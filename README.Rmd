@@ -101,7 +101,7 @@ All groups are listed on the [Groups](https://eteitelbaum.github.io/vdemlite/ref
 - **Each country's most recent values:** `latest = 1`. Combine it with `start_year` to leave out countries whose data stopped long ago (such as East Germany).
 - **Uncertainty:** `hilo = TRUE` adds V-Dem's lower and upper bounds (`codelow`, `codehigh`), `sd = TRUE` the standard deviation. The bounds hold 68% of the estimate's posterior, so they are **not** 95% confidence intervals.
 - **Values from enough coders:** `min_coders = 5` keeps only values from at least 5 expert coders.
-- **A specific V-Dem version:** `version = "v16"`. The default is the latest version.
+- **A specific V-Dem version:** `version = "v15"`. The mirror has v14, v15 and v16; the default is the latest.
 
 `summarizedem()` summarizes one indicator by country: years with data, share missing, mean, SD and range.
 

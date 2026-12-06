@@ -18,7 +18,17 @@ size <- function(g) {
   rows <- groups[groups$group == g, ]
   sum(ifelse(rows$tag_type == "question", table(cb$question)[rows$tag], 1))
 }
-row <- function(g, what) sprintf("| `%s` | %s | %d |", g, what, size(g))
+# The first version with each group, from the versions built (in data-raw/mirror/build):
+# groups older versions lack are marked "new in v16"
+built <- jsonlite::read_json("data-raw/mirror/build/versions.json", simplifyVector = TRUE)$versions$version
+built <- built[order(as.integer(sub("^v", "", built)))]
+built <- built[as.integer(sub("^v", "", built)) <= as.integer(sub("^v", "", version))]
+first_in <- list()
+for (v in rev(built)) {
+  for (g in unique(read_parquet(file.path("data-raw/mirror/build", v, "groups.parquet"))$group)) first_in[[g]] <- v
+}
+new_in <- function(g) if (!identical(first_in[[g]], built[1])) sprintf(" (new in %s)", first_in[[g]]) else ""
+row <- function(g, what) sprintf("| `%s` | %s%s | %d |", g, what, new_in(g), size(g))
 table_md <- function(lines) c("| Group | Contents | Indicators |", "|---|---|---:|", lines)
 
 level_of <- function(tag) {
@@ -63,9 +73,11 @@ doc <- c(
   "#' own group: the five democracy indices (`v2x_libdem_all` includes `v2x_polyarchy`, not",
   "#' its components) and the electoral regime index (`v2x_elecreg`).",
   "#'",
-  sprintf("#' This list is for V-Dem %s; other versions' groups differ a little (newer", version),
-  "#' versions add indices). \"Indicators\" is the number of columns `fetchdem()` returns",
-  "#' (each option of a multiple-selection question counts).",
+  sprintf("#' This list is for V-Dem %s. Each version's groups follow that version's", version),
+  "#' document, so older versions lack the groups marked \"new\" and some groups hold a",
+  "#' few indicators fewer; `searchdem(group, version = \"v14\")` shows a group in any",
+  "#' version. \"Indicators\" is the number of columns `fetchdem()` returns (each option",
+  "#' of a multiple-selection question counts).",
   "#'",
   "#' @section Levels:",
   paste("#'", table_md(vapply(names(level_names), function(l) row(l, level_names[[l]]), ""))),

@@ -25,7 +25,8 @@ Regions work too, for all their countries (see "Regions"). Mix them as you like:
 \code{c("Sub-Saharan Africa", "FRA")}. Default: all countries.}
 
 \item{version}{V-Dem version: \code{"latest"} (the default) or a version such as
-\code{"v16"}. The mirror has v16 (V-Dem's March 2026 release).}
+\code{"v15"}. The mirror has v14, v15 and v16 (V-Dem's March 2024, 2025 and 2026
+releases).}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with

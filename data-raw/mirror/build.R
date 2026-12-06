@@ -48,6 +48,43 @@ releases <- list(
       "2026. \"V-Dem [Country-Year/Country-Date] Dataset v16\" Varieties of Democracy (V-Dem)",
       "Project. https://doi.org/10.23696/vdemds26."
     )
+  ),
+  v15 = list(
+    url = "https://v-dem.net/media/datasets/V-Dem-CY-FullOthers-v15_csv.zip",
+    csv = "V-Dem-CY-Full+Others-v15.csv",
+    doi = "https://doi.org/10.23696/vdemds25",
+    soa = list(url = "https://www.v-dem.net/documents/57/structureofaggregation.pdf",
+               sha256 = "6763fa948fdb9dce6b6f2bcad40d6494c4b2af140f1a8c8bfbcca7bd06504442"),
+    citation = paste(
+      "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
+      "David Altman, Fabio Angiolillo, Michael Bernhard, Agnes Cornell, M. Steven Fish, Linnea Fox,",
+      "Lisa Gastaldi, Haakon Gjerløw, Adam Glynn, Ana Good God, Sandra Grahn, Allen Hicken,",
+      "Katrin Kinzelbach, Joshua Krusell, Kyle L. Marquardt, Kelly McMann, Valeriya Mechkova,",
+      "Juraj Medzihorsky, Natalia Natsika, Anja Neundorf, Pamela Paxton, Daniel Pemstein,",
+      "Johannes von Römer, Brigitte Seim, Rachel Sigman, Svend-Erik Skaaning, Jeffrey Staton,",
+      "Aksel Sundström, Marcus Tannenberg, Eitan Tzelgov, Yi-ting Wang, Felix Wiebrecht, Tore Wig,",
+      "Steven Wilson and Daniel Ziblatt. 2025. \"V-Dem [Country-Year/Country-Date] Dataset v15\"",
+      "Varieties of Democracy (V-Dem) Project. https://doi.org/10.23696/vdemds25."
+    )
+  ),
+  v14 = list(
+    url = "https://v-dem.net/media/datasets/V-Dem-CY-FullOthers-v14_csv.zip",
+    csv = "V-Dem-CY-Full+Others-v14.csv",
+    doi = "https://doi.org/10.23696/mcwt-fr58",
+    soa = list(url = "https://v-dem.net/documents/41/v-dem_structureofaggregation_v14.pdf",
+               sha256 = "5e348fc82cdae5f749330fdf258c03512efc98c7aef87a00e4c1615c52ea6161"),
+    citation = paste(
+      "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
+      "David Altman, Fabio Angiolillo, Michael Bernhard, Cecilia Borella, Agnes Cornell,",
+      "M. Steven Fish, Linnea Fox, Lisa Gastaldi, Haakon Gjerløw, Adam Glynn, Ana Good God,",
+      "Sandra Grahn, Allen Hicken, Katrin Kinzelbach, Joshua Krusell, Kyle L. Marquardt,",
+      "Kelly McMann, Valeriya Mechkova, Juraj Medzihorsky, Natalia Natsika, Anja Neundorf,",
+      "Pamela Paxton, Daniel Pemstein, Josefine Pernes, Oskar Rydén, Johannes von Römer,",
+      "Brigitte Seim, Rachel Sigman, Svend-Erik Skaaning, Jeffrey Staton, Aksel Sundström,",
+      "Eitan Tzelgov, Yi-ting Wang, Tore Wig, Steven Wilson and Daniel Ziblatt. 2024.",
+      "\"V-Dem [Country-Year/Country-Date] Dataset v14\" Varieties of Democracy (V-Dem) Project.",
+      "https://doi.org/10.23696/mcwt-fr58."
+    )
   )
 )
 
@@ -313,12 +350,30 @@ msg(uniqueN(groups$group), "groups")
 constant <- c("country_text_id", "country_name", "historical", "codingstart", "codingend",
               "codingstart_contemp", "codingend_contemp", "codingstart_hist",
               "codingend_hist", "gapstart1", "gapstart2", "gapstart3", "gapend1",
-              "gapend2", "gapend3", region_cols)
+              "gapend2", "gapend3")
 check <- dt[, lapply(.SD, uniqueN), by = country_id, .SDcols = constant]
 varying <- constant[vapply(constant, function(v) any(check[[v]] > 1), logical(1))]
 if (length(varying)) stop("Expected constant within country, but vary: ", paste(varying, collapse = ", "))
+# Regions: each country's region in most years. In v14, e_regionpol is missing or
+# different in 2022 for a few countries (Mongolia, Cyprus, Kosovo, ...)
+usual <- function(x) {
+  x <- x[!is.na(x)]
+  if (length(x)) as.integer(names(which.max(table(x)))) else NA_integer_
+}
+regions <- dt[, lapply(.SD, usual), by = country_id, .SDcols = region_cols]
+odd <- merge(dt[, c("country_id", "country_name", "year", region_cols), with = FALSE], regions,
+             by = "country_id", suffixes = c("", ".usual"))
+odd <- odd[Reduce(`|`, lapply(region_cols, function(v) {
+  !mapply(identical, as.integer(odd[[v]]), odd[[paste0(v, ".usual")]])
+}))]
+if (nrow(odd)) {
+  msg("Region codes differing from a country's usual one, ignored:",
+      paste(unique(paste0(odd$country_name, " (", odd$year, ")")), collapse = ", "))
+}
 countries <- dt[, c(lapply(.SD, `[`, 1), list(first_year = min(year), last_year = max(year))),
                 by = country_id, .SDcols = constant]
+countries <- merge(countries, regions, by = "country_id")
+setcolorder(countries, c("country_id", constant, region_cols, "first_year", "last_year"))
 countries[, country_id := as.integer(country_id)]
 setorder(countries, country_id)
 nanoparquet::write_parquet(countries, file.path(out, "countries.parquet"))

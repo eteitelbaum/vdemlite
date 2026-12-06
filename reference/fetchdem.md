@@ -116,7 +116,8 @@ indicators, or both. Groups follow V-Dem's structure of indices:
 
 - Topics: `"civic_space"`, `"academic_space"`, `"citizen_engagement"`,
   `"legitimation"`, `"mass_mobilization"` (spaces work too:
-  `"civic space"`).
+  `"civic space"`), and from v16, `"indoctrination"` (V-Dem's
+  indoctrination indices and their questions).
 
 - A multiple-selection question, such as `"v2elsnlfc"`: all of its
   answer options (`v2elsnlfc_0`, `v2elsnlfc_1`, ...).

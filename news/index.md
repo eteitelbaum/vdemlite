@@ -57,8 +57,9 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
   them by name.
 - An `_all` group for every index V-Dem lists with its components, such
   as the mid-level component indices (`v2x_liberal_all`,
-  `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); all groups are
-  listed in
+  `v2x_partip_all`, `v2xdl_delib_all`, `v2x_egal_all`); and an
+  `"indoctrination"` topic with V-Dem’s indoctrination indices and their
+  questions (v16); all groups are listed in
   [`?indicator_groups`](https://eteitelbaum.github.io/vdemlite/reference/indicator_groups.md).
 - [`searchdem()`](https://eteitelbaum.github.io/vdemlite/reference/searchdem.md)
   searches names and tags of all indicators, and shows each index’s

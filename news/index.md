@@ -4,7 +4,8 @@
 
 vdemlite no longer bundles a slice of the V-Dem data. It downloads only
 the indicators you ask for, from a Parquet mirror of the full V-Dem
-Country-Year dataset (v16), and caches them so each is downloaded once.
+Country-Year dataset (v14, v15 and v16), and caches them so each is
+downloaded once.
 
 ### Breaking changes
 
@@ -40,7 +41,8 @@ Country-Year dataset (v16), and caches them so each is downloaded once.
   `_mean`) and multiple-selection questions.
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   gains `latest` (each country’s most recent values), `hilo` and `sd`
-  (uncertainty), `min_coders` (number of coders) and `version`.
+  (uncertainty), `min_coders` (number of coders) and `version` (V-Dem
+  v14, v15 or v16).
 - [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
   renames indicators you name:
   `fetchdem(c(polyarchy = "v2x_polyarchy"))`

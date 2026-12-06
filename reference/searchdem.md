@@ -24,7 +24,9 @@ searchdem(pattern = NULL, versions = FALSE, version = "latest")
 
 - version:
 
-  V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
+  V-Dem version: `"latest"` (the default) or a specific version; three
+  versions are currently available: `"v14"`, `"v15"` and `"v16"`
+  (V-Dem's March 2024, 2025 and 2026 releases).
 
 ## Value
 

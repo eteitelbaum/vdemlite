@@ -485,8 +485,10 @@ or <code>DT::datatable()</code>.</p>
 <h2 id="v-dem-versions-and-downloaded-files">V-Dem versions and downloaded files<a class="anchor" aria-label="anchor" href="#v-dem-versions-and-downloaded-files"></a>
 </h2>
 <p><code><a href="../reference/fetchdem.html">fetchdem()</a></code> uses the latest V-Dem version unless you give
-another one, such as <code>version = "v16"</code>. Naming the version in
-your code means it gives the same data after V-Dem’s next release.</p>
+another one with <code>version</code>. Three versions are currently
+available: <code>"v14"</code>, <code>"v15"</code> and <code>"v16"</code>
+(V-Dem’s March 2024, 2025 and 2026 releases). Naming the version in your
+code means it gives the same data after V-Dem’s next release.</p>
 <p>Each indicator is downloaded once and kept in a folder on your
 computer, so fetching it again is fast and works offline.
 <code><a href="../reference/cleardem.html">cleardem()</a></code> deletes the downloaded files, all of them or one

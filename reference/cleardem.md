@@ -16,8 +16,8 @@ cleardem(version = NULL)
 
 - version:
 
-  A V-Dem version, such as `"v16"`, or `NULL` (the default) for all
-  versions.
+  A V-Dem version (`"v14"`, `"v15"` or `"v16"`), or `NULL` (the default)
+  for all versions.
 
 ## Value
 

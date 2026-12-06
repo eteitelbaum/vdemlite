@@ -155,8 +155,9 @@ can also give you:
   confidence intervals.
 - **Values from enough coders:** `min_coders = 5` keeps only values from
   at least 5 expert coders.
-- **A specific V-Dem version:** `version = "v16"`. The default is the
-  latest version.
+- **A specific V-Dem version:** `version = "v15"`. Three versions are
+  currently available: `"v14"`, `"v15"` and `"v16"` (V-Dem’s 2024, 2025
+  and 2026 releases). The default is the latest.
 
 [`summarizedem()`](https://eteitelbaum.github.io/vdemlite/reference/summarizedem.md)
 summarizes one indicator by country: years with data, share missing,

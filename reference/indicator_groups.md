@@ -23,8 +23,10 @@ each has its own group: the five democracy indices (`v2x_libdem_all`
 includes `v2x_polyarchy`, not its components) and the electoral regime
 index (`v2x_elecreg`).
 
-This list is for V-Dem v16; other versions' groups differ a little
-(newer versions add indices). "Indicators" is the number of columns
+This list is for V-Dem v16. Each version's groups follow that version's
+document, so older versions lack some groups and some groups hold fewer
+indicators; `searchdem(group, version = "v14")` shows a group in any
+version. "Indicators" is the number of columns
 [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
 returns (each option of a multiple-selection question counts).
 

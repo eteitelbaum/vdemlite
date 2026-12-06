@@ -39,8 +39,9 @@ summarizedem(
 
 - version:
 
-  V-Dem version: `"latest"` (the default) or a version such as `"v16"`.
-  The mirror has v16 (V-Dem's March 2026 release).
+  V-Dem version: `"latest"` (the default) or a specific version; three
+  versions are currently available: `"v14"`, `"v15"` and `"v16"`
+  (V-Dem's March 2024, 2025 and 2026 releases).
 
 ## Value
 

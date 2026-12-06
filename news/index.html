@@ -35,7 +35,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="vdemlite-010">vdemlite 0.1.0<a class="anchor" aria-label="anchor" href="#vdemlite-010"></a></h2>
-<p>vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v16), and caches them so each is downloaded once.</p>
+<p>vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v14, v15 and v16), and caches them so each is downloaded once.</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-1-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-1-0"></a></h3>
 <ul><li>The bundled <code>vdemlite</code> dataset is gone. Use <code><a href="../reference/fetchdem.html">fetchdem()</a></code>.</li>
@@ -53,7 +53,7 @@
 <h3 id="new-features-0-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-1-0"></a></h3>
 <ul><li>All 1,909 V-Dem indicators (except third-party “Others” variables), including every version of expert-coded variables (<code>_osp</code>, <code>_ord</code>, <code>_mean</code>) and multiple-selection questions.</li>
 <li>
-<code><a href="../reference/fetchdem.html">fetchdem()</a></code> gains <code>latest</code> (each country’s most recent values), <code>hilo</code> and <code>sd</code> (uncertainty), <code>min_coders</code> (number of coders) and <code>version</code>.</li>
+<code><a href="../reference/fetchdem.html">fetchdem()</a></code> gains <code>latest</code> (each country’s most recent values), <code>hilo</code> and <code>sd</code> (uncertainty), <code>min_coders</code> (number of coders) and <code>version</code> (V-Dem v14, v15 or v16).</li>
 <li>
 <code><a href="../reference/fetchdem.html">fetchdem()</a></code> renames indicators you name: <code>fetchdem(c(polyarchy = "v2x_polyarchy"))</code> (<a href="https://github.com/eteitelbaum/vdemlite/issues/3" class="external-link">#3</a>).</li>
 <li>

@@ -431,9 +431,10 @@ For a formatted table, pass the result to `gt::gt()` or
 ## V-Dem versions and downloaded files
 
 [`fetchdem()`](https://eteitelbaum.github.io/vdemlite/reference/fetchdem.md)
-uses the latest V-Dem version unless you give another one, such as
-`version = "v16"`. Naming the version in your code means it gives the
-same data after V-Dem’s next release.
+uses the latest V-Dem version unless you give another one with
+`version`. Three versions are currently available: `"v14"`, `"v15"` and
+`"v16"` (V-Dem’s March 2024, 2025 and 2026 releases). Naming the version
+in your code means it gives the same data after V-Dem’s next release.
 
 Each indicator is downloaded once and kept in a folder on your computer,
 so fetching it again is fast and works offline.

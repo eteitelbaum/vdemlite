@@ -36,7 +36,7 @@ e_v2xdl_delib,Deliberative component index ordinal,"Deliberative component index
 e_v2xeg_eqdr,Equal distribution of resources index ordinal,"Equal resource distribution index grouped into three, four or five categories, reflecting equality in education, health care and public goods; higher means more equal.",""
 e_v2xeg_eqprotec,Equal protection index ordinal,"The equal protection index grouped into categories, showing how evenly the state protects rights and freedoms across social groups; higher means more equal protection.",""
 e_v2xel_frefair,Clean elections index ordinal,"The clean elections index, measuring how free and fair elections are, grouped into three, four or five ordered categories; higher means cleaner elections.",""
-e_v2xel_locelec,Local government index ordinal,"Local government index grouped into categories, reflecting whether local governments are elected and free from unelected local bodies' interference; higher means stronger elected local government.",""
+e_v2xel_locelec,Local government index ordinal,"Local government index grouped into categories, reflecting whether local governments are elected and free from unelected local bodies' interference; higher means stronger elected local government.",yes
 e_v2xel_regelec,Regional government index ordinal,"Regional government index grouped into categories, reflecting whether elected regional governments exist and act free of unelected regional bodies; higher means more autonomous elected governments.",""
 e_v2xlg_legcon,Legislative constraints on the executive index ordinal,"Index of how strongly parliament and oversight agencies like ombudsmen can question, investigate and check the executive, grouped into 3–5 categories; higher means stronger constraints.",""
 e_v2xme_altinf,Alternative sources of information index ordinal,"Media pluralism index (fair opposition coverage, freedom to criticize government, diverse viewpoints) grouped into three, four or five categories; higher means freer media.",""
@@ -81,7 +81,7 @@ v2clprptyw,Property rights for women,"How widely women have rights to buy, own, 
 v2clrelig,Freedom of religion,"How freely people can choose, change, practice and peacefully spread their religion without state interference; higher means greater religious freedom.",""
 v2clrgstch,Stronger civil liberties characteristics,"Which kinds of areas, such as urban, rural, the capital, richer or remote regions, have notably stronger government respect for civil liberties.",""
 v2clrgunev,Subnational civil liberties unevenness,How much government respect for civil liberties differs between regions within a country; higher means more uniform treatment across areas.,""
-v2clrgwkch,Weaker civil liberties characteristics,"Which kinds of regions, such as rural, remote, conflict-affected or indigenous areas, see notably poorer official respect for civil liberties than elsewhere.",""
+v2clrgwkch,Weaker civil liberties characteristics,"Which kinds of regions, such as rural, remote, conflict-affected or indigenous areas, see notably poorer official respect for civil liberties than elsewhere.",yes
 v2clrspct,Rigorous and impartial public administration,"Whether civil servants dealing with ordinary citizens follow the law and treat similar cases equally, without favoritism or discrimination; higher means more rigorous, impartial administration.",""
 v2clslavef,Freedom from forced labor for women,"How free adult women are from servitude, labor camps and other coerced work, regardless of men's situation; higher means forced labor is rarer.",""
 v2clslavem,Freedom from forced labor for men,"Whether adult men are free from servitude, labor camps and other coerced work they cannot quit; higher means forced labor is rarer.",""
@@ -110,9 +110,9 @@ v2ddapprpl,Plebiscites approval threshold,Minimum share of registered voters who
 v2ddapprrf,Referendums approval threshold,Minimum percentage of registered voters who must vote yes for a referendum result to be binding; zero means no threshold applies.,""
 v2ddcredal,Occurrence of any type of popular vote this year credible,"Whether the official outcomes of any referendums, initiatives or other direct popular votes held this year truthfully reflected how people actually voted.",""
 v2ddlexci,Initiatives permitted,"Whether the law lets citizens petition to put new laws or constitutional changes to a popular vote, and whether results bind; higher means binding.",""
-v2ddlexor,Enforcement of Constitutional changes through popular vote,"Whether a national referendum is needed for constitutional amendments to become legally binding; higher means more amendments, up to all, need voter approval.",""
+v2ddlexor,Enforcement of Constitutional changes through popular vote,"Whether a national referendum is needed for constitutional amendments to become legally binding; higher means more amendments, up to all, need voter approval.",yes
 v2ddlexpl,Plebiscites permitted,"Whether the law allows plebiscites, popular votes on measures put on the ballot by the legislature or executive; higher means allowed, and binding at the top.",""
-v2ddlexrf,Referendums permitted,"Whether the law lets citizens force a popular vote, by petition, on overturning new laws or pending bills; higher means allowed and binding.",""
+v2ddlexrf,Referendums permitted,"Whether the law lets citizens force a popular vote, by petition, on overturning new laws or pending bills; higher means allowed and binding.",yes
 v2ddpartci,Initiatives participation threshold,"Minimum voter turnout, as a percentage of registered voters, a citizen initiative must reach to become binding; zero means no turnout requirement.",""
 v2ddpartor,Obligatory referendum participation threshold,"Minimum voter turnout, as a percentage of registered voters, needed for a mandatory referendum's result to be binding; zero means no threshold.",""
 v2ddpartpl,Plebiscites participation threshold,"Minimum turnout, as a share of registered voters, needed for a plebiscite result to be binding; 0 means no such threshold.",""
@@ -167,7 +167,7 @@ v2edtequal,Education requirements for primary school teachers,"Minimum schooling
 v2edteunion,Presence of teacher unions,"Whether teachers have officially recognized unions, including as part of broader union federations; higher means recognized teacher unions are more clearly present.",""
 v2edteunionindp,Independent teacher unions,"How free officially recognized teacher unions are from control or influence by governments, ruling parties or officeholders; higher means less independent.",""
 v2elaccept,Election losers accept results,"Whether parties and candidates who lost a national election acknowledged the outcome within three months; higher means more losers, including the main opposition, accepted it.",""
-v2elage,Minimum voting age,"The youngest age at which citizens may legally vote in national elections, in years.",""
+v2elage,Minimum voting age,"The youngest age at which citizens may legally vote in national elections, in years.",yes
 v2elasmoff,Election assume office,"Whether national election winners actually took power as the constitution requires, rather than being blocked, delayed, or forced to share power; higher means proper handover.",""
 v2elboycot,Election boycotts,Whether and how extensively opposition parties or candidates refused to take part in a national election; higher means fewer or less significant boycotts.,""
 v2elcomvot,Compulsory voting,"Whether voting in national elections is legally required and how strictly non-voters are penalized; higher means mandatory voting with enforced, costlier sanctions.",""
@@ -179,7 +179,7 @@ v2elfemrst,Female suffrage restricted,"Whether women can vote in national electi
 v2elffelr,Subnational elections free and fair,"How free and fair regional and local elections are on average, from fundamentally flawed to essentially clean; higher means freer, fairer subnational elections.",""
 v2elffelrbin,Subnational elections held,"Whether elections are held for regional or local government offices, rated by experts on a converted scale; higher means subnational elections more clearly take place.",""
 v2elfrcamp,Election free campaign media,Whether parties or candidates got free or state-funded airtime on national broadcast media during an election; higher means more parties received such access.,""
-v2elfrfair,Election free and fair,"Overall assessment of whether a national election was free and fair, covering campaign, voting and aftermath but not legal suffrage limits; higher means cleaner elections.",""
+v2elfrfair,Election free and fair,"Overall assessment of whether a national election was free and fair, covering campaign, voting and aftermath but not legal suffrage limits; higher means cleaner elections.",yes
 v2elgvsuflvl,Suffrage level,"Legal category describing which citizens may vote, such as only propertied males, all males, certain ethnic groups, households, or universal suffrage.",""
 v2elintim,Election government intimidation,"Whether the government or ruling party harassed, threatened or attacked opposition candidates and campaigners during a national election; higher means less intimidation.",""
 v2elintmon,Election international monitors,Whether international election observers were present at a given national election (yes or no/unclear).,""
@@ -238,7 +238,7 @@ v2eltvrig,Lower chamber election turnover,"Whether an election changed which par
 v2eltype,Election type,"Which kinds of election took place on a given date, such as legislative, presidential or constituent assembly, and whether it was a first or runoff round.",""
 v2elvaptrn,Election VAP turnout,"Share of all voting-age adults, not just registered voters, who cast ballots in a national election per official counts; can exceed 100 percent.",""
 v2elvotbuy,Election vote buying,How much parties or candidates handed out money or gifts to sway votes or turnout in a national election; higher means less vote buying.,""
-v2elvotlrg,Presidential election vote share of largest vote-getter,Percentage of the first-round (or only-round) presidential vote won by the candidate who ultimately took office.,""
+v2elvotlrg,Presidential election vote share of largest vote-getter,Percentage of the first-round (or only-round) presidential vote won by the candidate who ultimately took office.,yes
 v2elvotsml,Presidential election vote share of second-largest vote-getter,Percentage of votes won in the first or only round by the presidential candidate who ultimately placed second; zero when the election was uncontested.,""
 v2elwestmon,Fraud allegations by Western monitors,Whether election observers from Western countries or organizations alleged serious vote fraud or other manipulation in the election.,""
 v2ex_elechog,HOG directly elected,Whether the head of government is directly elected (yes/no).,""
@@ -303,14 +303,14 @@ v2jucomp,Compliance with judiciary,How often the government obeys significant ru
 v2jucorrdc,Judicial corruption decision,"How often people or firms bribe courts or judges to speed up, stall, or win favorable rulings; higher means less judicial bribery.",""
 v2juflow,Corresponding flowchart,Whether a flowchart outlining how judges are appointed was produced and is available for the country; yes or no.,""
 v2juhccomp,Compliance with high court,How often the government obeys major rulings of the highest court even when it disagrees with them; higher means more consistent compliance.,""
-v2juhcind,High court independence,How often the top court decides government-sensitive cases on its own legal judgment rather than simply deferring to government wishes; higher means more independent.,""
+v2juhcind,High court independence,How often the top court decides government-sensitive cases on its own legal judgment rather than simply deferring to government wishes; higher means more independent.,yes
 v2juhcname,High court name,"Name of the country's high court, given as an English translation followed by the native-language name in parentheses.",""
 v2julanguage,Language,"Language in which the source text of a constitutional event (new constitution or amendment) is written, such as English, French or Arabic.",""
-v2juncind,Lower court independence,How often judges below the high court decide politically important cases against their own legal judgment to suit the government; higher means more independent lower courts.,""
+v2juncind,Lower court independence,How often judges below the high court decide politically important cases against their own legal judgment to suit the government; higher means more independent lower courts.,yes
 v2jupack,Court packing,"Whether judgeships were added to courts for political reasons this year, and how extensively; higher means less or no politically motivated court packing.",""
 v2jupoatck,Government attacks on judiciary,"How frequently the government publicly accuses courts of corruption, incompetence or political bias; higher means fewer such attacks.",""
 v2jupurge,Judicial purges,"Whether judges were arbitrarily removed for political reasons during the year, from mass purges to no removals; higher means fewer arbitrary dismissals.",""
-v2jureform,Judicial reform,"Whether formal changes to courts' powers this year weakened or strengthened their capacity to check abuse of government power; higher means strengthened, middle means unchanged.",""
+v2jureform,Judicial reform,"Whether formal changes to courts' powers this year weakened or strengthened their capacity to check abuse of government power; higher means strengthened, middle means unchanged.",yes
 v2jureview,Judicial review,"Whether any court has legal power to strike down laws, decrees or government actions as unconstitutional; higher means such judicial review authority exists.",""
 v2juteamtr,Team translated,Yes/no: whether the V-Dem coding team translated sections of a non-English constitutional document themselves to gather the needed information.,""
 v2lgbicam,Legislature bicameral,"Number of chambers in the national legislature: none, one (unicameral), or two or more (bicameral).",""
@@ -328,9 +328,9 @@ v2lginelup,Percentage of indirectly elected legislators upper chamber,"Percentag
 v2lgintblo,Lower chamber introduces bills,"Whether the lower or sole legislative chamber is legally allowed to propose bills in every policy area, rather than being barred from some.",""
 v2lgintbup,Upper chamber introduces bills,"Whether the upper legislative chamber is legally allowed to propose legislation in every policy area, rather than being barred from some.",""
 v2lginvstp,Legislature investigates in practice,How likely the legislature would investigate executive wrongdoing and issue findings critical of the government; higher means investigation is more likely.,""
-v2lglegplo,Lower chamber legislates in practice,"Whether laws actually need the lower or single legislative chamber's approval, or are often enacted bypassing it; higher means the chamber's approval is more consistently required.",""
+v2lglegplo,Lower chamber legislates in practice,"Whether laws actually need the lower or single legislative chamber's approval, or are often enacted bypassing it; higher means the chamber's approval is more consistently required.",yes
 v2lglegpup,Upper chamber legislates in practice,"Whether laws actually need the upper legislative chamber's approval to pass, or are routinely enacted without it; higher means its approval is more consistently required.",""
-v2lgnamelo,Lower chamber legislature name,"Name of the lower or single chamber of the national legislature, given as an English translation with the native-language name in parentheses.",""
+v2lgnamelo,Lower chamber legislature name,"Name of the lower or single chamber of the national legislature, given as an English translation with the native-language name in parentheses.",yes
 v2lgnameup,Upper chamber name,"Name of the legislature's upper chamber, translated into English with the native-language name; lists the remaining chambers when a parliament has three or more.",""
 v2lgoppart,Legislature opposition parties,Whether opposition parties in the legislature can investigate and oversee the government despite resistance from the ruling party or coalition; higher means more able.,""
 v2lgotovst,Executive oversight,"How likely non-legislative watchdogs like ombudsmen, prosecutors or auditors are to investigate and report against executive officials' illegal or unethical conduct; higher means more likely.",""
@@ -367,7 +367,7 @@ v2peapspol,Access to public services distributed by political group,"Whether bas
 v2peapssoc,Access to public services distributed by social group,"Whether basic services like security, schooling, clean water and healthcare reach all social groups equally; higher means fewer people excluded because of group membership.",""
 v2peasbecon,Access to state business opportunities by socio-economic position,Whether poorer or lower-status people can compete for government contracts and public-private partnerships as fairly as the wealthy; higher means more equal access.,""
 v2peasbegeo,Access to state business opportunities by urban-rural location,"Whether qualified rural and urban people or firms equally access government contracts and partnerships; higher means less rural exclusion, top value urban disadvantage.",""
-v2peasbepol,Access to state business opportunities by political group,Whether people and firms can win government contracts and public-private partnerships regardless of their political party affiliation; higher means more equal access.,""
+v2peasbepol,Access to state business opportunities by political group,Whether people and firms can win government contracts and public-private partnerships regardless of their political party affiliation; higher means more equal access.,yes
 v2peasbgen,Access to state business opportunities by gender,Whether qualified women have the same access as men to government contracts and public-private partnerships; higher means more equal access.,""
 v2peasbsoc,Access to state business opportunities by social group,"Whether qualified people and firms can win government contracts and partnerships regardless of ethnicity, religion, caste or region; higher means more equal access.",""
 v2peasjgen,Access to state jobs by gender,How equally qualified women can obtain government and public-sector jobs compared to men; higher means fewer women are excluded because of their gender.,""
@@ -375,7 +375,7 @@ v2peasjgeo,Access to state jobs by urban-rural location,"Whether qualified rural
 v2peasjpol,Access to state jobs by political group,Whether qualified people can get government jobs irrespective of their party or candidate affiliation; higher means fewer people excluded for political reasons.,""
 v2peasjsoc,Access to state jobs by social group,"Whether qualified people can get government jobs regardless of ethnicity, religion, caste, language or region; higher means fewer people excluded because of group identity.",""
 v2peasjsoecon,Access to state jobs by socio-economic position,"Whether qualified people can get government jobs regardless of wealth, income or class, or are shut out by poverty; higher means more equal access.",""
-v2peedueq,Educational equality,"How equally good-quality basic schooling reaches all children, enough to prepare them to use their rights as adults; higher means fewer children poorly educated.",""
+v2peedueq,Educational equality,"How equally good-quality basic schooling reaches all children, enough to prepare them to use their rights as adults; higher means fewer children poorly educated.",yes
 v2pehealth,Health equality,"How equally good basic healthcare reaches all citizens so poor health doesn't stop them working, organizing or voting; higher means fewer people left out.",""
 v2peprisch,Primary school enrolment,"Percentage of children of primary-school age who are enrolled in primary school, interpolated between five-year data points.",""
 v2pepwrgen,Power distributed by gender,How evenly political power is shared between men and women; higher means women hold power closer to equal with men rather than male dominance.,""
@@ -409,7 +409,7 @@ v2reginfo,Regime information,"Text naming the political regime in power, along w
 v2regint,Regime interregnum,"Whether an identifiable political regime exists; ""no"" marks rare interregnums, coded only if no party controls politics even in large parts of country.",""
 v2regoppgroups,Regime opposition groups,"Which social groups, such as the military, business elites, ethnic or religious groups, or workers, contain significant actors who want and could plausibly overthrow the regime.",""
 v2regoppgroupsact,Explicit and active regime opposition groups,"Which social groups, such as the military, business elites, religious or ethnic groups, or workers, openly mobilize to overthrow the regime in a given year.",""
-v2regoppgroupssize,Regime opposition groups size,"Estimated share of the adult population belonging to significant groups opposing the political regime itself, not just the government; higher means larger opposition.",""
+v2regoppgroupssize,Regime opposition groups size,"Estimated share of the adult population belonging to significant groups opposing the political regime itself, not just the government; higher means larger opposition.",yes
 v2regopploc,Regime opposition location,"Where the main groups seeking to overthrow the political regime are mostly based: abroad, in the capital, other cities, the countryside, or nowhere in particular.",""
 v2regpower,Most powerful group in affecting regime duration and change,"Which group, such as the military, party elites, business elites or a foreign power, could most influence whether the current regime survives, regardless of its loyalties?",""
 v2regproreg,Strongest pro-regime preferences,"Which social group (e.g., military, business elites, party elites, religious or ethnic groups) most strongly favors the current regime, regardless of its power.",""
@@ -422,7 +422,7 @@ v2smcamp,Party/candidate use of social media in campaigns,How much major parties
 v2smdefabu,Abuse of defamation and copyright law by elites,"How often powerful people misuse defamation, copyright or other lawsuits to get political content taken offline; higher means less such legal censorship.",""
 v2smforads,Foreign governments ads,How often foreign governments buy social media ads to spread false or misleading political information in the country; higher means less frequent.,""
 v2smfordom,Foreign governments dissemination of false information,How often foreign governments use social media to spread false or misleading information to sway the country's domestic politics; higher means less foreign disinformation.,""
-v2smgovab,Government dissemination of false information abroad,How often a government uses social media to spread false or misleading information aimed at foreign audiences; higher means less disinformation abroad.,""
+v2smgovab,Government dissemination of false information abroad,How often a government uses social media to spread false or misleading information aimed at foreign audiences; higher means less disinformation abroad.,yes
 v2smgovcapsec,Government cyber security capacity,Whether the government has enough skilled personnel and technical resources to defend against cyberattacks; higher means it can counter more sophisticated attacks.,""
 v2smgovdom,Government dissemination of false information domestic,How often the government spreads false or misleading information on social media to sway its own citizens; higher means less government disinformation.,""
 v2smgovfilcap,Government Internet filtering capacity,"Whether the government is technically able to block websites and filter online content, regardless of actual use; higher means greater blocking capacity.",""
@@ -552,7 +552,7 @@ v2xeg_eqprotec,Equal protection index,"How evenly the state protects rights and 
 v2xel_elecparl,Legislative or constituent assembly election,Yes/no indicator of whether an election for the national legislature or a constituent assembly was held in that year.,""
 v2xel_elecpres,Presidential election,Whether a presidential election was held in the country during the given year (yes/no).,""
 v2xel_frefair,Clean elections index,"How free and fair elections are, combining election body autonomy and capacity, voter registry quality, vote buying, irregularities, intimidation and violence; higher means cleaner.",""
-v2xel_locelec,Local government index,Index of whether local governments are elected and how free they are from control by unelected local officials; higher means elected and more autonomous local government.,""
+v2xel_locelec,Local government index,Index of whether local governments are elected and how free they are from control by unelected local officials; higher means elected and more autonomous local government.,yes
 v2xel_regelec,Regional government index,"Index of whether regional governments are elected and how free they are from control by unelected regional officials; higher means elected, more autonomous regional governments.",""
 v2xex_elecleg,Legislature directly elected,"Directly elected legislators' share plus half indirectly elected share, averaged with the upper house if it helps choose the chief executive; higher means more elected.",""
 v2xex_elecreg,Executive electoral regime index,"Whether national executive elections are held regularly and remain uninterrupted, with no aborted result or executive coup since the last election.",""
@@ -588,7 +588,7 @@ v3clslavery,Slavery,"Whether slavery is permitted by law, regardless of actual p
 v3elagepr,Minimum voting age presidency,"Legal voting age, in years, for casting a ballot in presidential elections; left empty where the country holds no presidential elections.",""
 v3elageuc,Minimum voting age upper chamber,"Youngest age in years at which citizens may vote in elections for the national legislature's upper chamber, left blank where none exists.",""
 v3elbalpap,"Voting, voice or ballot",Whether citizens cast votes aloud or on paper ballots in national elections; higher means paper ballots are more prevalent than spoken voting.,""
-v3elbalstat,Ballot printing,Whether ballot papers are produced by parties and candidates or by the state; higher means the state prints more of the ballots.,""
+v3elbalstat,Ballot printing,Whether ballot papers are produced by parties and candidates or by the state; higher means the state prints more of the ballots.,yes
 v3elcomvot,Compulsory voting,"Whether voting in national elections is compulsory and how strongly non-voting is penalized, from not compulsory to compulsory with enforced, costly sanctions; higher means stricter.",""
 v3eldirelc,Direct lower chamber (unicameral) elections,"Whether members of the lower or sole legislative chamber are chosen by voters directly, indirectly through intermediaries, or by a mix of both.",""
 v3eldirepr,Direct presidential elections,"Whether presidents in popular elections are chosen directly by voters, indirectly through intermediaries such as an electoral college, or by a mixed method.",""
@@ -655,7 +655,7 @@ v3lgcomslo,Lower chamber committees,"Whether the lower or sole legislative chamb
 v3lgcrrpt,Legislature corrupt activities,"How often legislators use their office for personal enrichment through bribes, steering contracts, trading favors for future jobs, or theft; higher means more widespread corruption.",""
 v3lgdomchm,Legislature dominant chamber,Relative power of the upper versus lower chamber in a bicameral legislature; higher means the upper chamber is more dominant.,""
 v3lgelecup,Upper chamber elected,"Percentage of upper legislative chamber seats filled by direct popular election rather than appointment by executives, military or religious bodies.",""
-v3lgello,Lower chamber elected,"Percentage of seats in the lower or single legislative chamber filled through direct popular vote rather than appointment, counting elected reserved seats.",""
+v3lgello,Lower chamber elected,"Percentage of seats in the lower or single legislative chamber filled through direct popular vote rather than appointment, counting elected reserved seats.",yes
 v3lgfunds,Legislature controls resources,Whether the legislature controls funding for its operations and members' perks instead of relying on executive or other outside favor; higher means more control.,""
 v3lginello,Lower chamber indirectly elected,"Percentage of lower-chamber legislative seats filled by indirect election, such as selection by regional parliaments or local councils.",""
 v3lginelup,Upper chamber indirectly elected,"Percentage of upper chamber legislators chosen indirectly, such as by regional parliaments or local councils, rather than by voters or appointment.",""
@@ -666,7 +666,7 @@ v3lginvstp,Legislature investigates in practice,How likely the legislature or it
 v3lglegllo,Lower chamber legislates by law,Whether the law requires the lower or sole legislative chamber to approve bills before they can be enacted.,""
 v3lgleglup,Upper chamber legislates by law,Whether the law requires the upper house's consent before a bill can become law.,""
 v3lglegplo,Lower chamber legislates in practice,"Whether laws actually need approval from the lower or only legislative chamber, or are often enacted bypassing it; higher means its approval is consistently required.",""
-v3lglegpup,Upper chamber legislates in practice,"Whether laws actually need the upper house's consent to pass, or are routinely enacted without it; higher means its approval is more consistently required.",""
+v3lglegpup,Upper chamber legislates in practice,"Whether laws actually need the upper house's consent to pass, or are routinely enacted without it; higher means its approval is more consistently required.",yes
 v3lgnamelo,Lower chamber legislature name,"Name of the lower or single chamber of the national legislature, given as an English translation, often with the native-language name.",""
 v3lgnameup,Upper chamber name,"Name of the upper house of the national legislature, translated into English and often with the original-language name in parentheses.",""
 v3lgoppart,Legislature opposition parties,Whether legislative opposition parties can investigate and oversee the government even when the ruling party or coalition objects; higher means more able.,""

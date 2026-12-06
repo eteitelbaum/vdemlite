@@ -9,7 +9,10 @@ From the package root:
 ```sh
 Rscript data-raw/mirror/build.R v16     # download (if needed), build: about 20 seconds
 Rscript data-raw/mirror/validate.R v16  # compare every value with the source CSV: about 10 seconds
+Rscript data-raw/mirror/check-versions.R build v16  # run each package function on the build
 ```
+
+After uploading, `Rscript data-raw/mirror/check-versions.R` runs each function against every version on Hugging Face. The package tests use only a small v16 sample, so this is the check that the other versions work.
 
 Needs `data.table`, `nanoparquet`, `jsonlite`, `cli`, and `vdemdata` at the same major version as the release (its codebook supplies names and variable types). For an older release, install its vdemdata into a separate library and put that first, for example:
 
@@ -20,7 +23,7 @@ R_LIBS=~/vdemdata-v15 Rscript data-raw/mirror/build.R v15
 
 Rebuilding a published release rewrites its `manifest.json` (build date and code version) even when no file changed. Upload only the files that changed, or the package downloads the new manifest for nothing. The source zip is downloaded to `data-raw/mirror/source/` and the output is written to `data-raw/mirror/build/`; neither is tracked by git.
 
-To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation). Then update the package's V-Dem citations in `inst/CITATION`, the README and the Get started article from the release's `suggested_citation.pdf` (authors change between releases).
+To add a release, add an entry to `releases` at the top of `build.R` (download URL, CSV name, DOI, citation). Then update the package's V-Dem citations in `inst/CITATION`, the README and the Get started article from the release's `suggested_citation.pdf` (authors change between releases), and the list of versions available where the docs give it: `version` in `R/fetchdem.R`, `R/searchdem.R` and `cleardem()` in `R/mirror.R`, the README and the Get started article. After building, regenerate the Groups page with `groups-doc.R` and the test sample with `sample.R`.
 
 The Hugging Face dataset card is `dataset-card.md`; the build fills in the repo name (`eteitelbaum/vdem-parquet`, or the `VDEM_MIRROR_REPO` environment variable if set) and the latest version, and writes it to `build/README.md`. Its settings block (`configs`) makes the Hugging Face data viewer show the codebook, countries, groups and an example indicator instead of trying to combine every file.
 

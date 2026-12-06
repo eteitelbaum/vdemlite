@@ -3,12 +3,16 @@
 0 errors | 0 warnings | 1 note
 
 * This is a new release.
+* Possibly misspelled words: "checksums" is spelled correctly (the files are checked
+  against published checksums).
+* Title case: `tools::toTitleCase()` suggests "(v-Dem)". "V-Dem" is the name the
+  Varieties of Democracy project goes by, with a capital V, so the title keeps it.
 
 ## Test environments
 
 * Local: macOS, R 4.6.1
 * GitHub Actions: macOS (R release), Windows (R release), Ubuntu (R devel, release, oldrel-1 and 4.3, the minimum)
-* win-builder: R devel
+* win-builder: R devel (1 note, the one above)
 
 ## Internet resources
 

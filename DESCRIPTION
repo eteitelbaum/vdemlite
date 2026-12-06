@@ -8,8 +8,8 @@ Description: Fetch indicators from the Varieties of Democracy (V-Dem)
     Country-Year dataset <https://www.v-dem.net/> without downloading the whole
     dataset. Indicators are downloaded as needed from a 'Parquet' copy of the V-Dem
     data hosted on 'Hugging Face', checked against published checksums, and kept on
-    disk for later sessions. fetchdem() returns indicators, or groups of indicators
-    that follow V-Dem's structure of indices, for chosen countries and years in wide
+    disk for later sessions. fetchdem() returns indicators, or the groups of
+    indicators that make up each V-Dem index, for chosen countries and years in wide
     or long format, with uncertainty estimates and coder counts; searchdem() finds
     indicators by name or description; summarizedem() summarizes one indicator by
     country.

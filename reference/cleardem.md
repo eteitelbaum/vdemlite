@@ -26,7 +26,10 @@ The folder that was cleared, invisibly.
 ## Details
 
 The files are kept in the folder given by
-`tools::R_user_dir("vdemlite", "cache")`.
+`tools::R_user_dir("vdemlite", "cache")`. To keep them somewhere else,
+set `options(vdemlite.cache = "<folder>")`. If the folder can't be
+written (on some servers), vdemlite says so and uses a temporary folder
+for the session.
 
 ## Examples
 

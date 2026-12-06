@@ -60,7 +60,7 @@ The [countrycode](https://vincentarelbundock.github.io/countrycode/) package con
 ```{r}
 dem_gdp_cc <- dem |>
   mutate(iso3c = countrycode(country_id, origin = "vdem", destination = "iso3c",
-                                          custom_match = c("43" = "XKX"))) |>
+                             custom_match = c("43" = "XKX"))) |>
   left_join(select(gdp, iso3c, year, gdp_pc), by = c("iso3c", "year"))
 ```
 

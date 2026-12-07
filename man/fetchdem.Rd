@@ -96,7 +96,7 @@ listed, with what it holds, in \link{indicator_groups}. \code{\link[=searchdem]{
 an index's group in its \code{group} column, and \code{searchdem("<group>")} lists a group's
 indicators.
 
-Expert-coded variables come in several versions, each its own tag: the measurement
+Expert-coded variables come in several forms, each its own tag: the measurement
 model estimate (\code{v2elfrfair}), the estimate on the original scale
 (\code{v2elfrfair_osp}), the most likely category (\code{v2elfrfair_ord}) and the average of
 the coders' answers (\code{v2elfrfair_mean}). Third-party variables (V-Dem's "Others"
@@ -131,7 +131,7 @@ which fit in a plot's legend (\code{countries} takes those too):\tabular{ll}{
 \section{Uncertainty}{
 
 \code{hilo = TRUE} adds V-Dem's \code{codelow} and \code{codehigh}: the interval holding 68\% of
-the measurement model's posterior (70\% for \verb{_ord} versions), roughly plus or minus
+the measurement model's posterior (70\% for \verb{_ord} forms), roughly plus or minus
 one standard deviation. \strong{They are not 95\% confidence intervals.} For those, use
 \code{sd = TRUE}, the posterior standard deviation.
 }
@@ -139,7 +139,7 @@ one standard deviation. \strong{They are not 95\% confidence intervals.} For tho
 \section{Number of coders}{
 
 \code{min_coders} keeps only values from at least that many expert coders. It applies
-to expert-coded variables and all their versions; indices and other measures have no
+to expert-coded variables and all their forms; indices and other measures have no
 coder count and are kept as they are. V-Dem advises against estimates from 3 or
 fewer coders and recommends 5 or more, but that advice fits the contemporary data:
 most historical values (before 1900) come from one coder, so \code{min_coders = 4} drops

@@ -112,8 +112,10 @@ searchdem("protest") |> pull(description)
 The search can be a regular expression, such as `"corrupt|bribe"`. Each row is one variable, with:
 
 - `description`: a sentence on what it measures and which way is higher. The descriptions were drafted with an AI model (Claude) based on the V-Dem Codebook and checked against the original codebook entry by a second model and by hand ([how they were made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)). See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
-- `versions`: its other versions (see below);
+- `section`: the section of the V-Dem Codebook it's listed in, such as "The media": filter on it to browse a topic;
+- `forms`: its other forms (see below);
 - `group`: for an index, the group that fetches it together with all its components;
+- `scale_min` and `scale_max`: the lowest and highest values its scale allows (0 and 1 for most indices; blank where there's no fixed range, as for the main tag of an expert-coded variable: see below);
 - `first_year`, `last_year` and `countries`: its coverage.
 
 `searchdem()` with no search lists every variable. To browse them in a table with a search box, use `View(searchdem())` in RStudio or Positron, or the [DT](https://rstudio.github.io/DT/) package, which also works in Quarto and R Markdown documents. Here is every variable, made with DT:
@@ -153,21 +155,21 @@ dim(liberal_ind)
 
 You can mix groups and tags: `fetchdem(c("high_level", "v2x_corr"))`.
 
-# Versions of a variable
+# Forms of a variable
 
-Most of V-Dem's variables are coded by experts, and each comes in several versions, each with its own tag:
+Most of V-Dem's variables are coded by experts, and each comes in several forms, each with its own tag:
 
-| Tag | Version |
+| Tag | Form |
 |---|---|
 | `v2elfrfair` | The measurement model's estimate, on a continuous scale centered on 0. This is the one to use for most analyses |
 | `v2elfrfair_osp` | The estimate converted back to the original response scale (0–4 here) |
 | `v2elfrfair_ord` | The most likely answer category |
 | `v2elfrfair_mean` | The plain average of the coders' answers |
 
-V-Dem's indices also come as categories: `e_v2x_polyarchy_3C`, `_4C` and `_5C`. `searchdem()` lists every version with `versions = TRUE`:
+V-Dem's indices also come as categories: `e_v2x_polyarchy_3C`, `_4C` and `_5C`. `searchdem()` lists every form, each with its range, with `forms = TRUE`. The model's estimate has no fixed range; the other forms run from 0 to the top answer category:
 
 ```{r}
-searchdem("v2elfrfair", versions = TRUE)
+searchdem("v2elfrfair", forms = TRUE)
 ```
 
 Questions where coders could pick several answers ("choose all that apply") have one indicator per answer. Their question name fetches all of them: `fetchdem("v2elsnlfc")` gives `v2elsnlfc_0` (rural areas) to `v2elsnlfc_21`.

@@ -29,7 +29,7 @@
 #' an index's group in its `group` column, and `searchdem("<group>")` lists a group's
 #' indicators.
 #'
-#' Expert-coded variables come in several versions, each its own tag: the measurement
+#' Expert-coded variables come in several forms, each its own tag: the measurement
 #' model estimate (`v2elfrfair`), the estimate on the original scale
 #' (`v2elfrfair_osp`), the most likely category (`v2elfrfair_ord`) and the average of
 #' the coders' answers (`v2elfrfair_mean`). Third-party variables (V-Dem's "Others"
@@ -59,13 +59,13 @@
 #'
 #' @section Uncertainty:
 #' `hilo = TRUE` adds V-Dem's `codelow` and `codehigh`: the interval holding 68% of
-#' the measurement model's posterior (70% for `_ord` versions), roughly plus or minus
+#' the measurement model's posterior (70% for `_ord` forms), roughly plus or minus
 #' one standard deviation. **They are not 95% confidence intervals.** For those, use
 #' `sd = TRUE`, the posterior standard deviation.
 #'
 #' @section Number of coders:
 #' `min_coders` keeps only values from at least that many expert coders. It applies
-#' to expert-coded variables and all their versions; indices and other measures have no
+#' to expert-coded variables and all their forms; indices and other measures have no
 #' coder count and are kept as they are. V-Dem advises against estimates from 3 or
 #' fewer coders and recommends 5 or more, but that advice fits the contemporary data:
 #' most historical values (before 1900) come from one coder, so `min_coders = 4` drops

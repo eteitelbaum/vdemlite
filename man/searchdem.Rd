@@ -4,23 +4,28 @@
 \alias{searchdem}
 \title{Search V-Dem indicators}
 \usage{
-searchdem(pattern = NULL, versions = FALSE, version = "latest")
+searchdem(pattern = NULL, forms = FALSE, version = "latest", versions)
 }
 \arguments{
 \item{pattern}{Text to search for, a group name, or \code{NULL} (the default) for all
 indicators.}
 
-\item{versions}{If \code{TRUE}, list every version of a variable (\verb{_osp}, \verb{_ord},
-\verb{_mean}, ...) and every option of a multiple-selection question as its own row.}
+\item{forms}{If \code{TRUE}, list every form of a variable (\verb{_osp}, \verb{_ord}, \verb{_mean},
+...) and every option of a multiple-selection question as its own row, with its
+own range.}
 
 \item{version}{V-Dem version: \code{"latest"} (the default) or a specific version;
 three versions are currently available: \code{"v14"}, \code{"v15"} and \code{"v16"} (V-Dem's
 March 2024, 2025 and 2026 releases).}
+
+\item{versions}{Deprecated: the old name of \code{forms}.}
 }
 \value{
 A data frame (printed as a tibble if the tibble package is loaded) with
-\code{tag}, \code{name}, \code{description}, \code{versions} (or \code{version}, with \code{versions = TRUE}), \code{group}, the
-first and last year with data, and the number of countries with data.
+\code{tag}, \code{name}, \code{description}, \code{section}, \code{forms} (or \code{form}, with \code{forms = TRUE}),
+\code{group}, \code{scale_min}, \code{scale_max}, the first and last year with data, and the number
+of countries with data. Mirror versions built before a column was added have it as
+\code{NA}.
 }
 \description{
 Finds V-Dem indicators by tag, name or description, or lists the indicators in a
@@ -38,16 +43,30 @@ a regular expression, such as \code{"corrupt|bribe"}.
 \item Nothing: every indicator.
 }
 
-By default each variable is one row, with its other versions (see "Indicators and
-groups" in \code{\link[=fetchdem]{fetchdem()}}) listed in \code{versions}. A multiple-selection question is one
-row under the question's name, which \code{fetchdem()} also accepts. For an index,
-\code{group} names the group that fetches it with all its components (\code{NA} for other
-indicators).
+By default each variable is one row, with its other forms (see "Indicators and
+groups" in \code{\link[=fetchdem]{fetchdem()}}) listed in \code{forms}; \code{forms = TRUE} lists each form as its own
+row. A multiple-selection question is one row under the question's name, which
+\code{fetchdem()} also accepts. For an index, \code{group} names the group that fetches it with
+all its components (\code{NA} for other indicators).
 
 \code{description} says in a sentence what the variable measures and what higher values
-mean. The descriptions were written for vdemlite: drafted with an AI model, Claude, and
-checked against the V-Dem Codebook by a second model and by hand (\href{https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md}{how they were made}). They summarize the codebook rather than quote it, so see the codebook
-for the exact question wording and response scale.
+mean. The descriptions were written for vdemlite: drafted with an AI model, Claude,
+and checked against the V-Dem Codebook by a second model and by hand (\href{https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md}{how they were made}).
+They summarize the codebook rather than quote it, so see the codebook for the exact
+question wording and response scale.
+
+\code{section} is the section of the V-Dem Codebook the variable is listed in, such as
+"The media" or "Elections"; filter on it to browse a topic, for example in
+\code{View(searchdem())}. All V-Dem's indices are in "Indices".
+
+\code{scale_min} and \code{scale_max} are the lowest and highest values the row's tag can take,
+from the codebook's scale (not from the data, which may never reach the ends): 0 and 1
+for most indices, 0 and 4 for an answer scale with five categories. They're \code{NA} where
+there's no fixed range: counts, percentages, years, nominal codes and text, and the
+main tag of an expert-coded variable (\code{v2mecenefm}), which is the measurement model's
+estimate on an open-ended scale. Its other forms have a range: list them with
+\code{forms = TRUE} (\code{v2mecenefm_osp}, the estimate on the original scale, runs from 0 to
+4).
 
 For an interactive table you can sort and filter, use \code{View(searchdem())} in
 RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT
@@ -70,7 +89,11 @@ searchdem("v2x_civlib_all")
 # Fetch what you found
 fetchdem(searchdem("bribe")$tag, start_year = 2000)
 
-# Every version of the free and fair elections variable
-searchdem("v2elfrfair", versions = TRUE)
+# Browse a topic: the codebook's section on the media
+media <- searchdem()
+media[media$section \%in\% "The media", ]
+
+# Every form of the free and fair elections variable, each with its range
+searchdem("v2elfrfair", forms = TRUE)
 \dontshow{\}) # examplesIf}
 }

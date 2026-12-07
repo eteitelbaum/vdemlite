@@ -1,5 +1,15 @@
 # vdemlite (development version)
 
+## Breaking changes
+
+* `searchdem()`'s `versions` argument is now `forms`, so it isn't confused with `version` (the V-Dem release): `searchdem("v2elfrfair", forms = TRUE)`. `versions` still works, with a warning. The columns it names change too: `versions` is now `forms`, and with `forms = TRUE`, `version` is now `form`.
+
+## New features
+
+* `searchdem()` gains `section`, the section of the V-Dem Codebook a variable is listed in ("The media", "Elections", ...), to browse by topic (#17).
+* `searchdem()` gains `scale_min` and `scale_max`, the lowest and highest values a tag's scale allows, from the codebook rather than the data (#21). The main tag of an expert-coded variable, the measurement model's estimate, has no fixed range; `searchdem(forms = TRUE)` gives each form's (0 to 4 for most `_osp` versions).
+* Columns a mirror version doesn't have are `NA` rather than missing, so `searchdem()` always returns the same columns.
+
 # vdemlite 0.1.0
 
 vdemlite no longer bundles a slice of the V-Dem data. It downloads only the indicators you ask for, from a Parquet mirror of the full V-Dem Country-Year dataset (v14, v15 and v16), and caches them so each is downloaded once.

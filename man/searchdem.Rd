@@ -45,9 +45,9 @@ row under the question's name, which \code{fetchdem()} also accepts. For an inde
 indicators).
 
 \code{description} says in a sentence what the variable measures and what higher values
-mean. The descriptions were written for vdemlite (drafted with an AI model and
-checked against the V-Dem Codebook); they summarize the codebook rather than quote
-it, so see the codebook for the exact question wording and response scale.
+mean. The descriptions were written for vdemlite: drafted with an AI model, Claude, and
+checked against the V-Dem Codebook by a second model and by hand (\href{https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md}{how they were made}). They summarize the codebook rather than quote it, so see the codebook
+for the exact question wording and response scale.
 
 For an interactive table you can sort and filter, use \code{View(searchdem())} in
 RStudio or Positron; in an HTML document, \code{DT::datatable(searchdem())} (needs the DT

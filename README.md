@@ -105,7 +105,8 @@ searchdem("protest")
 Each row returned represents one variable. `description` says in a
 sentence what it measures and which way is higher. The descriptions were
 drafted with an AI model (Claude) and checked against the V-Dem
-Codebook, which has the exact question wording. `versions` lists its
+Codebook by a second model and by hand ([how they were
+made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)); the codebook has the exact question wording. `versions` lists its
 other versions (see `?fetchdem`), and `group` names the group that
 fetches an index with all its components. To fetch everything you found,
 pass the tags to `fetchdem()`: `fetchdem(searchdem("protest")$tag)`.

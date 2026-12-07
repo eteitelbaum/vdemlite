@@ -20,9 +20,10 @@
 #' indicators).
 #'
 #' `description` says in a sentence what the variable measures and what higher values
-#' mean. The descriptions were written for vdemlite (drafted with an AI model and
-#' checked against the V-Dem Codebook); they summarize the codebook rather than quote
-#' it, so see the codebook for the exact question wording and response scale.
+#' mean. The descriptions were written for vdemlite: drafted with an AI model, Claude, and
+#' checked against the V-Dem Codebook by a second model and by hand ([how they were
+#' made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)). They summarize the codebook rather than quote it, so see the codebook
+#' for the exact question wording and response scale.
 #'
 #' For an interactive table you can sort and filter, use `View(searchdem())` in
 #' RStudio or Positron; in an HTML document, `DT::datatable(searchdem())` (needs the DT

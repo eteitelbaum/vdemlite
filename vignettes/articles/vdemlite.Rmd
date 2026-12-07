@@ -111,7 +111,7 @@ searchdem("protest") |> pull(description)
 
 The search can be a regular expression, such as `"corrupt|bribe"`. Each row is one variable, with:
 
-- `description`: a sentence on what it measures and which way is higher. The descriptions were drafted with an AI model (Claude) based on the V-Dem Codebook and checked against the original codebook entry. See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
+- `description`: a sentence on what it measures and which way is higher. The descriptions were drafted with an AI model (Claude) based on the V-Dem Codebook and checked against the original codebook entry by a second model and by hand ([how they were made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)). See the [codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scale;
 - `versions`: its other versions (see below);
 - `group`: for an index, the group that fetches it together with all its components;
 - `first_year`, `last_year` and `countries`: its coverage.

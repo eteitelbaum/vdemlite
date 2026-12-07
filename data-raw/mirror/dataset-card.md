@@ -34,7 +34,7 @@ configs:
 The Varieties of Democracy (V-Dem) Country-Year dataset has more than 4,600 columns. This mirror stores **each measure as its own small Parquet file** (median about 10 KB), with its uncertainty bounds, standard deviation and number of coders alongside, so you can download only what you need instead of the whole dataset.
 
 - **Values are unchanged.** Every value, bound and SD is checked against V-Dem's CSV when the mirror is built.
-- **One folder per V-Dem release** (`v14/`, `v15/`, `v16/`), so analyses can be reproduced. A published release changes only to correct an error in the mirror (its manifest's checksum in `versions.json` then changes); the data values never do.
+- **One folder per V-Dem release** (`v14/`, `v15/`, `v16/`), so analyses can be reproduced. A published release changes only to correct an error in the mirror or to add a codebook column (its manifest's checksum in `versions.json` then changes); the data values never do. See "Changes to published releases" below.
 - Built for the R package [vdemlite](https://github.com/eteitelbaum/vdemlite), but readable from any language that reads Parquet.
 
 Current release: **{{latest}}** (V-Dem v16, March 2026): 1,909 indicators in 1,575 files, 202 countries, 1789–2025. Earlier releases: v15 (March 2025, 1,903 indicators, 1789–2024) and v14 (March 2024, 1,903 indicators, 1789–2023).
@@ -106,7 +106,7 @@ Columns that don't apply to a measure are absent from its file.
 
 ### Tables
 
-- **`codebook.parquet`**: for each indicator, its file and path; its kind (`main`, `osp`, `ord`, `mean`, `mode`, `option`, `categorized`); the question and option label for multiple-selection options; short name, variable type (A, C, D, ...), scale and aggregation method from the V-Dem codebook; a one-sentence `description`; whether it has bounds, SD and coder counts; years and countries covered. The descriptions were written for vdemlite, summarizing the V-Dem Codebook in our own words (drafted with an AI model, Claude, and checked by a second model and by hand; [how they were made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)); see the [official V-Dem codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scales.
+- **`codebook.parquet`**: for each indicator, its file and path; its kind (`main`, `osp`, `ord`, `mean`, `mode`, `option`, `categorized`); the question and option label for multiple-selection options; short name, variable type (A, C, D, ...), scale and aggregation method from the V-Dem codebook; a one-sentence `description`; the `section` of the codebook it's listed in ("The media", "Elections", ...; all indices are in "Indices"), from that release's codebook table of contents; `scale_min` and `scale_max`, the lowest and highest values its scale allows, from the codebook's scale and answer categories rather than the data (none for model estimates, counts, percentages, years, nominal codes and text); whether it has bounds, SD and coder counts; years and countries covered. The descriptions were written for vdemlite, summarizing the V-Dem Codebook in our own words (drafted with an AI model, Claude, and checked by a second model and by hand; [how they were made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)); see the [official V-Dem codebook](https://www.v-dem.net/data/the-v-dem-dataset/) for the exact question wording and response scales.
 - **`groups.parquet`**: named groups of indicators following V-Dem's structure of indices (e.g., `v2x_libdem_all` is the liberal democracy index and its components; `v2x_liberal_all` is the liberal component index and its components; `high_level` is the five high-level democracy indices; `other_indices` is V-Dem's other indices). Each version's groups are read from that version's *Structure of Aggregation* document, with tags matched to the release's names; an `_all` group holds an index and everything that goes into it, down to the indicators.
 - **`countries.parquet`**: country ID, text ID and name; coding periods and gaps; V-Dem's region codes (`e_regionpol`, `e_regiongeo`, `e_regionpol_6C`, `e_regionpol_7C`). In this dataset `gapstart`/`gapend` are the first and last years *without* data in a gap.
 - **`country_years.parquet`**: identifiers that change over time: COW code, historical name, project, gap index, historical date.
@@ -132,6 +132,13 @@ V-Dem's full list of suggested citations is in its [dataset download](https://ww
 The V-Dem dataset is published under the [Creative Commons Attribution-ShareAlike 4.0 license](https://creativecommons.org/licenses/by-sa/4.0/). This mirror is a derivative and is released under the same license.
 
 Changes from the original: the data are reshaped from one wide table into one long file per measure (one per multiple-selection question); rows without a value are dropped; country identifiers are moved to separate tables; third-party "Others" variables are left out. No values are altered.
+
+## Changes to published releases
+
+Each change adds to the codebook; the indicator files and their values stay the same.
+
+- **December 5, 2026:** `description` added to `codebook.parquet` (v14–v16).
+- **December 7, 2026:** `section`, `scale_min` and `scale_max` added to `codebook.parquet` (v14–v16).
 
 ## How it's built
 

@@ -22,10 +22,11 @@
 # The top of an ordered answer scale: codes "0:", "1:", ... in the order the responses give
 # them, as long as they run on by one from 0 ("less than 50%: ..." and "95: ..." don't count).
 # "3. " counts as "3:": the codebook has that typo (v2lgqugen), and a typo that cut a scale
-# short would go unnoticed where the data never reach the top category.
+# short would go unnoticed where the data never reach the top category. Older codebooks
+# (v14, v15) give some codes with their old numbering in brackets: "0 (1): ...".
 top_category <- function(responses) {
   if (is.na(responses)) return(NA_real_)
-  codes <- as.integer(regmatches(responses, gregexpr("(?<![0-9.%])[0-9]+(?=:|\\. )", responses,
+  codes <- as.integer(regmatches(responses, gregexpr("(?<![0-9.%(])[0-9]+(?=(?: \\([0-9]+\\))?:|\\. )", responses,
                                                      perl = TRUE))[[1]])
   top <- -1L
   for (k in codes) if (k == top + 1L) top <- k

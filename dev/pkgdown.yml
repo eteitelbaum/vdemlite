@@ -1,0 +1,10 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/joining-data: joining-data.html
+  articles/vdemlite: vdemlite.html
+last_built: 2026-12-07T18:29Z
+urls:
+  reference: https://eteitelbaum.github.io/vdemlite/reference
+  article: https://eteitelbaum.github.io/vdemlite/articles

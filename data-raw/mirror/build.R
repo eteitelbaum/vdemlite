@@ -8,6 +8,7 @@
 #   indicators/<folder>/<file>.parquet   one file per measure; one per question
 #                                        for multiple-selection questions
 #   codebook.parquet                     one row per indicator, with its codebook section
+#                                        and the lowest and highest possible values
 #   groups.parquet                       group name -> indicator (fetchdem() groups)
 #   countries.parquet                    one row per country
 #   country_years.parquet                identifiers that change over time
@@ -282,8 +283,10 @@ for (f in unique(info$file)) {
       if (!is.na(col)) set(x, j = s, value = dt[[col]])
     }
     x <- x[!is.na(value)]
+    num <- nrow(x) && is.numeric(x$value)
     ind_rows[[m$tag]] <<- data.table(
       tag = m$tag, value_type = value_type(dt[[m$tag]]), n_obs = nrow(x),
+      vmin = if (num) min(x$value) else NA_real_, vmax = if (num) max(x$value) else NA_real_,
       first_year = if (nrow(x)) min(x$year) else NA_integer_,
       last_year = if (nrow(x)) max(x$year) else NA_integer_,
       n_countries = uniqueN(x$country_id)
@@ -336,9 +339,23 @@ info[data.table(cb_tag = cb_tags,
 msg("Sections:", paste0(info[, .N, by = section][order(-N), paste0(section, " (", N, ")")],
                         collapse = ", "))
 
+# Lowest and highest possible values (ranges.R; GitHub #21), from the scale and answer
+# categories, with the exceptions in ranges.csv; checked against the data
+source(file.path(root, "ranges.R"))
+range_overrides <- read_csv(file.path(root, "ranges.csv"))
+info[cb, on = .(cb_tag = tag), responses := i.responses]
+info[, has_osp := paste0(tag, "_osp") %in% tag]
+info[, c("scale_min", "scale_max") := indicator_ranges(info, range_overrides)]
+check_ranges(info)
+msg("Ranges:", info[!is.na(scale_min), .N], "of", nrow(info), "indicators;",
+    paste0(info[!is.na(scale_min), .N, by = .(r = paste0(scale_min, "-", scale_max))][order(-N),
+           paste0(r, " (", N, ")")], collapse = ", "))
+unused_overrides <- setdiff(range_overrides$tag, info$tag)
+if (length(unused_overrides)) msg("Note: ranges.csv tags not in", version, ":", paste(unused_overrides, collapse = ", "))
+
 codebook <- info[, .(
   tag, file, path, kind, question, option_label, cb_tag, name, description, section, vartype, scale,
-  aggregation, value_type,
+  scale_min, scale_max, aggregation, value_type,
   has_hilo = !is.na(col_codelow) & !is.na(col_codehigh),
   has_sd = !is.na(col_sd), has_nr = !is.na(col_nr),
   first_year, last_year, n_countries, n_obs
@@ -461,7 +478,9 @@ manifest <- list(
     groups = paste0("V-Dem Structure of Aggregation ", version, " (", rel$soa$url,
                     "), read by data-raw/mirror/structure.R; other topics from vdemlite's lookup_tbl"),
     sections = paste0("V-Dem Codebook ", version, " (", rel$codebook$url, "), table of contents read ",
-                      "by data-raw/mirror/sections.R, named as in data-raw/mirror/sections.csv")
+                      "by data-raw/mirror/sections.R, named as in data-raw/mirror/sections.csv"),
+    ranges = paste("Scale and answer categories from the codebook, by data-raw/mirror/ranges.R,",
+                   "with the exceptions in data-raw/mirror/ranges.csv; checked against the data")
   ),
   counts = list(
     country_years = nrow(dt), countries = nrow(countries),

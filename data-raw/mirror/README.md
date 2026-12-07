@@ -35,7 +35,7 @@ build/
   versions.json                 versions built, and the latest
   v16/
     manifest.json               source, license, citation, build details, every file with checksums
-    codebook.parquet            one row per indicator: file, kind, name, description, section, type, bounds/SD/coders, years
+    codebook.parquet            one row per indicator: file, kind, name, description, section, type, scale range, bounds/SD/coders, years
     groups.parquet              fetchdem() group names -> indicators
     countries.parquet           one row per country (IDs, names, coding periods, V-Dem regions)
     country_years.parquet       identifiers that change over time (COW code, historical names)
@@ -66,6 +66,15 @@ Each measure has its own file (`v2elfrfair`, `v2elfrfair_osp`, `v2elfrfair_ord`,
 The PDF's text loses underscores (`v2x polyarchy`), so tags are rejoined against the release's tags; typos in the documents are corrected in `tag_fixes` in `structure.R`, and two v14/v15 errors (swapped forced-labor and domestic-movement tags; the military option of HOS removal) by rule. A tag the build can't match, or a group tag missing from the version, stops the build unless it is a known exception (`known_missing`: steps in computing the Regimes of the World index).
 
 **Sections** (`section` in `codebook.parquet`) come from the table of contents of each version's codebook, which the build downloads (address and sha256 in `releases`) and `sections.R` reads with `pdftotext`. Each codebook entry gets the heading it's listed under, named as in `sections.csv`: Part III's sections by name ("Civil Liberty" becomes "Civil liberties"); the democracy indices, other indices, party-system indices, indoctrination indices and ordinal versions of indices are all "Indices"; historical V-Dem (`v3...`) is "Historical V-Dem"; the Digital Society Survey is "Digital society" and the rest of Varieties of Indoctrination "Indoctrination". Versions and options share their entry's section. A section therefore follows the version's codebook: in v14 the regime variables (`v2reg...`) are in "The executive" and the legitimation variables (`v2exl_legit...`) in "Legitimation"; from v15 they are in "Regime" and "Exclusion". The build stops on an entry the table of contents doesn't list, or a heading `sections.csv` doesn't name (add a row for it).
+
+**Scale ranges** (`scale_min`, `scale_max` in `codebook.parquet`) are the lowest and highest values the scale allows, not the data: since 1990 some indicators never reach their top category. `ranges.R` sets them from the codebook:
+- versions on the answer scale (`_osp`, `_ord`, `_mean`, `_mode`): 0 to the top answer category
+- V-Dem's grouped indices and the options of multiple-selection questions: 0 to 1
+- indices: the range in their scale ("from low to high (0-1)")
+- yes/no variables: 0 to 1
+- other ordinal variables: 0 to the top category
+
+Model estimates, counts, percentages, years, nominal codes and text have none. `ranges.csv` lists the exceptions, each with its reason: places where the codebook's scale is wrong, or where it has codes that aren't points on the scale ("95: Constitution suspended"). The build stops if an `_osp` or `_ord` has no range, or if any value lies outside its range.
 
 ## License
 

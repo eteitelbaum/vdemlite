@@ -1,0 +1,8 @@
+tag,scale_min,scale_max,reason
+v2caprotac,,,"0 (no) and 1 (yes), plus 95: constitution suspended, which isn't a point on the scale"
+v2elprescumul,,,"A count of elections; the codebook's scale says 0-1"
+v2xdd_i_ci,0,2,"On 0-2 like the other direct-democracy indices; the codebook says 0-1, but values reach 1.92"
+v2xdd_i_or,0,2,"On 0-2; the v14 codebook says 0-1, but values reach 2"
+v2xdd_i_pl,0,2,"On 0-2; the v14 codebook says 0-1, but values reach 2"
+v2xdd_i_rf,0,2,"On 0-2; the v14 codebook says 0-1, but values reach 1.9"
+v3lgbicam,,,"Codes 0-4 count chambers; 9 is another type of legislature, not a step on the scale"

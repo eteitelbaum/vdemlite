@@ -54,7 +54,7 @@ for (v in versions) {
   # Searching and summarizing
   check(nrow(quiet(searchdem("corrupt", version = v))) > 5, "searchdem(text)")
   check(nrow(quiet(searchdem("v2x_liberal_all", version = v))) > 20, "searchdem(group)")
-  check(nrow(quiet(searchdem(versions = TRUE, version = v))) > 1800, "searchdem(versions = TRUE)")
+  check(nrow(quiet(searchdem(forms = TRUE, version = v))) > 1800, "searchdem(forms = TRUE)")
   check(nrow(quiet(country_search("korea", version = v))) == 2, "country_search()")
   check(nrow(quiet(country_search(version = v))) > 180, "country_search(): all countries")
   s <- quiet(summarizedem("v2x_polyarchy", countries = c("BRA", "IND"), start_year = 2000,

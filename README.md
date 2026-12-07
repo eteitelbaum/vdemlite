@@ -87,29 +87,32 @@ variable:
 
 ``` r
 searchdem("protest")
-#> # A tibble: 10 × 8
-#>    tag             name                    description versions group first_year last_year countries
-#>    <chr>           <chr>                   <chr>       <chr>    <chr>      <int>     <int>     <int>
-#>  1 v2caassemb      Freedom of peaceful as… How far au… osp, or… <NA>        1900      2025       180
-#>  2 v2caautmob      Mobilization for autoc… How often … osp, or… <NA>        1900      2025       180
-#>  3 v2caconmob      Mass mobilization conc… Whether pr… osp, or… <NA>        1900      2025       180
-#>  4 v2cademmob      Mobilization for democ… How often … osp, or… <NA>        1900      2025       180
-#>  5 v2cagenmob      Mass mobilization       How often … osp, or… <NA>        1900      2025       180
-#>  6 v2casoe         State of emergency      Whether a … 7 optio… <NA>        1900      2025       180
-#>  7 v2edpoledrights Political rights and d… How much s… osp, or… <NA>        1945      2021       160
-#>  8 v2smorgavgact   Average people’s use o… How often … osp, or… <NA>        2000      2025       179
-#>  9 v2smorgelitact  Elites’ use of social … How freque… osp, or… <NA>        2000      2025       179
-#> 10 v2smorgtypes    Types of organization … Which kind… 10 opti… <NA>        2000      2025       179
+#> # A tibble: 10 × 11
+#>    tag      name  description section forms group scale_min scale_max first_year last_year countries
+#>    <chr>    <chr> <chr>       <chr>   <chr> <chr>     <dbl>     <dbl>      <int>     <int>     <int>
+#>  1 v2caass… Free… How far au… Civic … osp,… <NA>         NA        NA       1900      2025       180
+#>  2 v2caaut… Mobi… How often … Civic … osp,… <NA>         NA        NA       1900      2025       180
+#>  3 v2cacon… Mass… Whether pr… Civic … osp,… <NA>         NA        NA       1900      2025       180
+#>  4 v2cadem… Mobi… How often … Civic … osp,… <NA>         NA        NA       1900      2025       180
+#>  5 v2cagen… Mass… How often … Civic … osp,… <NA>         NA        NA       1900      2025       180
+#>  6 v2casoe  Stat… Whether a … Civic … 7 op… <NA>          0         1       1900      2025       180
+#>  7 v2edpol… Poli… How much s… Indoct… osp,… <NA>         NA        NA       1945      2021       160
+#>  8 v2smorg… Aver… How often … Digita… osp,… <NA>         NA        NA       2000      2025       179
+#>  9 v2smorg… Elit… How freque… Digita… osp,… <NA>         NA        NA       2000      2025       179
+#> 10 v2smorg… Type… Which kind… Digita… 10 o… <NA>          0         1       2000      2025       179
 ```
 
 Each row returned represents one variable. `description` says in a
 sentence what it measures and which way is higher. The descriptions were
-drafted with an AI model (Claude) and checked against the V-Dem
-Codebook by a second model and by hand ([how they were
-made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md)); the codebook has the exact question wording. `versions` lists its
-other versions (see `?fetchdem`), and `group` names the group that
-fetches an index with all its components. To fetch everything you found,
-pass the tags to `fetchdem()`: `fetchdem(searchdem("protest")$tag)`.
+drafted with an AI model (Claude) and checked against the V-Dem Codebook
+by a second model and by hand ([how they were
+made](https://github.com/eteitelbaum/vdemlite/blob/main/data-raw/descriptions/README.md));
+the codebook has the exact question wording. `section` is the section of
+the V-Dem Codebook it’s listed in (“The media”), `forms` lists its other
+forms (see `?fetchdem`), `group` names the group that fetches an index
+with all its components, and `scale_min` and `scale_max` give the range
+its scale allows. To fetch everything you found, pass the tags to
+`fetchdem()`: `fetchdem(searchdem("protest")$tag)`.
 
 Printed tables cut the descriptions short. To read them in full, pull
 them out with dplyr: `searchdem("protest") |> pull(description)`. To
@@ -138,14 +141,14 @@ To see what a group holds, give it to `searchdem()`:
 
 ``` r
 searchdem("high_level")
-#> # A tibble: 5 × 8
-#>   tag           name                       description versions group first_year last_year countries
-#>   <chr>         <chr>                      <chr>       <chr>    <chr>      <int>     <int>     <int>
-#> 1 v2x_delibdem  Deliberative democracy in… Index of h… 3C, 4C,… v2x_…       1900      2025       183
-#> 2 v2x_egaldem   Egalitarian democracy ind… Index of e… 3C, 4C,… v2x_…       1900      2025       183
-#> 3 v2x_libdem    Liberal democracy index    Index of l… 3C, 4C,… v2x_…       1789      2025       200
-#> 4 v2x_partipdem Participatory democracy i… Index of p… 3C, 4C,… v2x_…       1789      2025       196
-#> 5 v2x_polyarchy Electoral democracy index  Overall el… 3C, 4C,… v2x_…       1789      2025       202
+#> # A tibble: 5 × 11
+#>   tag       name  description section forms group scale_min scale_max first_year last_year countries
+#>   <chr>     <chr> <chr>       <chr>   <chr> <chr>     <dbl>     <dbl>      <int>     <int>     <int>
+#> 1 v2x_deli… Deli… Index of h… Indices 3C, … v2x_…         0         1       1900      2025       183
+#> 2 v2x_egal… Egal… Index of e… Indices 3C, … v2x_…         0         1       1900      2025       183
+#> 3 v2x_libd… Libe… Index of l… Indices 3C, … v2x_…         0         1       1789      2025       200
+#> 4 v2x_part… Part… Index of p… Indices 3C, … v2x_…         0         1       1789      2025       196
+#> 5 v2x_poly… Elec… Overall el… Indices 3C, … v2x_…         0         1       1789      2025       202
 ```
 
 All groups are listed on the

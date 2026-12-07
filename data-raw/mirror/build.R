@@ -7,7 +7,7 @@
 # Output: data-raw/mirror/build/<version>/ (not tracked by git)
 #   indicators/<folder>/<file>.parquet   one file per measure; one per question
 #                                        for multiple-selection questions
-#   codebook.parquet                     one row per indicator
+#   codebook.parquet                     one row per indicator, with its codebook section
 #   groups.parquet                       group name -> indicator (fetchdem() groups)
 #   countries.parquet                    one row per country
 #   country_years.parquet                identifiers that change over time
@@ -17,7 +17,8 @@
 #
 # Needs: data.table, nanoparquet, jsonlite, cli, vdemdata at the same major version as
 # the V-Dem release (its codebook supplies names and variable types), and poppler's
-# pdftotext (to read the Structure of Aggregation for the groups).
+# pdftotext (to read the Structure of Aggregation for the groups, and the codebook PDF's
+# table of contents for the sections).
 
 suppressPackageStartupMessages(library(data.table))
 
@@ -37,6 +38,9 @@ releases <- list(
     # The version's Structure of Aggregation, for the groups
     soa = list(url = "https://www.v-dem.net/documents/73/structureofaggregation_v16.pdf",
                sha256 = "9e9ad99859e9dc97899cceec31c2d991f5362e0f11fa6799a1a1f30e3e6f086c"),
+    # The version's codebook, for each variable's section
+    codebook = list(url = "https://www.v-dem.net/documents/70/codebook_v16.pdf",
+                    sha256 = "d3c4130e1042b0ab37365658d7444444cdc5847fc8d9491cf5e08d5ffd4ac8d4"),
     citation = paste(
       "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
       "David Altman, Fabio Angiolillo, Michael Bernhard, Agnes Cornell, M. Steven Fish, Linnea Fox,",
@@ -55,6 +59,8 @@ releases <- list(
     doi = "https://doi.org/10.23696/vdemds25",
     soa = list(url = "https://www.v-dem.net/documents/57/structureofaggregation.pdf",
                sha256 = "6763fa948fdb9dce6b6f2bcad40d6494c4b2af140f1a8c8bfbcca7bd06504442"),
+    codebook = list(url = "https://www.v-dem.net/documents/55/codebook.pdf",
+                    sha256 = "2cc3da9b641bbca47d75524555c3631bc4585d18d61cbb003061a0aad4863175"),
     citation = paste(
       "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
       "David Altman, Fabio Angiolillo, Michael Bernhard, Agnes Cornell, M. Steven Fish, Linnea Fox,",
@@ -73,6 +79,8 @@ releases <- list(
     doi = "https://doi.org/10.23696/mcwt-fr58",
     soa = list(url = "https://v-dem.net/documents/41/v-dem_structureofaggregation_v14.pdf",
                sha256 = "5e348fc82cdae5f749330fdf258c03512efc98c7aef87a00e4c1615c52ea6161"),
+    codebook = list(url = "https://www.v-dem.net/documents/38/V-Dem_Codebook_v14.pdf",
+                    sha256 = "d1e2436e63d0cf3b26a00271a0243ec50c9f869430628a51246dd775def7ff6a"),
     citation = paste(
       "Coppedge, Michael, John Gerring, Carl Henrik Knutsen, Staffan I. Lindberg, Jan Teorell,",
       "David Altman, Fabio Angiolillo, Michael Bernhard, Cecilia Borella, Agnes Cornell,",
@@ -135,14 +143,21 @@ if (!file.exists(zip_path)) {
 zip_sha <- sha256(zip_path)
 msg("Source:", basename(zip_path), "sha256", zip_sha)
 
-soa_path <- file.path(src_dir, paste0("structureofaggregation_", version, ".pdf"))
-if (!file.exists(soa_path)) {
-  msg("Downloading", rel$soa$url)
-  download.file(rel$soa$url, soa_path, mode = "wb", quiet = TRUE)
+# The Structure of Aggregation (groups) and the codebook (sections), checked against
+# their recorded sha256
+get_pdf <- function(doc, name) {
+  p <- file.path(src_dir, paste0(name, "_", version, ".pdf"))
+  if (!file.exists(p)) {
+    msg("Downloading", doc$url)
+    download.file(doc$url, p, mode = "wb", quiet = TRUE)
+  }
+  if (sha256(p) != doc$sha256) {
+    stop(basename(p), " doesn't match its recorded sha256: V-Dem may have changed it")
+  }
+  p
 }
-if (sha256(soa_path) != rel$soa$sha256) {
-  stop(basename(soa_path), " doesn't match its recorded sha256: V-Dem may have changed it")
-}
+soa_path <- get_pdf(rel$soa, "structureofaggregation")
+codebook_pdf <- get_pdf(rel$codebook, "codebook")
 
 csv_path <- file.path(src_dir, rel$csv)
 if (!file.exists(csv_path)) unzip(zip_path, files = rel$csv, exdir = src_dir)
@@ -310,8 +325,19 @@ if (length(undescribed)) {
       paste(head(undescribed, 10), collapse = ", "), if (length(undescribed) > 10) "...")
 }
 
+# Sections, by codebook entry, from the codebook's table of contents (sections.R), named
+# as in sections.csv (GitHub #17)
+source(file.path(root, "sections.R"))
+section_names <- read_csv(file.path(root, "sections.csv"))
+cb_tags <- unique(info$cb_tag)
+info[data.table(cb_tag = cb_tags,
+                section = codebook_sections(cb_tags, read_codebook_toc(codebook_pdf), section_names)),
+     on = "cb_tag", section := i.section]
+msg("Sections:", paste0(info[, .N, by = section][order(-N), paste0(section, " (", N, ")")],
+                        collapse = ", "))
+
 codebook <- info[, .(
-  tag, file, path, kind, question, option_label, cb_tag, name, description, vartype, scale,
+  tag, file, path, kind, question, option_label, cb_tag, name, description, section, vartype, scale,
   aggregation, value_type,
   has_hilo = !is.na(col_codelow) & !is.na(col_codehigh),
   has_sd = !is.na(col_sd), has_nr = !is.na(col_nr),
@@ -433,7 +459,9 @@ manifest <- list(
     data_table = as.character(packageVersion("data.table")),
     codebook = paste("vdemdata", packageVersion("vdemdata")),
     groups = paste0("V-Dem Structure of Aggregation ", version, " (", rel$soa$url,
-                    "), read by data-raw/mirror/structure.R; other topics from vdemlite's lookup_tbl")
+                    "), read by data-raw/mirror/structure.R; other topics from vdemlite's lookup_tbl"),
+    sections = paste0("V-Dem Codebook ", version, " (", rel$codebook$url, "), table of contents read ",
+                      "by data-raw/mirror/sections.R, named as in data-raw/mirror/sections.csv")
   ),
   counts = list(
     country_years = nrow(dt), countries = nrow(countries),

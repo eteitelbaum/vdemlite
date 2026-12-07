@@ -35,7 +35,7 @@ build/
   versions.json                 versions built, and the latest
   v16/
     manifest.json               source, license, citation, build details, every file with checksums
-    codebook.parquet            one row per indicator: file, kind, name, description, type, bounds/SD/coders, years
+    codebook.parquet            one row per indicator: file, kind, name, description, section, type, bounds/SD/coders, years
     groups.parquet              fetchdem() group names -> indicators
     countries.parquet           one row per country (IDs, names, coding periods, V-Dem regions)
     country_years.parquet       identifiers that change over time (COW code, historical names)
@@ -64,6 +64,8 @@ Each measure has its own file (`v2elfrfair`, `v2elfrfair_osp`, `v2elfrfair_ord`,
 - Topics (`civic_space` and others) come from the package's 2024 `lookup_tbl`, keeping the tags the version has, except `indoctrination` (v16 on): everything in the document's section on indoctrination.
 
 The PDF's text loses underscores (`v2x polyarchy`), so tags are rejoined against the release's tags; typos in the documents are corrected in `tag_fixes` in `structure.R`, and two v14/v15 errors (swapped forced-labor and domestic-movement tags; the military option of HOS removal) by rule. A tag the build can't match, or a group tag missing from the version, stops the build unless it is a known exception (`known_missing`: steps in computing the Regimes of the World index).
+
+**Sections** (`section` in `codebook.parquet`) come from the table of contents of each version's codebook, which the build downloads (address and sha256 in `releases`) and `sections.R` reads with `pdftotext`. Each codebook entry gets the heading it's listed under, named as in `sections.csv`: Part III's sections by name ("Civil Liberty" becomes "Civil liberties"); the democracy indices, other indices, party-system indices, indoctrination indices and ordinal versions of indices are all "Indices"; historical V-Dem (`v3...`) is "Historical V-Dem"; the Digital Society Survey is "Digital society" and the rest of Varieties of Indoctrination "Indoctrination". Versions and options share their entry's section. A section therefore follows the version's codebook: in v14 the regime variables (`v2reg...`) are in "The executive" and the legitimation variables (`v2exl_legit...`) in "Legitimation"; from v15 they are in "Regime" and "Exclusion". The build stops on an entry the table of contents doesn't list, or a heading `sections.csv` doesn't name (add a row for it).
 
 ## License
 
